@@ -1,0 +1,181 @@
+Техническое задание: Telegram бот для гадания на Таро
+1. Общее описание
+Создать Telegram бот с MiniApp для гадания на картах Таро. Бэкенд разрабатывается на Python с использованием FastAPI, фронтенд — на Svelte, компилируемый в JavaScript для Telegram MiniApp. Проект включает модульные тесты с 100% покрытием и CI/CD через GitHub Actions. Для хранения данных используется PostgreSQL.
+2. Функциональные требования
+2.1 Telegram бот
+
+Команды бота:
+/start — приветственное сообщение и запуск MiniApp.
+/help — информация о гадании и инструкции.
+/daily — ежедневное гадание (одна карта).
+
+
+MiniApp:
+Интерфейс для выбора расклада: "Одна карта", "Три карты" (прошлое-настоящее-будущее), "Кельтский крест".
+Отображение карт с анимацией переворота.
+Интерпретация карт с учетом позиции (прямая/перевернутая).
+
+
+Ограничения:
+Ежедневное гадание (/daily) доступно раз в 24 часа.
+Сохранение истории гаданий для каждого пользователя (до 10 записей).
+
+
+
+2.2 Бэкенд (FastAPI)
+
+Эндпоинты:
+GET /cards — список всех карт Таро (название, описание, значение в прямой/перевернутой позиции).
+POST /reading — запрос гадания (параметры: тип расклада, user_id).
+GET /history/{user_id} — история гаданий пользователя.
+GET /daily/{user_id} — ежедневное гадание с проверкой времени.
+
+
+Хранение данных:
+PostgreSQL для хранения карт, истории гаданий и времени последнего ежедневного гадания.
+Модель данных:
+Card: id, name, description, upright_meaning, reversed_meaning.
+Reading: id, user_id, layout_type, cards (JSON), timestamp.
+DailyReading: user_id, timestamp.
+
+
+
+
+Логика:
+Случайный выбор карт с учетом расклада.
+Генерация интерпретации на основе карт и их позиций.
+Проверка ограничений для ежедневного гадания.
+
+
+
+2.3 Фронтенд (Svelte MiniApp)
+
+Компоненты:
+Home.svelte — главная страница с выбором расклада.
+Reading.svelte — отображение результата гадания (карты, интерпретация).
+History.svelte — история гаданий.
+
+
+Анимация:
+Переворот карт с использованием CSS-анимаций.
+
+
+Стилизация:
+Tailwind CSS для адаптивного дизайна.
+
+
+Компиляция:
+Svelte компилируется в JavaScript через Vite для Telegram MiniApp.
+
+
+
+3. Нефункциональные требования
+
+Производительность:
+Время ответа API < 200 мс для 95% запросов.
+
+
+Тестирование:
+100% покрытие кода тестами (pytest для Python, Vitest для Svelte).
+
+
+CI/CD:
+GitHub Actions для запуска тестов при каждом push в любую ветку.
+
+
+Безопасность:
+Валидация всех входных данных через Pydantic.
+Защита от SQL-инъекций через ORM (SQLAlchemy).
+
+
+Логирование:
+Логи запросов и ошибок в файл и stdout.
+
+
+
+4. Технологический стек
+
+Бэкенд:
+Python 3.11
+FastAPI
+SQLAlchemy + PostgreSQL
+Pydantic
+pytest
+
+
+Фронтенд:
+Svelte 4
+Vite
+Tailwind CSS
+Vitest
+
+
+CI/CD:
+GitHub Actions
+
+
+Интеграция:
+Telegram Bot API
+Telegram MiniApp SDK
+
+
+
+5. Структура проекта
+tarot-bot/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── __init__.py
+│   │   │   ├── cards.py
+│   │   │   ├── readings.py
+│   │   │   └── history.py
+│   │   ├── models/
+│   │   │   ├── __init__.py
+│   │   │   ├── card.py
+│   │   │   ├── reading.py
+│   │   │   └── daily.py
+│   │   ├── schemas/
+│   │   │   ├── __init__.py
+│   │   │   └── tarot.py
+│   │   ├── db.py
+│   │   └── main.py
+│   ├── tests/
+│   │   ├── __init__.py
+│   │   ├── test_cards.py
+│   │   ├── test_readings.py
+│   │   └── test_history.py
+│   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Card.svelte
+│   │   │   ├── Reading.svelte
+│   │   │   └── History.svelte
+│   │   ├── App.svelte
+│   │   ├── main.js
+│   │   └── styles.css
+│   ├── tests/
+│   │   ├── Card.test.js
+│   │   ├── Reading.test.js
+│   │   └── History.test.js
+│   ├── vite.config.js
+│   ├── package.json
+│   └── Dockerfile
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── docker-compose.yml
+└── README.md
+
+6. Реализация
+6.1 Бэкенд (Python + FastAPI)
+
+from fastapi import FastAPI
+from app.api import cards, readings, history
+from app.db import init_db
+
+app = FastAPI(title="Tarot Bot API")
+app.include_router(cards.router, prefix="/cards", tags=["cards"])app.include_router(readings.router, prefix="/readings", tags=["readings"])app.include_router(history.router, prefix="/history", tags=["history"])
+@app.on_event("startup")async def startup_event():    await init_db()
+@app.get("/")async def root():    return {"message": "Tarot Bot API"}
