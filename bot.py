@@ -99,12 +99,11 @@ def run_bot():
     # Создаем и запускаем бота
     application = create_bot_application()
     
-    # Выводим информацию о боте для проверки
+    # Сначала инициализируем бота
+    logger.info("Bot initialization completed")
+    
+    # Устанавливаем команды бота
     try:
-        logger.info("Getting bot information...")
-        # Просто логируем, что бот инициализирован
-        logger.info(f"Bot initialized: {application.bot.username}")
-        
         # Устанавливаем команды бота
         set_bot_commands(application)
     except Exception as e:

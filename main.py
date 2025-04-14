@@ -8,8 +8,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Сюда подключится gunicorn при запуске веб-сервера
-from wsgi_app import app
+# Импортируем Flask приложение для Gunicorn
+from flask_app import app
 
 # Функция запуска бота
 def start_bot():
