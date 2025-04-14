@@ -1,0 +1,335 @@
+name: Deploy to AWS Lightsail
+
+on:
+  push:
+    branches: [ main-lightsail, master-lightsail ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+      domain:
+        description: 'Domain name for webhook (optional)'
+        required: false
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install boto3 requests python-telegram-bot
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ secrets.AWS_REGION || 'eu-north-1' }}
+    
+    - name: Prepare deployment package
+      env:
+        ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+      run: |
+        # Создаем архив с кодом проекта
+        zip -r tarot-bot-deployment.zip . -x "*.git*" -x "lambda_package/*" -x "venv/*" -x "__pycache__/*" -x "*.pyc" -x "htmlcov/*" -x ".coverage"
+        
+        # Устанавливаем переменные для деплоя
+        if [ "$ENVIRONMENT" = "production" ]; then
+          INSTANCE_NAME="tarot-bot-production"
+          BUNDLE_ID="small_3_0"  # Немного больше ресурсов для продакшена
+        else
+          INSTANCE_NAME="tarot-bot-staging"
+          BUNDLE_ID="micro_3_0"
+        fi
+        
+        echo "INSTANCE_NAME=$INSTANCE_NAME" >> $GITHUB_ENV
+        echo "BUNDLE_ID=$BUNDLE_ID" >> $GITHUB_ENV
+    
+    - name: Deploy to Lightsail
+      env:
+        INSTANCE_NAME: ${{ env.INSTANCE_NAME }}
+        BUNDLE_ID: ${{ env.BUNDLE_ID }}
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+        AWS_REGION: ${{ secrets.AWS_REGION || 'eu-north-1' }}
+      run: |
+        # Проверяем существование экземпляра Lightsail
+        INSTANCE_EXISTS=$(aws lightsail get-instances --query "instances[?name=='$INSTANCE_NAME'].name" --output text || echo "")
+        
+        if [ -z "$INSTANCE_EXISTS" ]; then
+          echo "Создание нового экземпляра Lightsail: $INSTANCE_NAME"
+          aws lightsail create-instances \
+            --instance-names $INSTANCE_NAME \
+            --availability-zone ${AWS_REGION}a \
+            --blueprint-id ubuntu_22_04 \
+            --bundle-id $BUNDLE_ID \
+            --user-data file://lightsail-user-data.sh
+          
+          # Ждем, пока экземпляр будет доступен
+          echo "Ожидание запуска экземпляра..."
+          
+          # Ожидаем запуска экземпляра с таймаутом
+          ATTEMPTS=0
+          MAX_ATTEMPTS=30
+          INSTANCE_STATE=""
+          
+          while [ $ATTEMPTS -lt $MAX_ATTEMPTS ]; do
+            INSTANCE_STATE=$(aws lightsail get-instance \
+              --instance-name $INSTANCE_NAME \
+              --query 'instance.state.name' \
+              --output text)
+            
+            if [ "$INSTANCE_STATE" == "running" ]; then
+              echo "Экземпляр $INSTANCE_NAME запущен"
+              break
+            fi
+            
+            echo "Экземпляр $INSTANCE_NAME в состоянии: $INSTANCE_STATE. Ожидание... ($((ATTEMPTS + 1))/$MAX_ATTEMPTS)"
+            ATTEMPTS=$((ATTEMPTS + 1))
+            sleep 10
+          done
+          
+          if [ "$INSTANCE_STATE" != "running" ]; then
+            echo "Ошибка: Экземпляр не запустился после $MAX_ATTEMPTS попыток"
+            exit 1
+          fi
+          
+          # Открываем необходимые порты
+          echo "Открытие портов для экземпляра $INSTANCE_NAME"
+          
+          # Открываем порт 80 (HTTP)
+          aws lightsail open-instance-public-ports \
+            --instance-name $INSTANCE_NAME \
+            --port-info fromPort=80,toPort=80,protocol=TCP
+          
+          # Открываем порт 443 (HTTPS)
+          aws lightsail open-instance-public-ports \
+            --instance-name $INSTANCE_NAME \
+            --port-info fromPort=443,toPort=443,protocol=TCP
+            
+          # Открываем порт 5000 (Admin API)
+          aws lightsail open-instance-public-ports \
+            --instance-name $INSTANCE_NAME \
+            --port-info fromPort=5000,toPort=5000,protocol=TCP
+            
+          # Открываем порт 8000 (Bot API)
+          aws lightsail open-instance-public-ports \
+            --instance-name $INSTANCE_NAME \
+            --port-info fromPort=8000,toPort=8000,protocol=TCP
+        fi
+        
+        # Создаем или убеждаемся, что бакет S3 существует
+        BUCKET_NAME="tarot-bot-deployments"
+        OBJECT_KEY="tarot-bot-deployment-${{ github.sha }}.zip"
+        
+        aws s3 mb s3://$BUCKET_NAME --region ${AWS_REGION} || true
+        aws s3 cp tarot-bot-deployment.zip s3://$BUCKET_NAME/$OBJECT_KEY
+        
+        # Получаем URL для скачивания
+        DOWNLOAD_URL=$(aws s3 presign s3://$BUCKET_NAME/$OBJECT_KEY --expires-in 3600)
+        
+        # Получаем IP-адрес экземпляра
+        INSTANCE_IP=$(aws lightsail get-instance --instance-name $INSTANCE_NAME --query "instance.publicIpAddress" --output text)
+        echo "INSTANCE_IP=$INSTANCE_IP" >> $GITHUB_ENV
+        
+        # Проверяем, есть ли доступ к SSH
+        echo "Проверка SSH-соединения"
+        for i in {1..30}; do
+          if aws lightsail get-instance-access-details --instance-name $INSTANCE_NAME > /dev/null 2>&1; then
+            echo "SSH-соединение доступно"
+            break
+          fi
+          
+          echo "Ожидание доступа к SSH (попытка $i/30)..."
+          sleep 10
+          
+          if [ $i -eq 30 ]; then
+            echo "Ошибка: Не удалось установить SSH-соединение после 30 попыток"
+            exit 1
+          fi
+        done
+        
+        # Выполняем деплой через SSH с помощью скрипта
+        echo "Развертывание приложения через SSH"
+        aws lightsail ssh --instance-name $INSTANCE_NAME --command "
+          sudo mkdir -p /opt/tarot-bot && sudo chown \$USER:\$USER /opt/tarot-bot
+          cd /opt/tarot-bot
+          echo 'Загрузка архива с приложением...'
+          curl -o deployment.zip '$DOWNLOAD_URL'
+          
+          echo 'Распаковка архива...'
+          unzip -o deployment.zip
+          
+          # Настройка переменных окружения
+          echo 'Настройка переменных окружения...'
+          cat > .env << 'ENVFILE'
+TELEGRAM_TOKEN=${{ secrets.TELEGRAM_TOKEN }}
+OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
+STRIPE_SECRET_KEY=${{ secrets.STRIPE_SECRET_KEY }}
+AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }}
+AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }}
+AWS_REGION=${{ secrets.AWS_REGION || 'eu-north-1' }}
+AWS_DYNAMODB_ENDPOINT=
+DYNAMODB_TABLE_PREFIX=Tarot-
+STRIPE_WEBHOOK_SECRET=${{ secrets.STRIPE_WEBHOOK_SECRET || '' }}
+BOT_WEBHOOK_URL=${{ github.event.inputs.domain && format('https://{0}/webhook', github.event.inputs.domain) || '' }}
+INSTANCE_IP=$INSTANCE_IP
+ENVFILE
+          
+          # Установка Docker и Docker Compose (если не установлены)
+          if ! command -v docker &> /dev/null; then
+            echo 'Установка Docker...'
+            sudo apt-get update
+            sudo apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release
+            curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+            echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu \$(lsb_release -cs) stable' | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+            sudo apt-get update
+            sudo apt-get install -y docker-ce docker-ce-cli containerd.io
+            sudo usermod -aG docker \$USER
+          fi
+          
+          if ! command -v docker-compose &> /dev/null; then
+            echo 'Установка Docker Compose...'
+            sudo curl -L \"https://github.com/docker/compose/releases/download/v2.22.0/docker-compose-\$(uname -s)-\$(uname -m)\" -o /usr/local/bin/docker-compose
+            sudo chmod +x /usr/local/bin/docker-compose
+          fi
+          
+          # Создание systemd сервисов для бота и админки
+          echo 'Настройка systemd сервисов...'
+          sudo tee /etc/systemd/system/tarot-bot.service > /dev/null << 'EOF'
+[Unit]
+Description=Tarot Bot Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tarot-bot
+EnvironmentFile=/opt/tarot-bot/.env
+ExecStart=python3 main.py
+Restart=always
+RestartSec=10
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=tarot-bot
+User=ubuntu
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+          sudo tee /etc/systemd/system/tarot-admin.service > /dev/null << 'EOF'
+[Unit]
+Description=Tarot Admin Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tarot-bot
+EnvironmentFile=/opt/tarot-bot/.env
+ExecStart=gunicorn --bind 0.0.0.0:5000 --workers 2 main:app
+Restart=always
+RestartSec=10
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=tarot-admin
+User=ubuntu
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+          # Устанавливаем зависимости Python
+          echo 'Установка зависимостей Python...'
+          sudo apt-get update
+          sudo apt-get install -y python3-pip python3-venv
+          python3 -m pip install --upgrade pip
+          pip3 install -r requirements.txt || echo 'Ошибка установки зависимостей'
+          
+          # Перезапуск сервисов
+          echo 'Перезапуск сервисов...'
+          sudo systemctl daemon-reload
+          sudo systemctl enable tarot-bot.service
+          sudo systemctl enable tarot-admin.service
+          sudo systemctl restart tarot-bot.service
+          sudo systemctl restart tarot-admin.service
+          
+          echo 'Развертывание завершено успешно!'
+        "
+        
+        # Очистка временных файлов
+        echo "Очистка временных файлов"
+        aws s3 rm s3://$BUCKET_NAME/$OBJECT_KEY
+    
+    - name: Set up webhook (if domain provided)
+      if: ${{ github.event.inputs.domain != '' }}
+      env:
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        DOMAIN: ${{ github.event.inputs.domain }}
+      run: |
+        echo "Настройка вебхука для Telegram бота"
+        python -c "
+import requests
+import os
+
+token = os.environ['TELEGRAM_TOKEN']
+domain = os.environ['DOMAIN']
+webhook_url = f'https://{domain}/webhook'
+
+# Устанавливаем вебхук
+set_webhook_url = f'https://api.telegram.org/bot{token}/setWebhook?url={webhook_url}'
+response = requests.get(set_webhook_url)
+print(f'Установка вебхука: {response.json()}')
+
+# Получаем информацию о вебхуке
+get_webhook_info_url = f'https://api.telegram.org/bot{token}/getWebhookInfo'
+response = requests.get(get_webhook_info_url)
+print(f'Информация о вебхуке: {response.json()}')
+"
+
+    - name: Verify deployment
+      env:
+        INSTANCE_NAME: ${{ env.INSTANCE_NAME }}
+        INSTANCE_IP: ${{ env.INSTANCE_IP }}
+        DOMAIN: ${{ github.event.inputs.domain }}
+      run: |
+        echo "💫 Развертывание успешно завершено! 💫"
+        echo "🔹 Инстанс: $INSTANCE_NAME"
+        echo "🔹 IP-адрес: $INSTANCE_IP"
+        echo "🔹 Административный интерфейс: http://$INSTANCE_IP:5000"
+        
+        if [ -n "$DOMAIN" ]; then
+          echo "🔹 Домен для вебхука: https://$DOMAIN/webhook"
+        else
+          echo "🔹 Бот запущен в режиме поллинга"
+        fi
+        
+        echo "🔹 Проверка статуса сервисов..."
+        aws lightsail ssh --instance-name $INSTANCE_NAME --command "
+          echo '🔍 Статус сервиса tarot-bot:'
+          sudo systemctl status tarot-bot.service | grep Active || echo 'Сервис не запущен'
+          
+          echo '🔍 Статус сервиса tarot-admin:'
+          sudo systemctl status tarot-admin.service | grep Active || echo 'Сервис не запущен'
+          
+          echo '🔍 Проверка портов:'
+          sudo netstat -tulpn | grep -E '5000|8000' || echo 'Порты не прослушиваются'
+        "

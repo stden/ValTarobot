@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      dynamodb-local:
+        image: amazon/dynamodb-local
+        ports:
+          - 8000:8000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov boto3 moto python-telegram-bot python-dotenv pynamodb
+          pip install fastapi uvicorn jinja2 aiogram openai
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Initialize DynamoDB tables
+        run: |
+          python -c "
+          import boto3
+          import os
+          import time
+          print('Setting up DynamoDB local tables...')
+          os.environ['AWS_ACCESS_KEY_ID'] = 'fakeAccessKeyId'
+          os.environ['AWS_SECRET_ACCESS_KEY'] = 'fakeSecretAccessKey'
+          os.environ['AWS_DEFAULT_REGION'] = 'eu-north-1'
+          dynamodb = boto3.resource('dynamodb', endpoint_url='http://localhost:8000')
+          
+          # Создание таблицы для карт Таро
+          try:
+              table = dynamodb.create_table(
+                  TableName='Tarot-Cards',
+                  KeySchema=[{'AttributeName': 'id', 'KeyType': 'HASH'}],
+                  AttributeDefinitions=[{'AttributeName': 'id', 'AttributeType': 'S'}],
+                  ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+              )
+              print('Создана таблица Tarot-Cards')
+          except Exception as e:
+              print(f'Ошибка при создании таблицы Tarot-Cards: {e}')
+          
+          # Создание таблицы для текстов бота
+          try:
+              table = dynamodb.create_table(
+                  TableName='Tarot-BotTexts',
+                  KeySchema=[{'AttributeName': 'key', 'KeyType': 'HASH'}],
+                  AttributeDefinitions=[{'AttributeName': 'key', 'AttributeType': 'S'}],
+                  ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+              )
+              print('Создана таблица Tarot-BotTexts')
+          except Exception as e:
+              print(f'Ошибка при создании таблицы Tarot-BotTexts: {e}')
+          
+          # Создание таблицы для кнопок
+          try:
+              table = dynamodb.create_table(
+                  TableName='Tarot-Buttons',
+                  KeySchema=[{'AttributeName': 'key', 'KeyType': 'HASH'}],
+                  AttributeDefinitions=[{'AttributeName': 'key', 'AttributeType': 'S'}],
+                  ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+              )
+              print('Создана таблица Tarot-Buttons')
+          except Exception as e:
+              print(f'Ошибка при создании таблицы Tarot-Buttons: {e}')
+              
+          # Создание таблицы для пользователей
+          try:
+              table = dynamodb.create_table(
+                  TableName='Tarot-Users',
+                  KeySchema=[{'AttributeName': 'user_id', 'KeyType': 'HASH'}],
+                  AttributeDefinitions=[{'AttributeName': 'user_id', 'AttributeType': 'N'}],
+                  ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+              )
+              print('Создана таблица Tarot-Users')
+          except Exception as e:
+              print(f'Ошибка при создании таблицы Tarot-Users: {e}')
+          
+          # Создание таблицы для чтений
+          try:
+              table = dynamodb.create_table(
+                  TableName='Tarot-Readings',
+                  KeySchema=[
+                      {'AttributeName': 'user_id', 'KeyType': 'HASH'},
+                      {'AttributeName': 'created_at', 'KeyType': 'RANGE'}
+                  ],
+                  AttributeDefinitions=[
+                      {'AttributeName': 'user_id', 'AttributeType': 'N'},
+                      {'AttributeName': 'created_at', 'AttributeType': 'S'}
+                  ],
+                  ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+              )
+              print('Создана таблица Tarot-Readings')
+          except Exception as e:
+              print(f'Ошибка при создании таблицы Tarot-Readings: {e}')
+          
+          # Создание таблицы для сообщений
+          try:
+              table = dynamodb.create_table(
+                  TableName='Tarot-Messages',
+                  KeySchema=[
+                      {'AttributeName': 'user_id', 'KeyType': 'HASH'},
+                      {'AttributeName': 'timestamp', 'KeyType': 'RANGE'}
+                  ],
+                  AttributeDefinitions=[
+                      {'AttributeName': 'user_id', 'AttributeType': 'N'},
+                      {'AttributeName': 'timestamp', 'AttributeType': 'S'}
+                  ],
+                  ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+              )
+              print('Создана таблица Tarot-Messages')
+          except Exception as e:
+              print(f'Ошибка при создании таблицы Tarot-Messages: {e}')
+          
+          print('Setup complete!')
+          "
+      - name: Run tests
+        run: |
+          python run_tests.py
+        env:
+          AWS_DEFAULT_REGION: us-east-1
+          AWS_ACCESS_KEY_ID: fakeAccessKeyId
+          AWS_SECRET_ACCESS_KEY: fakeSecretAccessKey
+          DYNAMODB_HOST: http://localhost:8000
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY || 'sk-fakeOpenAIKey' }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY || 'sk_test_fakeStripeKey' }}
+      - name: Upload coverage report
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+          fail_ci_if_error: false

@@ -1,0 +1,139 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Шаблон CloudFormation для развертывания Tarot Bot на AWS Lambda с API Gateway'
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: Имя стадии API Gateway
+  
+  BotToken:
+    Type: String
+    NoEcho: true
+    Description: Токен Telegram бота
+  
+  OpenAIKey:
+    Type: String
+    NoEcho: true
+    Description: API ключ OpenAI
+
+Resources:
+  # IAM роль для Lambda функции
+  TarotBotLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess
+
+  # Lambda функция для обработки запросов от Telegram
+  TarotBotLambdaFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub tarot-bot-lambda-${StageName}
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !GetAtt TarotBotLambdaRole.Arn
+      Timeout: 300
+      MemorySize: 512
+      Environment:
+        Variables:
+          TELEGRAM_TOKEN: !Ref BotToken
+          OPENAI_API_KEY: !Ref OpenAIKey
+          APP_REGION: !Ref AWS::Region
+          DYNAMODB_ENDPOINT: ''
+          USE_DYNAMODB: 'True'
+          USE_WEBHOOK: 'True'
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              # Этот код будет заменен при деплое
+              return {
+                  'statusCode': 200,
+                  'body': 'Заглушка для Lambda функции Tarot Bot'
+              }
+
+  # API Gateway REST API
+  TarotBotApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub tarot-bot-api-${StageName}
+      Description: API Gateway для Tarot Bot
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  # Ресурс API Gateway для webhook
+  TarotBotWebhookResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TarotBotApi
+      ParentId: !GetAtt TarotBotApi.RootResourceId
+      PathPart: webhook
+
+  # Метод API Gateway для webhook
+  TarotBotWebhookMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TarotBotApi
+      ResourceId: !Ref TarotBotWebhookResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${TarotBotLambdaFunction.Arn}/invocations
+
+  # Разрешение для API Gateway вызывать Lambda функцию
+  TarotBotLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref TarotBotLambdaFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${TarotBotApi}/*/${TarotBotWebhookMethod.HttpMethod}${TarotBotWebhookResource.Path}
+
+  # Развертывание API Gateway
+  TarotBotApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - TarotBotWebhookMethod
+    Properties:
+      RestApiId: !Ref TarotBotApi
+      Description: Deployment for Tarot Bot API
+
+  # Стадия API Gateway
+  TarotBotApiStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref TarotBotApi
+      DeploymentId: !Ref TarotBotApiDeployment
+      StageName: !Ref StageName
+
+Outputs:
+  ApiGatewayId:
+    Description: API Gateway ID
+    Value: !Ref TarotBotApi
+  
+  ApiStageName:
+    Description: API Gateway Stage Name
+    Value: !Ref StageName
+  
+  LambdaFunctionName:
+    Description: Lambda Function Name
+    Value: !Ref TarotBotLambdaFunction
+  
+  LambdaFunctionArn:
+    Description: Lambda Function ARN
+    Value: !GetAtt TarotBotLambdaFunction.Arn
+  
+  WebhookUrl:
+    Description: Webhook URL для Telegram бота
+    Value: !Sub https://${TarotBotApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/webhook

@@ -1,0 +1,59 @@
+STAGE ?= dev
+AWS_REGION ?= $(shell aws configure get region)
+AWS_ACCOUNT_ID ?= $(shell aws sts get-caller-identity --query "Account" --output text)
+ADMIN_STACK_NAME = tarot-bot-admin-stack-$(STAGE)
+BUCKET_NAME = tarot-bot-deployment-$(AWS_ACCOUNT_ID)-$(AWS_REGION)-$(STAGE)
+ADMIN_FUNCTION_NAME = tarot-bot-admin-$(STAGE)
+ADMIN_PACKAGE_FILE = admin_lambda.zip
+
+check-admin-env:
+	@if [ -z "$(TELEGRAM_TOKEN)" ]; then \
+		echo "Error: TELEGRAM_TOKEN is not set"; \
+		exit 1; \
+	fi
+	@if [ -z "$(OPENAI_API_KEY)" ]; then \
+		echo "Error: OPENAI_API_KEY is not set"; \
+		exit 1; \
+	fi
+	@if [ -z "$(ADMIN_USERNAME)" ]; then \
+		echo "Error: ADMIN_USERNAME is not set"; \
+		exit 1; \
+	fi
+	@if [ -z "$(ADMIN_PASSWORD)" ]; then \
+		echo "Error: ADMIN_PASSWORD is not set"; \
+		exit 1; \
+	fi
+
+create-admin-package:
+	@echo "Creating admin package..."
+	@python deploy_admin_lambda.py --stage $(STAGE) --output $(ADMIN_PACKAGE_FILE) --package-only
+
+deploy-admin: check-admin-env
+	@echo "Deploying admin interface..."
+	@python deploy_admin_lambda.py --stage $(STAGE) --output $(ADMIN_PACKAGE_FILE) \
+		--admin-username $(ADMIN_USERNAME) --admin-password $(ADMIN_PASSWORD)
+
+update-admin-lambda: check-admin-env
+	@echo "Updating admin Lambda function..."
+	@python update_admin_lambda.py --stage $(STAGE) --output $(ADMIN_PACKAGE_FILE)
+
+admin-stack-info:
+	@echo "Getting information about admin stack $(ADMIN_STACK_NAME)..."
+	@aws cloudformation describe-stacks --stack-name $(ADMIN_STACK_NAME) --query "Stacks[0].Outputs" --output table
+
+admin-cloudfront-invalidate:
+	@echo "Invalidating CloudFront cache..."
+	@DISTRIBUTION_ID=$$(aws cloudformation describe-stacks --stack-name $(ADMIN_STACK_NAME) \
+		--query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue" --output text) && \
+	if [ -n "$$DISTRIBUTION_ID" ]; then \
+		aws cloudfront create-invalidation --distribution-id $$DISTRIBUTION_ID --paths "/*"; \
+	else \
+		echo "Error: Could not get CloudFront distribution ID"; \
+		exit 1; \
+	fi
+
+admin-clean:
+	@echo "Cleaning up..."
+	@rm -f $(ADMIN_PACKAGE_FILE)
+
+.PHONY: check-admin-env create-admin-package deploy-admin update-admin-lambda admin-stack-info admin-cloudfront-invalidate admin-clean
