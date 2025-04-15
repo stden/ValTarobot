@@ -19,10 +19,6 @@ services:
     volumes:
       - bot-data:/app/data
     command: python main.py
-    networks:
-      - tarot-network
-    depends_on:
-      - nginx
 
   # Сервис администраторского интерфейса
   admin-interface:
@@ -40,29 +36,6 @@ services:
       - APP_REGION=${APP_REGION:-eu-north-1}
       - ENVIRONMENT=${ENVIRONMENT:-prod}
     command: python start_admin.py
-    networks:
-      - tarot-network
-    depends_on:
-      - nginx
-
-  # Сервис Nginx в качестве обратного прокси и для обслуживания статических файлов
-  nginx:
-    image: nginx:latest
-    restart: always
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d
-      - ./nginx/certs:/etc/nginx/certs
-      - ./static:/var/www/static
-      - ./templates:/var/www/templates
-    networks:
-      - tarot-network
 
 volumes:
   bot-data:
-
-networks:
-  tarot-network:
-    driver: bridge
