@@ -79,26 +79,67 @@
                     const tableBody = document.getElementById('botTextsBody');
                     tableBody.innerHTML = '';
                     
-                    data.forEach(text => {
-                        const row = document.createElement('tr');
-                        row.innerHTML = `
-                            <td>${text.id}</td>
-                            <td>${text.key}</td>
-                            <td>${text.description || '<em class="text-muted">Нет описания</em>'}</td>
-                            <td>
-                                <div class="form-floating">
-                                    <textarea class="form-control" id="text-${text.id}" style="min-height: 100px;">${text.text}</textarea>
-                                    <label for="text-${text.id}">Редактировать текст</label>
-                                </div>
-                            </td>
-                            <td>
-                                <button class="btn btn-primary" onclick="updateText(${text.id})">
-                                    <i class="bi bi-save"></i> Сохранить
-                                </button>
-                            </td>
-                        `;
-                        tableBody.appendChild(row);
-                    });
+                    // Получаем данные из API в формате словаря и преобразуем в массив объектов
+                    // для удобства отображения
+                    fetch('/api/bot-texts/key')
+                      .then(response => {
+                        if (!response.ok) {
+                          throw new Error('Ошибка загрузки списка ключей');
+                        }
+                        return response.json();
+                      })
+                      .then(texts => {
+                          texts.forEach(text => {
+                              const row = document.createElement('tr');
+                              row.innerHTML = `
+                                  <td>${text.id}</td>
+                                  <td>${text.key}</td>
+                                  <td>${text.description || '<em class="text-muted">Нет описания</em>'}</td>
+                                  <td>
+                                      <div class="form-floating">
+                                          <textarea class="form-control" id="text-${text.id}" style="min-height: 100px;">${text.text}</textarea>
+                                          <label for="text-${text.id}">Редактировать текст</label>
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <button class="btn btn-primary" onclick="updateText(${text.id})">
+                                          <i class="bi bi-save"></i> Сохранить
+                                      </button>
+                                  </td>
+                              `;
+                              tableBody.appendChild(row);
+                          });
+                      })
+                      .catch(error => {
+                          console.error('Ошибка при загрузке списка текстов:', error);
+                          
+                          // Если не удалось получить список текстов через API ключей,
+                          // попробуем обработать данные как словарь
+                          const textEntries = Object.entries(data);
+                          let id = 1;
+                          
+                          textEntries.forEach(([key, text]) => {
+                              const row = document.createElement('tr');
+                              row.innerHTML = `
+                                  <td>${id}</td>
+                                  <td>${key}</td>
+                                  <td><em class="text-muted">Описание недоступно</em></td>
+                                  <td>
+                                      <div class="form-floating">
+                                          <textarea class="form-control" id="text-key-${key}" style="min-height: 100px;">${text}</textarea>
+                                          <label for="text-key-${key}">Редактировать текст</label>
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <button class="btn btn-primary" onclick="updateTextByKey('${key}')">
+                                          <i class="bi bi-save"></i> Сохранить
+                                      </button>
+                                  </td>
+                              `;
+                              tableBody.appendChild(row);
+                              id++;
+                          });
+                      });
                 })
                 .catch(error => {
                     console.error('Ошибка при загрузке текстов:', error);
@@ -106,11 +147,11 @@
                 });
         }
 
-        // Обновление текста
+        // Обновление текста по ID
         function updateText(id) {
             const newText = document.getElementById(`text-${id}`).value;
             
-            fetch(`/api/bot-text/${id}`, {
+            fetch(`/api/bot-texts/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -127,6 +168,31 @@
             })
             .catch(error => {
                 console.error('Ошибка при обновлении текста:', error);
+                showAlert('Ошибка при обновлении текста', 'danger');
+            });
+        }
+        
+        // Обновление текста по ключу
+        function updateTextByKey(key) {
+            const newText = document.getElementById(`text-key-${key}`).value;
+            
+            fetch(`/api/bot-texts/key/${key}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: newText }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                } else {
+                    showAlert(data.message || 'Ошибка при обновлении текста', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error(`Ошибка при обновлении текста для ключа ${key}:`, error);
                 showAlert('Ошибка при обновлении текста', 'danger');
             });
         }
