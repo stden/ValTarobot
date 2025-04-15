@@ -24,6 +24,15 @@ Parameters:
   WebhookUrl:
     Type: String
     Description: 'Full URL for Telegram webhook callback (including https://)'
+    
+  DeploymentBucket:
+    Type: String
+    Description: 'S3 bucket for Lambda deployment package'
+    
+  DeploymentPackage:
+    Type: String
+    Description: 'S3 key for Lambda deployment package'
+    Default: 'tarot-bot/initial.zip'
 
 Resources:
   # Lambda function role
@@ -112,7 +121,7 @@ Resources:
       SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${TarotBotAPI}/${Stage}/POST/webhook
 
   # S3 bucket for deployment packages
-  DeploymentBucket:
+  TarotBotDeploymentBucket:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: !Sub tarot-bot-deployment-${AWS::AccountId}-${AWS::Region}-${Stage}
@@ -143,7 +152,7 @@ Outputs:
 
   DeploymentBucketName:
     Description: 'S3 bucket for deployment packages'
-    Value: !Ref DeploymentBucket
+    Value: !Ref TarotBotDeploymentBucket
 
   LambdaFunction:
     Description: 'Lambda function name'

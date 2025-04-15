@@ -21,10 +21,18 @@ logger = logging.getLogger(__name__)
 BOT_APP = None
 
 # SSM для получения секретов
-ssm = boto3.client('ssm')
+try:
+    ssm = boto3.client('ssm')
+except Exception as e:
+    logger.warning(f"Не удалось создать клиент SSM: {e}")
+    ssm = None
 
 def get_secret(name):
     """Получает секрет из AWS Parameter Store."""
+    # Если мы в локальной среде, возвращаем значение из переменных окружения
+    if ssm is None or 'AWS_LAMBDA_FUNCTION_NAME' not in os.environ:
+        return os.environ.get(name)
+    
     try:
         response = ssm.get_parameter(
             Name=name,
@@ -33,7 +41,8 @@ def get_secret(name):
         return response['Parameter']['Value']
     except Exception as e:
         logger.error(f"Ошибка при получении секрета {name}: {e}")
-        return None
+        # Пробуем получить из переменных окружения, если не нашли в SSM
+        return os.environ.get(name)
 
 def setup_bot():
     """Инициализирует базу данных и создает приложение бота."""
