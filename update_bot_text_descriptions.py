@@ -1,220 +1,187 @@
 #!/usr/bin/env python3
 """
-Скрипт для обновления поля description в таблице TarotBot-BotTexts.
-Для каждого ключа в таблице добавляется подробное описание его назначения.
+Скрипт для обновления описаний текстов бота в таблице TarotBot-BotTexts.
+Этот скрипт добавляет или обновляет поле 'description' для каждой записи.
 """
-import argparse
-import logging
 import os
+import logging
 import boto3
-import json
 from botocore.exceptions import ClientError
-from dynamo_models import BotTextModel
 
 # Настройка логирования
-logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
-)
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-# Описания для каждого ключа в таблице BotTexts
-BOT_TEXT_DESCRIPTIONS = {
-    # Общие текстовые сообщения
-    "welcome": "Приветственное сообщение, которое отправляется при первом взаимодействии с ботом или команде /start",
-    "help": "Справочное сообщение, которое отправляется при использовании команды /help",
-    "unknown_command": "Сообщение, отправляемое при получении неизвестной команды или текста",
-    "service_unavailable": "Сообщение об ошибке, когда сервис временно недоступен",
-    "error_message": "Общее сообщение об ошибке при непредвиденных ситуациях",
-    "canceled": "Сообщение при отмене текущей операции",
-    
-    # Карта дня
-    "daily_intro": "Вступительное сообщение для функции 'Карта дня'",
-    "daily_success": "Сообщение при успешном получении карты дня",
-    "daily_unavailable": "Сообщение, когда пользователь уже получил карту дня",
-    "daily_unavailable_unknown": "Сообщение при ошибке с проверкой доступности карты дня",
-    "getting_daily": "Сообщение в процессе получения карты дня",
-    
-    # Форматирование карт
-    "card_header": "Заголовок для отображения информации о карте",
-    "card_meaning_format": "Формат для отображения значения карты",
-    "card_position_format": "Формат для отображения позиции карты в раскладе",
-    "upright": "Текст для обозначения прямого положения карты",
-    "reversed": "Текст для обозначения перевернутого положения карты",
-    
-    # Индивидуальный расклад
-    "custom_welcome": "Приветственное сообщение для индивидуального расклада",
-    "custom_question_prompt": "Запрос на ввод вопроса для индивидуального расклада",
-    "custom_invalid_question": "Сообщение о некорректном вопросе для расклада",
-    "custom_thinking": "Сообщение в процессе подготовки индивидуального расклада",
-    "custom_select_layout": "Предложение выбрать тип расклада (одна карта, три карты, кельтский крест)",
-    
-    # Расклад одной карты
-    "single_card_header": "Заголовок для расклада с одной картой",
-    "single_card_drawing": "Сообщение в процессе выбора одной карты",
-    "single_card_interpretation": "Описание интерпретации для расклада с одной картой",
-    
-    # Расклад трех карт
-    "three_card_header": "Заголовок для расклада с тремя картами",
-    "three_card_drawing": "Сообщение в процессе выбора трех карт",
-    "three_card_interpretation": "Описание интерпретации для расклада с тремя картами",
-    
-    # Кельтский крест
-    "celtic_cross_header": "Заголовок для расклада 'Кельтский крест'",
-    "celtic_cross_drawing": "Сообщение в процессе выбора карт для расклада 'Кельтский крест'",
-    "celtic_cross_interpretation": "Описание интерпретации для расклада 'Кельтский крест'",
-    
-    # История раскладов
-    "history_empty": "Сообщение, когда история раскладов пуста",
-    "history_intro": "Вступительное сообщение для отображения истории раскладов",
-    "history_item_format": "Формат для отображения одного элемента истории",
-    "history_error": "Сообщение об ошибке при получении истории раскладов",
-    
-    # Комплексный расклад
-    "complex_welcome": "Приветственное сообщение для комплексного расклада",
-    "complex_situation_prompt": "Запрос на описание ситуации для комплексного расклада",
-    "complex_refining": "Сообщение о формировании вопросов для комплексного расклада",
-    "complex_questions_preview": "Предварительный показ вопросов для комплексного расклада",
-    "complex_drawing": "Сообщение в процессе выбора карт для комплексного расклада",
-    "complex_interpretation": "Описание интерпретации для комплексного расклада",
-    "complex_cancel": "Сообщение при отмене комплексного расклада",
-    "complex_confirmation": "Запрос подтверждения перед началом комплексного расклада",
-    
-    # Кнопки и действия
-    "button_yes": "Текст для кнопки согласия/подтверждения",
-    "button_no": "Текст для кнопки отказа/отмены",
-    "button_cancel": "Текст для кнопки отмены операции",
-    "button_continue": "Текст для кнопки продолжения",
-    "button_back": "Текст для кнопки возврата назад",
-    "button_daily": "Текст для кнопки 'Карта дня'",
-    "button_custom": "Текст для кнопки 'Индивидуальный расклад'",
-    "button_history": "Текст для кнопки 'История раскладов'",
-    "button_complex": "Текст для кнопки 'Комплексный расклад'",
-    
-    # Типы раскладов
-    "layout_single": "Название расклада с одной картой",
-    "layout_three": "Название расклада с тремя картами",
-    "layout_celtic": "Название расклада 'Кельтский крест'",
-    
-    # Позиции в раскладах
-    "position_past": "Название позиции 'Прошлое' в раскладе",
-    "position_present": "Название позиции 'Настоящее' в раскладе",
-    "position_future": "Название позиции 'Будущее' в раскладе",
-    "position_situation": "Название позиции 'Ситуация' в раскладе",
-    "position_obstacle": "Название позиции 'Препятствие' в раскладе",
-    "position_advice": "Название позиции 'Совет' в раскладе",
-    "position_external": "Название позиции 'Внешние влияния' в раскладе",
-    "position_hopes": "Название позиции 'Надежды и страхи' в раскладе",
-    "position_outcome": "Название позиции 'Исход' в раскладе",
-}
+# Импорт конфигурации
+from config import AWS_REGION, TABLE_PREFIX
 
-def update_text_descriptions():
-    """Обновляет описания для всех текстов бота в таблице."""
-    logger.info("Начало обновления описаний текстов бота")
+# Настройки
+REGION = AWS_REGION  # Северная Европа (Стокгольм)
+BOT_TEXTS_TABLE = f"{TABLE_PREFIX}BotTexts"
+
+def load_descriptions():
+    """
+    Загружает словарь с описаниями для ключей текстов.
+    Этот словарь содержит подробные описания для каждого ключа.
+    """
+    descriptions = {
+        # Базовые тексты
+        "welcome": "Приветственное сообщение при команде /start",
+        "help": "Справочное сообщение при команде /help",
+        "daily_help": "Справочное сообщение о ежедневной карте",
+        "daily_unavailable": "Сообщение о недоступности ежедневной карты",
+        "daily_available_soon": "Сообщение о скором доступе ежедневной карты",
+        "card_description": "Шаблон описания карты",
+        "reversed": "Текст для обозначения перевернутого положения карты",
+        "error": "Сообщение об ошибке",
+        "db_unavailable": "Сообщение о недоступности базы данных",
+        "history_empty": "Сообщение при пустой истории чтений",
+        "history_header": "Заголовок списка истории чтений",
+        "history_item": "Шаблон элемента истории",
+        "reading_custom_intro": "Введение для индивидуального расклада",
+        "reading_type_prompt": "Запрос типа расклада",
+        "reading_question_prompt": "Запрос вопроса для расклада",
+        "single_card_intro": "Введение для расклада одной карты",
+        "three_card_intro": "Введение для расклада трех карт",
+        "celtic_cross_intro": "Введение для кельтского креста",
+        "daily_intro": "Введение для ежедневной карты",
+        "select_card_prompt": "Приглашение выбрать карту",
+        
+        # Кнопки
+        "btn_single_card": "Текст кнопки для расклада одной карты",
+        "btn_three_cards": "Текст кнопки для расклада трех карт",
+        "btn_celtic_cross": "Текст кнопки для кельтского креста",
+        "btn_draw_cards": "Текст кнопки для выбора карт",
+        "btn_accept_questions": "Текст кнопки для принятия вопросов",
+        "btn_refine_questions": "Текст кнопки для уточнения вопросов",
+        "btn_show_interpretation": "Текст кнопки для показа интерпретации",
+        
+        # Комплексный расклад
+        "complex_welcome": "Приветственное сообщение для комплексного расклада",
+        "complex_refining": "Сообщение для уточнения вопросов",
+        "complex_drawing": "Сообщение о выборе карт",
+        "complex_interpretation": "Шаблон интерпретации комплексного расклада",
+        "complex_cancel": "Сообщение при отмене комплексного расклада",
+        "complex_confirm_questions": "Сообщение для подтверждения вопросов",
+        "complex_questions_generated": "Сообщение о сгенерированных вопросах",
+        
+        # Кельтский крест
+        "celtic_cross_layout": "Описание расклада Кельтский Крест",
+        "celtic_cross_pos_1": "Описание позиции 1 в Кельтском Кресте (Настоящее)",
+        "celtic_cross_pos_2": "Описание позиции 2 в Кельтском Кресте (Вызов/Преграда)",
+        "celtic_cross_pos_3": "Описание позиции 3 в Кельтском Кресте (Прошлое)",
+        "celtic_cross_pos_4": "Описание позиции 4 в Кельтском Кресте (Будущее)",
+        "celtic_cross_pos_5": "Описание позиции 5 в Кельтском Кресте (Сознательное)",
+        "celtic_cross_pos_6": "Описание позиции 6 в Кельтском Кресте (Бессознательное)",
+        "celtic_cross_pos_7": "Описание позиции 7 в Кельтском Кресте (Ваше влияние)",
+        "celtic_cross_pos_8": "Описание позиции 8 в Кельтском Кресте (Внешнее влияние)",
+        "celtic_cross_pos_9": "Описание позиции 9 в Кельтском Кресте (Надежды и страхи)",
+        "celtic_cross_pos_10": "Описание позиции 10 в Кельтском Кресте (Итог)",
+        "celtic_cross_interpretation": "Шаблон интерпретации Кельтского Креста",
+        
+        # Промпты для OpenAI
+        "single_card_prompt": "Промпт для OpenAI для расклада одной карты",
+        "three_card_prompt": "Промпт для OpenAI для расклада трех карт",
+        "celtic_cross_prompt": "Промпт для OpenAI для Кельтского Креста",
+        "daily_card_prompt": "Промпт для OpenAI для ежедневной карты",
+        "questions_generation_prompt": "Промпт для OpenAI для генерации вопросов",
+        "complex_reading_prompt": "Промпт для OpenAI для комплексного расклада",
+        
+        # Статусы и метаданные
+        "maintenance_mode": "Сообщение о режиме обслуживания",
+        "version": "Информация о версии бота",
+        "admin_contact": "Контактная информация администратора",
+        "privacy_policy": "Политика конфиденциальности",
+        "terms_of_service": "Условия использования"
+    }
     
-    # Получаем все существующие тексты
+    # Возвращаем словарь с описаниями
+    return descriptions
+
+def update_descriptions():
+    """
+    Обновляет описания для текстов бота в DynamoDB.
+    """
     try:
-        all_texts = list(BotTextModel.scan())
-        logger.info(f"Найдено {len(all_texts)} текстов в базе данных")
-    except Exception as e:
-        logger.error(f"Ошибка при получении текстов из базы данных: {e}")
-        return False
-    
-    # Счетчики для статистики
-    updated_count = 0
-    skipped_count = 0
-    error_count = 0
-    no_description_count = 0
-    
-    # Обновляем описания
-    for text in all_texts:
-        key = text.key
-        try:
+        # Инициализируем клиент DynamoDB напрямую с явными параметрами
+        dynamodb = boto3.resource('dynamodb', region_name=REGION)
+        logger.info(f"Подключение к DynamoDB в регионе {REGION}")
+        
+        # Получаем таблицу
+        table = dynamodb.Table(BOT_TEXTS_TABLE)
+        logger.info(f"Использование таблицы {BOT_TEXTS_TABLE}")
+        
+        # Загружаем описания
+        descriptions = load_descriptions()
+        logger.info(f"Загружено {len(descriptions)} описаний")
+        
+        # Получаем все элементы из таблицы
+        response = table.scan()
+        items = response.get('Items', [])
+        logger.info(f"Найдено {len(items)} текстовых записей в БД")
+        
+        # Счетчики для статистики
+        updated = 0
+        skipped = 0
+        added = 0
+        
+        # Обновляем описания для существующих элементов
+        for item in items:
+            key = item.get('key')
+            
+            if not key:
+                logger.warning(f"Элемент без ключа: {item}")
+                continue
+                
             # Если ключ есть в словаре описаний
-            if key in BOT_TEXT_DESCRIPTIONS:
-                description = BOT_TEXT_DESCRIPTIONS[key]
+            if key in descriptions:
+                # Получаем описание из нашего словаря
+                new_description = descriptions[key]
                 
-                # Если описание уже установлено и совпадает, пропускаем
-                if text.description == description:
-                    logger.debug(f"Пропуск ключа '{key}': описание уже установлено")
-                    skipped_count += 1
-                    continue
+                # Получаем текущее описание из элемента (если есть)
+                current_description = item.get('description', '')
                 
-                # Обновляем описание
-                text.description = description
-                text.save()
-                logger.info(f"Обновлено описание для ключа '{key}'")
-                updated_count += 1
+                # Проверяем, нужно ли обновлять описание
+                if not current_description or current_description != new_description:
+                    # Обновляем описание
+                    try:
+                        table.update_item(
+                            Key={'key': key},
+                            UpdateExpression='SET description = :desc',
+                            ExpressionAttributeValues={':desc': new_description}
+                        )
+                        logger.info(f"Обновлено описание для ключа: {key}")
+                        updated += 1
+                    except ClientError as e:
+                        logger.error(f"Ошибка при обновлении описания для ключа {key}: {str(e)}")
+                else:
+                    logger.info(f"Описание для ключа {key} уже актуально")
+                    skipped += 1
             else:
-                # Ключ не найден в словаре описаний
-                logger.warning(f"Для ключа '{key}' нет описания в словаре")
-                no_description_count += 1
-        except Exception as e:
-            logger.error(f"Ошибка при обновлении описания для ключа '{key}': {e}")
-            error_count += 1
-    
-    # Выводим итоговую статистику
-    logger.info(f"Обновление завершено. Результаты:")
-    logger.info(f"  - Обновлено описаний: {updated_count}")
-    logger.info(f"  - Пропущено (уже установлены): {skipped_count}")
-    logger.info(f"  - Ключи без описаний: {no_description_count}")
-    logger.info(f"  - Ошибки при обновлении: {error_count}")
-    
-    return True
-
-def get_missing_descriptions():
-    """Получает список ключей, для которых нет описаний в словаре."""
-    try:
-        all_texts = list(BotTextModel.scan())
-        missing_keys = [text.key for text in all_texts if text.key not in BOT_TEXT_DESCRIPTIONS]
-        
-        if missing_keys:
-            logger.info(f"Найдено {len(missing_keys)} ключей без описаний:")
-            for key in missing_keys:
-                logger.info(f"  - {key}")
+                # Если ключа нет в словаре описаний, создаем стандартное описание
+                generic_description = f"Текст бота с ключом '{key}'"
                 
-        return missing_keys
-    except Exception as e:
-        logger.error(f"Ошибка при получении ключей без описаний: {e}")
-        return []
-
-def add_description_for_key(key, description):
-    """Добавляет описание для конкретного ключа."""
-    try:
-        # Получаем текст по ключу
-        try:
-            text = BotTextModel.get(key)
-        except BotTextModel.DoesNotExist:
-            logger.error(f"Ключ '{key}' не найден в базе данных")
-            return False
+                try:
+                    table.update_item(
+                        Key={'key': key},
+                        UpdateExpression='SET description = :desc',
+                        ExpressionAttributeValues={':desc': generic_description}
+                    )
+                    logger.info(f"Добавлено стандартное описание для ключа: {key}")
+                    added += 1
+                except ClientError as e:
+                    logger.error(f"Ошибка при добавлении описания для ключа {key}: {str(e)}")
         
-        # Обновляем описание
-        text.description = description
-        text.save()
-        logger.info(f"Добавлено описание для ключа '{key}'")
-        return True
+        # Выводим итоговую статистику
+        logger.info(f"Обновлено описаний: {updated}")
+        logger.info(f"Пропущено (уже актуальны): {skipped}")
+        logger.info(f"Добавлено стандартных описаний: {added}")
+        logger.info(f"Всего обработано элементов: {updated + skipped + added}")
+        
+    except ClientError as e:
+        logger.error(f"Ошибка при работе с DynamoDB: {str(e)}")
     except Exception as e:
-        logger.error(f"Ошибка при добавлении описания для ключа '{key}': {e}")
-        return False
-
-def main():
-    """Основная функция скрипта."""
-    parser = argparse.ArgumentParser(description='Обновление описаний текстов бота')
-    parser.add_argument('--key', help='Обновить описание только для указанного ключа')
-    parser.add_argument('--description', help='Описание для указанного ключа')
-    parser.add_argument('--list-missing', action='store_true', help='Вывести список ключей без описаний')
-    parser.add_argument('--all', action='store_true', help='Обновить все описания из словаря')
-    
-    args = parser.parse_args()
-    
-    if args.list_missing:
-        get_missing_descriptions()
-    elif args.key and args.description:
-        add_description_for_key(args.key, args.description)
-    elif args.all:
-        update_text_descriptions()
-    else:
-        parser.print_help()
+        logger.error(f"Неожиданная ошибка: {str(e)}")
 
 if __name__ == "__main__":
-    main()
+    update_descriptions()
