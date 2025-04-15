@@ -46,10 +46,18 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.error(f"Ошибка при регистрации пользователя {user.id}")
     
     # Создаем клавиатуру
-    keyboard = [
-        [InlineKeyboardButton(get_button_text("daily_button"), callback_data="daily")],
-        [InlineKeyboardButton(get_button_text("custom_button"), callback_data="custom")]
-    ]
+    keyboard = []
+    
+    # Добавляем кнопку карты дня, если она видима
+    daily_button_text = get_button_text("daily_button")
+    if daily_button_text:
+        keyboard.append([InlineKeyboardButton(daily_button_text, callback_data="daily")])
+    
+    # Добавляем кнопку индивидуального расклада
+    custom_button_text = get_button_text("custom_button")
+    if custom_button_text:
+        keyboard.append([InlineKeyboardButton(custom_button_text, callback_data="custom")])
+    
     reply_markup = InlineKeyboardMarkup(keyboard)
     
     # Получаем приветственный текст
@@ -262,11 +270,21 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     
     elif query.data == "custom":
-        keyboard = [
-            [InlineKeyboardButton(get_button_text("one_card_button"), callback_data="layout_single")],
-            [InlineKeyboardButton(get_button_text("three_cards_button"), callback_data="layout_three")],
-            [InlineKeyboardButton(get_button_text("celtic_cross_button"), callback_data="layout_celtic")]
-        ]
+        keyboard = []
+        
+        # Добавляем кнопки типов раскладов, только если они видимы
+        one_card_text = get_button_text("one_card_button")
+        if one_card_text:
+            keyboard.append([InlineKeyboardButton(one_card_text, callback_data="layout_single")])
+            
+        three_cards_text = get_button_text("three_cards_button")
+        if three_cards_text:
+            keyboard.append([InlineKeyboardButton(three_cards_text, callback_data="layout_three")])
+            
+        celtic_cross_text = get_button_text("celtic_cross_button")
+        if celtic_cross_text:
+            keyboard.append([InlineKeyboardButton(celtic_cross_text, callback_data="layout_celtic")])
+        
         reply_markup = InlineKeyboardMarkup(keyboard)
         
         await query.edit_message_text(
