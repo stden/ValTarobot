@@ -4,11 +4,12 @@
 import logging
 import random
 from datetime import datetime, timedelta
-from typing import Optional, Dict, List, Tuple
+from typing import Optional, Dict, List, Tuple, Any, Union, Callable
 
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler, ConversationHandler, MessageHandler
 from telegram.ext.filters import COMMAND
+from telegram.error import BadRequest
 
 from dynamo_bot_texts import get_text
 from dynamo_buttons import get_button_text
@@ -28,6 +29,48 @@ logger = logging.getLogger(__name__)
 
 # Состояния разговора
 CHOOSING_LAYOUT = 0
+
+def safe_edit_message_text(query, context, text, parse_mode=None, reply_markup=None, **kwargs):
+    """
+    Безопасно обновляет текст сообщения, обрабатывая ошибку "Message is not modified".
+    
+    Args:
+        query: Объект callback_query
+        context: Контекст телеграм бота
+        text: Новый текст сообщения
+        parse_mode: Режим форматирования (Markdown, HTML, и т.д.)
+        reply_markup: Клавиатура для сообщения
+        **kwargs: Дополнительные аргументы для edit_message_text
+        
+    Returns:
+        bool: True, если сообщение обновлено, False в противном случае
+    """
+    # Если текст не изменился, не обновляем сообщение
+    if hasattr(query, "message") and hasattr(query.message, "text") and query.message.text == text:
+        logger.debug("Текст сообщения не изменился, пропускаем обновление")
+        return False
+    
+    try:
+        context.bot.edit_message_text(
+            text=text,
+            chat_id=query.message.chat_id,
+            message_id=query.message.message_id,
+            parse_mode=parse_mode,
+            reply_markup=reply_markup,
+            **kwargs
+        )
+        return True
+    except BadRequest as e:
+        if "Message is not modified" in str(e):
+            logger.debug("Сообщение не изменилось: %s", str(e))
+            return False
+        else:
+            # Пробрасываем другие ошибки BadRequest
+            logger.error("Ошибка при редактировании сообщения: %s", str(e))
+            raise
+    except Exception as e:
+        logger.error("Неожиданная ошибка при редактировании сообщения: %s", str(e))
+        raise
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Обработка команды /start."""
@@ -253,11 +296,34 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     
+    # Сохраняем сообщение пользователя (нажатие кнопки) в БД
+    try:
+        UserMessageModel.save_user_message(
+            telegram_id=update.effective_user.id,
+            chat_id=update.effective_chat.id,
+            message_text=query.data,
+            message_type="callback"
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при сохранении callback пользователя: {e}")
+    
     message = ""
     
     if query.data == "daily":
-        # Имитируем команду /daily
-        await query.edit_message_text(get_text("getting_daily"))
+        try:
+            # Имитируем команду /daily
+            current_text = query.message.text
+            new_text = get_text("getting_daily")
+            
+            # Используем безопасную функцию для обновления сообщения
+            if not safe_edit_message_text(query, context, new_text):
+                # Если сообщение не было обновлено (например, текст не изменился),
+                # отправляем новое сообщение
+                await query.message.reply_text(new_text)
+        except Exception as e:
+            logger.error(f"Ошибка при изменении сообщения: {e}")
+            # Отправляем новое сообщение вместо редактирования
+            await query.message.reply_text(get_text("getting_daily"))
         
         # Обрабатываем логику daily_command здесь
         user = update.effective_user
@@ -306,7 +372,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     
                     time_until = f"{int(hours)}h {int(minutes)}m"
                     
-                    await query.edit_message_text(
+                    safe_edit_message_text(
+                        query, 
+                        context, 
                         get_text("daily_unavailable", time_until=time_until),
                         parse_mode="Markdown"
                     )
@@ -327,7 +395,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             
             # Если даже после всех попыток у нас нет карты дня, сообщаем об ошибке и выходим
             if not daily_result:
-                await query.edit_message_text(
+                safe_edit_message_text(
+                    query, 
+                    context, 
                     get_text("daily_unavailable_unknown"),
                     parse_mode="Markdown"
                 )
@@ -354,7 +424,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             message = f"{header}*{card['name']}* ({orientation})\n\n{card['description']}\n\n{enhanced_meaning}"
             
             # Отправляем результат
-            await query.edit_message_text(
+            safe_edit_message_text(
+                query, 
+                context, 
                 message,
                 parse_mode="Markdown"
             )
@@ -375,7 +447,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             header = get_text("daily_card_header")
             message = f"{header}{message}"
             
-            await query.edit_message_text(
+            safe_edit_message_text(
+                query, 
+                context, 
                 message,
                 parse_mode="Markdown"
             )
@@ -400,7 +474,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         reply_markup = InlineKeyboardMarkup(keyboard)
         
-        await query.edit_message_text(
+        safe_edit_message_text(
+            query, 
+            context, 
             get_text("custom_spread_prompt"),
             reply_markup=reply_markup
         )
@@ -409,7 +485,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif query.data.startswith("layout_"):
         layout_type = query.data.replace("layout_", "")
         layout_name = get_text(f"layout_{layout_type}")
-        await query.edit_message_text(get_text("preparing_reading", layout_name=layout_name))
+        safe_edit_message_text(
+            query, 
+            context, 
+            get_text("preparing_reading", layout_name=layout_name)
+        )
         
         user = update.effective_user
         
@@ -419,7 +499,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             card_data, is_reversed = get_random_card()
             
             if not card_data:
-                await query.edit_message_text(
+                safe_edit_message_text(
+                    query, 
+                    context, 
                     get_text("error_card_selection"),
                     parse_mode="Markdown"
                 )
@@ -472,7 +554,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 })
             
             if len(cards_data) < 3:
-                await query.edit_message_text(
+                safe_edit_message_text(
+                    query, 
+                    context, 
                     get_text("error_card_selection"),
                     parse_mode="Markdown"
                 )
@@ -530,7 +614,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 })
             
             if len(cards_data) < 10:
-                await query.edit_message_text(
+                safe_edit_message_text(
+                    query, 
+                    context, 
                     get_text("error_card_selection"),
                     parse_mode="Markdown"
                 )

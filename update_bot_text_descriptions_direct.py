@@ -3,7 +3,6 @@
 Упрощенный скрипт для обновления описаний текстов бота в DynamoDB
 с использованием напрямую PynamoDB моделей.
 """
-import os
 import logging
 from typing import Dict
 

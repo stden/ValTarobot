@@ -38,15 +38,14 @@ def run_tests():
     cmd = [
         "python", "-m", "pytest",
         "-v",
+        "tests/",  # Указываем директорию с тестами
         "--cov=.",
         f"--cov-config=.coveragerc",
         "--cov-report=term",
         "--cov-report=html",
     ]
     
-    # Добавление исключений
-    for path in exclude_paths:
-        cmd.append(f"--cov-exclude={path}")
+    # Параметры исключения уже указаны в .coveragerc, нет необходимости дублировать их в командной строке
     
     # Запуск тестов
     try:

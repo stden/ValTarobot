@@ -60,6 +60,18 @@ if __name__ == "__main__":
         fastapi_thread.daemon = True  # Поток завершится, когда завершится основной
         fastapi_thread.start()
         
-        # Запускаем бота в основном потоке с флагом force=True
-        logger.info("Запуск Telegram-бота в основном потоке с принудительным запуском...")
-        run_bot(force=True)
+        # Проверяем наличие лок-файла перед запуском
+        import os
+        from bot import LOCK_FILE
+        
+        # Удаляем старый лок-файл, если он существует
+        if os.path.exists(LOCK_FILE):
+            try:
+                os.remove(LOCK_FILE)
+                logger.info(f"Удален старый лок-файл: {LOCK_FILE}")
+            except Exception as e:
+                logger.error(f"Ошибка при удалении старого лок-файла: {e}")
+        
+        # Запускаем бота в основном потоке без принудительного флага
+        logger.info("Запуск Telegram-бота в основном потоке...")
+        run_bot(force=False)

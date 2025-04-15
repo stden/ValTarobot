@@ -99,14 +99,15 @@ def set_bot_commands(application):
     # Использовать HTTP API Telegram напрямую с текстами из базы данных
     def set_commands_via_api():
         try:
-            # Получаем тексты описаний команд из DynamoDB
+            # Получаем тексты описаний команд из DynamoDB, но обрезаем их до 256 символов
+            # Более короткие описания для команд бота (максимум 256 символов)
             commands = [
-                {"command": "start", "description": get_text("cmd_start")},
-                {"command": "help", "description": get_text("cmd_help")},
-                {"command": "daily", "description": get_text("cmd_daily")},
-                {"command": "history", "description": get_text("cmd_history")},
-                {"command": "complex", "description": get_text("cmd_complex", default="Комплексный расклад с аналитическими вопросами")},
-                {"command": "advanced", "description": get_text("cmd_advanced", default="Продвинутые расклады (Три карты, Кельтский крест)")}
+                {"command": "start", "description": get_text("cmd_start")[:250]},
+                {"command": "help", "description": get_text("cmd_help")[:250]},
+                {"command": "daily", "description": get_text("cmd_daily")[:250]},
+                {"command": "history", "description": get_text("cmd_history")[:250]},
+                {"command": "complex", "description": "Комплексный расклад с аналитическими вопросами"},
+                {"command": "advanced", "description": "Продвинутые расклады (Три карты, Кельтский крест)"}
             ]
             
             # Отправляем запрос к API для установки команд
