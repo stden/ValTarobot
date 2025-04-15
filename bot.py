@@ -1,40 +1,75 @@
 import logging
+import os
 from telegram.ext import ApplicationBuilder, Application
-from handlers import get_handlers
-from db import init_db
 from config import BOT_TOKEN
-import tarot_data
-import bot_texts
-from db import get_db_session
+from dynamo_models import init_dynamodb
+from dynamo_tarot_data import initialize_cards
+from dynamo_bot_texts import populate_bot_texts, get_text
 
-# Устанавливаем уровень логирования на DEBUG
+# Устанавливаем уровень логирования на INFO для Lambda
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.DEBUG
+    level=logging.INFO
 )
 logger = logging.getLogger(__name__)
 
+# Путь к лок-файлу для предотвращения множественных запусков бота
+# В Lambda это не используется, но сохраняем для совместимости
+LOCK_FILE = "tarot_bot.lock"
+
 def initialize_database():
     """Initialize database with cards and texts."""
-    # Initialize database
-    init_db()
-    
-    # Populate database with tarot cards and bot texts
-    with get_db_session() as session:
-        tarot_data.populate_cards(session)
-        bot_texts.populate_bot_texts(session)
+    try:
+        # Initialize DynamoDB
+        init_dynamodb()
         
-        # Получаем текст из базы данных для логирования
-        from bot_texts import get_text
-        logger.info(get_text(session, "bot_initialized"))
+        # Загружаем карты Таро
+        cards_ready = initialize_cards()
+        if not cards_ready:
+            logger.warning("Карты Таро не загружены в базу данных. Запустите скрипт fix_tarot_cards.py для загрузки")
+            
+            # Автоматически запускаем скрипт fix_tarot_cards.py, если он существует
+            import os
+            if os.path.exists("fix_tarot_cards.py"):
+                try:
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location("fix_tarot_cards", "fix_tarot_cards.py")
+                    if spec:
+                        fix_tarot_cards = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(fix_tarot_cards)
+                        logger.info("Запуск автоматического исправления карт...")
+                        fix_tarot_cards.fix_cards()
+                        logger.info("Автоматическое исправление карт завершено")
+                except Exception as fix_err:
+                    logger.error(f"Ошибка автоматического исправления карт: {fix_err}")
+        
+        # Загружаем тексты бота
+        populate_bot_texts()
+        
+        # Логирование
+        logger.info("Инициализация базы данных завершена (DynamoDB)")
+    except Exception as e:
+        logger.error(f"Ошибка инициализации базы данных: {e}")
+        # Не прерываем выполнение при ошибках инициализации, чтобы не блокировать бота
+        logger.warning("Бот запускается, но некоторая функциональность может быть ограничена")
 
 def create_bot_application() -> Application:
     """Create and configure the bot application."""
-    # Сначала инициализируем базу данных
-    initialize_database()
+    # В Lambda не инициализируем базу данных здесь - это делается отдельно
+    # Чтобы сохранить совместимость с локальной версией, проверяем наличие переменной
+    if not os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+        # Если не в среде Lambda, то инициализируем базу данных
+        initialize_database()
     
-    # Create application with more detailed logging
-    application = ApplicationBuilder().token(BOT_TOKEN).build()
+    # Создаем приложение с разными настройками в зависимости от среды
+    builder = ApplicationBuilder().token(BOT_TOKEN)
+    
+    # В Lambda используем другой транспорт
+    if os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+        # Для Lambda используем приложение без веб-хуков (они обрабатываются отдельно)
+        builder = builder.concurrent_updates(False)
+    
+    application = builder.build()
     
     # Add error handler to log exceptions
     async def error_handler(update, context):
@@ -45,49 +80,82 @@ def create_bot_application() -> Application:
     application.add_error_handler(error_handler)
     
     # Register handlers
-    logger.debug("Registering handlers...")
+    logger.info("Registering handlers...")
+    
+    # Используем обработчики для DynamoDB
+    from dynamo_handlers import get_handlers
+    
     for handler in get_handlers():
         application.add_handler(handler)
-        logger.debug(f"Added handler: {type(handler).__name__}")
+        logger.info(f"Added handler: {type(handler).__name__}")
     
     return application
 
 def set_bot_commands(application):
-    """Set the bot commands for /start, /help, /daily, /history."""
+    """Set the bot commands for /start, /help, /daily, /history, /complex, /advanced."""
     import threading
     import requests
-    from db import get_db_session
-    from bot_texts import get_text
     
     # Использовать HTTP API Telegram напрямую с текстами из базы данных
     def set_commands_via_api():
-        with get_db_session() as session:
-            try:
-                # Получаем тексты описаний команд из БД
-                commands = [
-                    {"command": "start", "description": get_text(session, "cmd_start")},
-                    {"command": "help", "description": get_text(session, "cmd_help")},
-                    {"command": "daily", "description": get_text(session, "cmd_daily")},
-                    {"command": "history", "description": get_text(session, "cmd_history")}
-                ]
-                
-                url = f"https://api.telegram.org/bot{BOT_TOKEN}/setMyCommands"
-                response = requests.post(url, json={"commands": commands})
-                if response.status_code == 200 and response.json().get("ok"):
-                    logger.info("Bot commands set successfully via API")
-                else:
-                    logger.error(f"Failed to set commands via API: {response.text}")
-            except Exception as e:
-                logger.error(f"Error setting commands via API: {e}")
+        try:
+            # Получаем тексты описаний команд из DynamoDB
+            commands = [
+                {"command": "start", "description": get_text("cmd_start")},
+                {"command": "help", "description": get_text("cmd_help")},
+                {"command": "daily", "description": get_text("cmd_daily")},
+                {"command": "history", "description": get_text("cmd_history")},
+                {"command": "complex", "description": get_text("cmd_complex", default="Комплексный расклад с аналитическими вопросами")},
+                {"command": "advanced", "description": get_text("cmd_advanced", default="Продвинутые расклады (Три карты, Кельтский крест)")}
+            ]
+            
+            # Отправляем запрос к API для установки команд
+            url = f"https://api.telegram.org/bot{BOT_TOKEN}/setMyCommands"
+            response = requests.post(url, json={"commands": commands})
+            if response.status_code == 200 and response.json().get("ok"):
+                logger.info("Bot commands set successfully via API")
+            else:
+                logger.error(f"Failed to set commands via API: {response.text}")
+        except Exception as e:
+            logger.error(f"Error setting commands via API: {e}")
     
     # Запускаем установку команд в отдельном потоке, чтобы не блокировать основной поток
     threading.Thread(target=set_commands_via_api).start()
 
-def run_bot():
-    """Run the bot."""
+def run_bot(force=False):
+    """
+    Run the bot.
+    
+    Args:
+        force (bool): Если True, игнорирует проверку на другие запущенные экземпляры
+                     и запускает бота в любом случае.
+    """
     if not BOT_TOKEN:
         logger.error("No bot token provided. Set the TELEGRAM_BOT_TOKEN environment variable.")
         return
+        
+    import time
+    
+    if os.path.exists(LOCK_FILE) and not force:
+        # Проверяем, актуален ли лок-файл (не старше 60 секунд)
+        file_age = time.time() - os.path.getmtime(LOCK_FILE)
+        if file_age < 60:
+            logger.warning(f"Bot instance is already running (lock file age: {file_age:.1f}s). Use force=True to override.")
+            return
+        else:
+            logger.info(f"Found stale lock file (age: {file_age:.1f}s), removing and continuing.")
+            try:
+                os.remove(LOCK_FILE)
+            except Exception as e:
+                logger.error(f"Error removing stale lock file: {e}")
+    
+    # Создаем лок-файл
+    try:
+        with open(LOCK_FILE, "w") as f:
+            f.write(str(time.time()))
+    except Exception as e:
+        logger.error(f"Error creating lock file: {e}")
+        # Продолжаем выполнение, даже если не удалось создать лок-файл
     
     # Настройка для дополнительного вывода отладочных сообщений
     logging.getLogger('httpx').setLevel(logging.WARNING)
@@ -99,18 +167,46 @@ def run_bot():
     # Создаем и запускаем бота
     application = create_bot_application()
     
-    # Выводим информацию о боте для проверки
+    # Сначала инициализируем бота
+    logger.info("Bot initialization completed")
+    
+    # Устанавливаем команды бота
     try:
-        logger.info("Getting bot information...")
-        # Просто логируем, что бот инициализирован
-        logger.info(f"Bot initialized: {application.bot.username}")
-        
         # Устанавливаем команды бота
         set_bot_commands(application)
     except Exception as e:
         logger.error(f"Error during bot initialization: {e}", exc_info=True)
     
+    # Настраиваем обработку сигналов для корректного завершения
+    import atexit
+    import signal
+    
+    def cleanup_lock_file():
+        """Удаляет лок-файл при остановке бота."""
+        try:
+            if os.path.exists(LOCK_FILE):
+                os.remove(LOCK_FILE)
+                logger.info(f"Lock file removed: {LOCK_FILE}")
+        except Exception as e:
+            logger.error(f"Error removing lock file: {e}")
+    
+    # Регистрируем функцию очистки при выходе
+    atexit.register(cleanup_lock_file)
+    
+    # Обрабатываем сигналы завершения
+    def signal_handler(sig, frame):
+        logger.info(f"Received signal {sig}, stopping bot...")
+        cleanup_lock_file()
+        # Выходим с кодом 0 (успешное завершение)
+        exit(0)
+    
+    # Регистрируем обработчики сигналов
+    signal.signal(signal.SIGINT, signal_handler)  # Ctrl+C
+    signal.signal(signal.SIGTERM, signal_handler)  # kill
+    
     logger.info("Starting polling...")
     application.run_polling(drop_pending_updates=True, allowed_updates=["message", "callback_query", "inline_query"])
     
+    # Если мы дошли сюда, значит бот остановился нормально
     logger.info("Bot stopped")
+    cleanup_lock_file()

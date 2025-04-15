@@ -1,10 +1,19 @@
 """
-Этот файл служит точкой входа для gunicorn.
-Он инициализирует приложение FastAPI, которое будет использоваться веб-сервером.
+Этот файл служит точкой входа для gunicorn с использованием FastAPI.
 """
+import logging
+from main_web import app
+from asgiref.wsgi import WsgiToAsgi
 
-# Импортируем FastAPI приложение
-from wsgi_app import app
+# Настройка логирования
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO
+)
+logger = logging.getLogger(__name__)
 
-# Это позволит gunicorn запустить приложение FastAPI
-# Изначальное использование: gunicorn -k uvicorn.workers.UvicornWorker wsgi:app
+# Адаптер WSGI к ASGI для совместимости с обычным Gunicorn
+asgi_app = WsgiToAsgi(app)
+
+# Для совместимости с Gunicorn без специального worker-класса
+application = asgi_app

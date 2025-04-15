@@ -1,0 +1,112 @@
+name: Deploy to Elastic Beanstalk
+
+on:
+  push:
+    branches: [ main-eb, master-eb ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v2
+    
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.9'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install awsebcli
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v1
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ secrets.AWS_REGION || 'eu-north-1' }}
+    
+    - name: Create Elastic Beanstalk package
+      env:
+        ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+      run: |
+        # Создание временной директории для пакета
+        mkdir -p eb-package/
+        # Копирование файлов проекта
+        cp -r *.py eb-package/
+        cp -r *.json eb-package/
+        cp Procfile eb-package/
+        cp -r .ebextensions eb-package/
+        cp requirements-eb.txt eb-package/requirements.txt
+        
+        # Создание файла .elasticbeanstalk/config.yml
+        mkdir -p eb-package/.elasticbeanstalk
+        
+        # Определяем имя окружения в зависимости от окружения
+        if [ "$ENVIRONMENT" = "production" ]; then
+          EB_ENV="tarot-bot-prod"
+        else
+          EB_ENV="tarot-bot-staging"
+        fi
+        
+        cat > eb-package/.elasticbeanstalk/config.yml << EOF
+        branch-defaults:
+          default:
+            environment: ${EB_ENV}
+        global:
+          application_name: tarot-bot
+          default_region: ${{ secrets.AWS_REGION || 'eu-north-1' }}
+        EOF
+        
+        # Переход в директорию пакета и создание ZIP-архива
+        cd eb-package && zip -r ../eb-package.zip * .elasticbeanstalk && cd ..
+    
+    - name: Deploy to Elastic Beanstalk
+      env:
+        EB_APP_NAME: ${{ secrets.EB_APP_NAME || 'tarot-bot' }}
+        ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+      run: |
+        # Определяем имя окружения в зависимости от окружения
+        if [ "$ENVIRONMENT" = "production" ]; then
+          EB_ENV="${EB_APP_NAME}-prod"
+        else
+          EB_ENV="${EB_APP_NAME}-staging"
+        fi
+        
+        # Распаковываем пакет в директорию деплоя
+        mkdir -p eb-deploy
+        unzip eb-package.zip -d eb-deploy
+        
+        # Деплой приложения
+        cd eb-deploy
+        eb deploy ${EB_ENV} --staged
+    
+    - name: Verify deployment
+      env:
+        EB_APP_NAME: ${{ secrets.EB_APP_NAME || 'tarot-bot' }}
+        ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+      run: |
+        # Определяем имя окружения в зависимости от окружения
+        if [ "$ENVIRONMENT" = "production" ]; then
+          EB_ENV="${EB_APP_NAME}-prod"
+        else
+          EB_ENV="${EB_APP_NAME}-staging"
+        fi
+        
+        # Проверка статуса окружения
+        cd eb-deploy
+        eb status ${EB_ENV}
+        
+        echo "Deployment completed successfully!"

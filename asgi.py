@@ -1,4 +1,10 @@
-from main import app
+"""
+ASGI-приложение для запуска FastAPI с Uvicorn.
+"""
+from main_web import app
 
-# Это позволит gunicorn запустить приложение FastAPI
-# Изначальное использование: gunicorn -k uvicorn.workers.UvicornWorker asgi:app
+# Для использования с uvicorn
+application = app
+
+# Для использования с gunicorn + uvicorn worker
+# gunicorn -k uvicorn.workers.UvicornWorker asgi:application

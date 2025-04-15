@@ -1,0 +1,235 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Tarot Bot Lambda Function with API Gateway and DynamoDB tables'
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: Stage name for API Gateway deployment
+  
+  BotToken:
+    Type: String
+    Description: Telegram Bot Token
+    NoEcho: true
+  
+  OpenAIKey:
+    Type: String
+    Description: OpenAI API Key
+    NoEcho: true
+
+Resources:
+  # IAM роль для Lambda-функции
+  TarotBotLambdaRole:
+    Type: 'AWS::IAM::Role'
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: 'sts:AssumeRole'
+      ManagedPolicyArns:
+        - 'arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole'
+      Policies:
+        - PolicyName: TarotBotDynamoDBAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - 'dynamodb:Query'
+                  - 'dynamodb:Scan'
+                  - 'dynamodb:GetItem'
+                  - 'dynamodb:PutItem'
+                  - 'dynamodb:UpdateItem'
+                  - 'dynamodb:DeleteItem'
+                  - 'dynamodb:BatchGetItem'
+                  - 'dynamodb:BatchWriteItem'
+                Resource: 
+                  - !Sub 'arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/TarotBot-*'
+              - Effect: Allow
+                Action:
+                  - 'dynamodb:ListTables'
+                Resource: '*'
+
+  # Lambda функция для Tarot Bot
+  TarotBotLambda:
+    Type: 'AWS::Lambda::Function'
+    Properties:
+      FunctionName: !Sub 'tarot-bot-lambda-${StageName}'
+      Handler: lambda_function.lambda_handler
+      Role: !GetAtt TarotBotLambdaRole.Arn
+      Code:
+        S3Bucket: !Sub 'tarot-bot-deployment-${AWS::AccountId}-${AWS::Region}-${StageName}'
+        S3Key: 'tarot-bot/lambda-package-prod.zip'
+      Runtime: python3.9
+      Timeout: 30
+      MemorySize: 512
+      Environment:
+        Variables:
+          TELEGRAM_BOT_TOKEN: !Ref BotToken
+          OPENAI_API_KEY: !Ref OpenAIKey
+          AWS_REGION: !Ref 'AWS::Region'
+          STAGE: !Ref StageName
+
+  # REST API в API Gateway
+  TarotBotAPI:
+    Type: 'AWS::ApiGateway::RestApi'
+    Properties:
+      Name: !Sub 'tarot-bot-api-${StageName}'
+      Description: 'API Gateway for Tarot Bot webhook'
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  # Метод и ресурс для вебхука
+  TarotBotWebhookResource:
+    Type: 'AWS::ApiGateway::Resource'
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      ParentId: !GetAtt TarotBotAPI.RootResourceId
+      PathPart: 'webhook'
+
+  TarotBotWebhookMethod:
+    Type: 'AWS::ApiGateway::Method'
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      ResourceId: !Ref TarotBotWebhookResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${TarotBotLambda.Arn}/invocations'
+
+  # Корневой метод для проверки работоспособности
+  TarotBotRootMethod:
+    Type: 'AWS::ApiGateway::Method'
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      ResourceId: !GetAtt TarotBotAPI.RootResourceId
+      HttpMethod: GET
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        IntegrationHttpMethod: GET
+        PassthroughBehavior: WHEN_NO_MATCH
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: 200
+            ResponseTemplates:
+              application/json: '{"status": "ok", "message": "Tarot Bot API is working"}'
+      MethodResponses:
+        - StatusCode: 200
+          ResponseModels:
+            application/json: 'Empty'
+
+  # Деплой API
+  TarotBotAPIDeployment:
+    Type: 'AWS::ApiGateway::Deployment'
+    DependsOn:
+      - TarotBotWebhookMethod
+      - TarotBotRootMethod
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      Description: !Sub 'Deployment for ${StageName}'
+
+  TarotBotAPIStage:
+    Type: 'AWS::ApiGateway::Stage'
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      DeploymentId: !Ref TarotBotAPIDeployment
+      StageName: !Ref StageName
+
+  # Разрешение для Lambda
+  TarotBotLambdaPermission:
+    Type: 'AWS::Lambda::Permission'
+    Properties:
+      Action: 'lambda:InvokeFunction'
+      FunctionName: !Ref TarotBotLambda
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${TarotBotAPI}/*'
+
+  # DynamoDB таблицы
+  TarotBotCardsTable:
+    Type: 'AWS::DynamoDB::Table'
+    Properties:
+      TableName: 'TarotBot-Cards'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: 'id'
+          AttributeType: 'N'
+      KeySchema:
+        - AttributeName: 'id'
+          KeyType: 'HASH'
+
+  TarotBotUsersTable:
+    Type: 'AWS::DynamoDB::Table'
+    Properties:
+      TableName: 'TarotBot-Users'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: 'user_id'
+          AttributeType: 'N'
+      KeySchema:
+        - AttributeName: 'user_id'
+          KeyType: 'HASH'
+
+  TarotBotReadingsTable:
+    Type: 'AWS::DynamoDB::Table'
+    Properties:
+      TableName: 'TarotBot-Readings'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: 'user_id'
+          AttributeType: 'N'
+        - AttributeName: 'reading_id'
+          AttributeType: 'S'
+      KeySchema:
+        - AttributeName: 'user_id'
+          KeyType: 'HASH'
+        - AttributeName: 'reading_id'
+          KeyType: 'RANGE'
+
+  TarotBotTextsTable:
+    Type: 'AWS::DynamoDB::Table'
+    Properties:
+      TableName: 'TarotBot-BotTexts'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: 'key'
+          AttributeType: 'S'
+      KeySchema:
+        - AttributeName: 'key'
+          KeyType: 'HASH'
+
+  TarotBotPromptsTable:
+    Type: 'AWS::DynamoDB::Table'
+    Properties:
+      TableName: 'TarotBot-OpenAIPrompts'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: 'key'
+          AttributeType: 'S'
+      KeySchema:
+        - AttributeName: 'key'
+          KeyType: 'HASH'
+
+Outputs:
+  LambdaFunctionName:
+    Description: 'Lambda Function Name'
+    Value: !Ref TarotBotLambda
+
+  ApiGatewayId:
+    Description: 'API Gateway ID'
+    Value: !Ref TarotBotAPI
+
+  WebhookUrl:
+    Description: 'Webhook URL for Telegram Bot'
+    Value: !Sub 'https://${TarotBotAPI}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/webhook'
+
+  RootUrl:
+    Description: 'Root URL for Health Check'
+    Value: !Sub 'https://${TarotBotAPI}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/'
