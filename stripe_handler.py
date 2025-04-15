@@ -1,219 +1,326 @@
 """
-Модуль для обработки платежей через Stripe API.
-Предоставляет функции для создания платежных сессий.
+Модуль для работы с платежной системой Stripe.
+Позволяет создавать платежные сессии и проверять статус платежей.
 """
 import os
-import stripe
 import logging
-from typing import Dict, Any, Optional
+import stripe
+from datetime import datetime
+from typing import Dict, Any, Optional, Tuple
 
-# Настройка логгера
+from dynamo_models import PaymentModel, UserModel
+
+# Настройка логирования
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Инициализация Stripe
-stripe.api_key = os.environ.get('STRIPE_SECRET_KEY')
+# Инициализация Stripe API
+stripe.api_key = os.environ.get('STRIPE_SECRET_KEY', '')
 
-# Проверка наличия API ключа
-if not stripe.api_key:
-    logger.error("STRIPE_SECRET_KEY не найден в переменных окружения!")
+# Получаем доменное имя для редиректов
+REPLIT_DEV_DOMAIN = os.environ.get('REPLIT_DEV_DOMAIN', '')
+REPLIT_DOMAINS = os.environ.get('REPLIT_DOMAINS', '').split(',')[0] if os.environ.get('REPLIT_DOMAINS') else ''
+DOMAIN = REPLIT_DEV_DOMAIN if os.environ.get('REPLIT_DEPLOYMENT') else REPLIT_DOMAINS
 
-# Конфигурация продуктов
-PRODUCTS = {
+# Настройки платежей
+PAYMENT_TYPES = {
     'single_reading': {
-        'name': 'Разовый расклад Таро',
-        'description': 'Один полный расклад Таро с AI-интерпретацией',
-        'price_id': None,  # Заполняется при инициализации
-        'price_amount': 249,  # Рубли
-        'currency': 'rub'
-    },
-    'monthly_subscription': {
-        'name': 'Месячная подписка на расклады Таро',
-        'description': 'Неограниченный доступ к раскладам Таро на один месяц',
-        'price_id': None,  # Заполняется при инициализации
-        'price_amount': 799,  # Рубли
-        'currency': 'rub'
+        'name': 'Один расклад Таро',
+        'description': 'Доступ к одному индивидуальному раскладу Таро с подробным анализом',
+        'amount': 399,  # в рублях
+        'currency': 'rub',
+        'image': 'https://tarotai.repl.co/static/img/single_reading.jpg',
+        'interval': None
     },
     'premium_reading': {
-        'name': 'Премиальный расклад Таро',
-        'description': 'Глубокий расклад с расширенной AI-интерпретацией',
-        'price_id': None,  # Заполняется при инициализации
-        'price_amount': 499,  # Рубли
-        'currency': 'rub'
+        'name': 'Премиум-расклад Таро',
+        'description': 'Расширенный расклад Таро с глубоким анализом и дополнительными картами',
+        'amount': 699,  # в рублях
+        'currency': 'rub',
+        'image': 'https://tarotai.repl.co/static/img/premium_reading.jpg',
+        'interval': None
+    },
+    'monthly_subscription': {
+        'name': 'Ежемесячная подписка',
+        'description': 'Неограниченный доступ ко всем раскладам Таро на 30 дней',
+        'amount': 1299,  # в рублях
+        'currency': 'rub',
+        'image': 'https://tarotai.repl.co/static/img/subscription.jpg',
+        'interval': 'month'
     }
 }
 
-def create_or_get_products() -> Dict[str, Dict[str, Any]]:
-    """
-    Создает продукты в Stripe или получает существующие.
-    
-    Returns:
-        Dict[str, Dict[str, Any]]: Словарь с продуктами и их идентификаторами цен
-    """
-    try:
-        for product_key, product_data in PRODUCTS.items():
-            # Проверяем существование продукта по названию
-            existing_products = stripe.Product.list(
-                active=True,
-                limit=100
-            )
-            
-            product_exists = False
-            product_id = None
-            
-            for existing_product in existing_products.data:
-                if existing_product.name == product_data['name']:
-                    product_exists = True
-                    product_id = existing_product.id
-                    break
-            
-            # Создаем продукт если он не существует
-            if not product_exists:
-                product = stripe.Product.create(
-                    name=product_data['name'],
-                    description=product_data['description'],
-                    active=True
-                )
-                product_id = product.id
-                logger.info(f"Создан новый продукт: {product_data['name']}")
-            
-            # Проверяем существование цены для продукта
-            existing_prices = stripe.Price.list(
-                product=product_id,
-                active=True,
-                limit=100
-            )
-            
-            price_exists = False
-            
-            for existing_price in existing_prices.data:
-                if (existing_price.unit_amount == product_data['price_amount'] * 100 and 
-                    existing_price.currency == product_data['currency']):
-                    price_exists = True
-                    PRODUCTS[product_key]['price_id'] = existing_price.id
-                    break
-            
-            # Создаем цену если она не существует
-            if not price_exists:
-                price = stripe.Price.create(
-                    product=product_id,
-                    unit_amount=product_data['price_amount'] * 100,
-                    currency=product_data['currency'],
-                    active=True,
-                    recurring=None if 'subscription' not in product_key else {
-                        'interval': 'month',
-                        'interval_count': 1
-                    }
-                )
-                PRODUCTS[product_key]['price_id'] = price.id
-                logger.info(f"Создана новая цена для продукта: {product_data['name']}")
-        
-        return PRODUCTS
-    except Exception as e:
-        logger.error(f"Ошибка при создании продуктов в Stripe: {e}")
-        return PRODUCTS
-
-
-def create_checkout_session(product_key: str, telegram_id: int) -> Optional[str]:
+def create_checkout_session(telegram_id: int, payment_type: str, quantity: int = 1) -> Tuple[bool, str, Optional[str]]:
     """
     Создает сессию оплаты в Stripe.
     
     Args:
-        product_key (str): Ключ продукта из словаря PRODUCTS
-        telegram_id (int): Идентификатор пользователя в Telegram
+        telegram_id: ID пользователя в Telegram
+        payment_type: Тип платежа ('single_reading', 'premium_reading', 'monthly_subscription')
+        quantity: Количество единиц товара
         
     Returns:
-        Optional[str]: URL для оплаты или None в случае ошибки
+        Tuple[bool, str, Optional[str]]: (успех, сообщение, URL платежной сессии)
     """
     try:
-        # Обновляем продукты и цены
-        products = create_or_get_products()
+        # Проверяем, что платежный тип существует
+        if payment_type not in PAYMENT_TYPES:
+            return False, f"Неизвестный тип платежа: {payment_type}", None
         
-        # Проверяем, что у продукта есть price_id
-        if not products[product_key]['price_id']:
-            logger.error(f"Для продукта {product_key} не найден price_id")
-            return None
+        # Получаем настройки платежа
+        payment_config = PAYMENT_TYPES[payment_type]
         
-        # Определяем режим оплаты
-        mode = 'subscription' if 'subscription' in product_key else 'payment'
+        # Получаем или создаем пользователя
+        user = UserModel.get_or_create(telegram_id)
+        if not user:
+            return False, "Не удалось получить данные пользователя", None
+            
+        # Создаем метаданные платежа
+        metadata = {
+            'telegram_id': str(telegram_id),
+            'payment_type': payment_type,
+            'username': user.username or 'Unknown',
+            'display_name': user.display_name or user.first_name or 'Пользователь'
+        }
         
-        # Создаем сессию оплаты
-        checkout_session = stripe.checkout.Session.create(
-            line_items=[{
-                'price': products[product_key]['price_id'],
-                'quantity': 1
-            }],
-            client_reference_id=str(telegram_id),  # Используем для идентификации пользователя
-            mode=mode,
-            success_url=f'https://t.me/ValTarobot?start=payment_success_{mode}_{product_key}',
-            cancel_url=f'https://t.me/ValTarobot?start=payment_canceled',
-            metadata={
-                'telegram_id': telegram_id,
-                'product_key': product_key
-            }
+        # Определяем URL для редиректов
+        success_url = f"https://{DOMAIN}/payment/success?session_id={{CHECKOUT_SESSION_ID}}"
+        cancel_url = f"https://{DOMAIN}/payment/cancel?session_id={{CHECKOUT_SESSION_ID}}"
+        
+        # Создаем платеж в Stripe
+        if payment_config['interval']:
+            # Для подписки
+            checkout_session = stripe.checkout.Session.create(
+                payment_method_types=['card'],
+                line_items=[{
+                    'price_data': {
+                        'currency': payment_config['currency'],
+                        'product_data': {
+                            'name': payment_config['name'],
+                            'description': payment_config['description'],
+                            'images': [payment_config['image']] if payment_config.get('image') else []
+                        },
+                        'unit_amount': int(payment_config['amount'] * 100),  # в копейках
+                        'recurring': {
+                            'interval': payment_config['interval'],
+                            'interval_count': 1
+                        }
+                    },
+                    'quantity': quantity
+                }],
+                mode='subscription',
+                success_url=success_url,
+                cancel_url=cancel_url,
+                client_reference_id=str(telegram_id),
+                metadata=metadata,
+                locale='ru'
+            )
+        else:
+            # Для разового платежа
+            checkout_session = stripe.checkout.Session.create(
+                payment_method_types=['card'],
+                line_items=[{
+                    'price_data': {
+                        'currency': payment_config['currency'],
+                        'product_data': {
+                            'name': payment_config['name'],
+                            'description': payment_config['description'],
+                            'images': [payment_config['image']] if payment_config.get('image') else []
+                        },
+                        'unit_amount': int(payment_config['amount'] * 100)  # в копейках
+                    },
+                    'quantity': quantity
+                }],
+                mode='payment',
+                success_url=success_url,
+                cancel_url=cancel_url,
+                client_reference_id=str(telegram_id),
+                metadata=metadata,
+                locale='ru'
+            )
+            
+        # Создаем запись о платеже в DynamoDB
+        payment = PaymentModel.create_payment(
+            telegram_id=telegram_id,
+            payment_type=payment_type,
+            amount=payment_config['amount'] * quantity,
+            currency=payment_config['currency'],
+            stripe_session_id=checkout_session.id,
+            is_subscription=True if payment_config['interval'] else False,
+            metadata=metadata
         )
         
-        logger.info(f"Создана сессия оплаты для пользователя {telegram_id}, продукт: {product_key}")
-        return checkout_session.url
+        if not payment:
+            logger.error(f"Не удалось создать запись о платеже в DynamoDB для пользователя {telegram_id}")
+            
+        return True, "Платежная сессия успешно создана", checkout_session.url
+            
+    except stripe.error.StripeError as e:
+        # Обработка ошибок Stripe
+        logger.error(f"Ошибка Stripe при создании сессии оплаты: {e}")
+        return False, f"Ошибка платежной системы: {str(e)}", None
     except Exception as e:
         logger.error(f"Ошибка при создании сессии оплаты: {e}")
-        return None
+        return False, f"Произошла ошибка: {str(e)}", None
 
-
-def process_webhook_event(event_data: Dict[str, Any]) -> bool:
+def handle_webhook_event(payload: Dict[str, Any], sig_header: str) -> bool:
     """
-    Обрабатывает webhook-события от Stripe.
+    Обрабатывает вебхук-события от Stripe.
     
     Args:
-        event_data (Dict[str, Any]): Данные события
+        payload: Данные события
+        sig_header: Заголовок подписи для верификации
         
     Returns:
-        bool: True если обработка прошла успешно, иначе False
+        bool: True если обработка успешна, иначе False
     """
     try:
-        event = stripe.Event.construct_from(event_data, stripe.api_key)
+        webhook_secret = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
         
-        # Обработка успешного платежа
-        if event.type == 'checkout.session.completed':
-            session = event.data.object
-            telegram_id = session.metadata.get('telegram_id')
-            product_key = session.metadata.get('product_key')
+        # Верифицируем событие
+        try:
+            event = stripe.Webhook.construct_event(
+                payload, sig_header, webhook_secret
+            )
+        except stripe.error.SignatureVerificationError as e:
+            logger.error(f"Ошибка верификации подписи Stripe: {e}")
+            return False
             
-            if telegram_id and product_key:
-                logger.info(f"Успешная оплата от пользователя {telegram_id} за {product_key}")
+        # Обрабатываем различные типы событий
+        if event['type'] == 'checkout.session.completed':
+            # Платежная сессия завершена успешно
+            session = event['data']['object']
+            
+            # Извлекаем данные из сессии
+            stripe_session_id = session.get('id')
+            telegram_id = int(session.get('client_reference_id', 0))
+            metadata = session.get('metadata', {})
+            payment_type = metadata.get('payment_type')
+            
+            if not stripe_session_id or not telegram_id:
+                logger.error("Не удалось получить необходимые данные из события Stripe")
+                return False
                 
-                # Здесь следует добавить логику активации продукта для пользователя
-                # Например, обновление данных в БД о подписке или разовой покупке
+            # Обновляем статус платежа в DynamoDB
+            success = update_payment_status(
+                stripe_session_id=stripe_session_id,
+                telegram_id=telegram_id,
+                status='completed'
+            )
+            
+            if not success:
+                logger.error(f"Не удалось обновить статус платежа {stripe_session_id}")
                 
-                return True
-        
-        # Обработка других событий при необходимости
+            return success
+            
+        elif event['type'] == 'invoice.payment_succeeded':
+            # Успешная оплата подписки
+            invoice = event['data']['object']
+            
+            # Получаем данные подписки
+            subscription_id = invoice.get('subscription')
+            customer_id = invoice.get('customer')
+            
+            # Получаем метаданные подписки для идентификации пользователя
+            if subscription_id:
+                try:
+                    subscription = stripe.Subscription.retrieve(subscription_id)
+                    client_reference_id = subscription.get('client_reference_id')
+                    
+                    if client_reference_id:
+                        telegram_id = int(client_reference_id)
+                        
+                        # Обновляем статус подписки пользователя
+                        # TODO: Реализовать обновление статуса подписки
+                        logger.info(f"Успешная оплата подписки для пользователя {telegram_id}")
+                        return True
+                        
+                except Exception as e:
+                    logger.error(f"Ошибка при обработке оплаты подписки: {e}")
+            
+            logger.warning("Не удалось идентифицировать пользователя для события invoice.payment_succeeded")
+            return False
+            
+        # Другие события...
         
         return True
+        
     except Exception as e:
-        logger.error(f"Ошибка при обработке webhook от Stripe: {e}")
+        logger.error(f"Ошибка при обработке вебхук-события Stripe: {e}")
         return False
 
-
-def is_product_active(telegram_id: int, product_key: str) -> bool:
+def update_payment_status(stripe_session_id: str, telegram_id: int, status: str) -> bool:
     """
-    Проверяет, активен ли продукт для пользователя.
-    Заглушка, реальная логика должна быть реализована в соответствии с вашей БД.
+    Обновляет статус платежа в базе данных.
     
     Args:
-        telegram_id (int): Идентификатор пользователя в Telegram
-        product_key (str): Ключ продукта
+        stripe_session_id: ID сессии Stripe
+        telegram_id: ID пользователя в Telegram
+        status: Новый статус платежа
         
     Returns:
-        bool: True если продукт активен, иначе False
+        bool: True если обновление успешно, иначе False
     """
-    # TODO: Реализовать проверку через базу данных
-    return False
-
-
-# Автоматическая инициализация продуктов при импорте модуля
-if stripe.api_key:
     try:
-        create_or_get_products()
+        # Ищем платеж по ID сессии и telegram_id пользователя
+        payments = []
+        for payment in PaymentModel.scan(
+            filter_condition=(
+                (PaymentModel.stripe_session_id == stripe_session_id) &
+                (PaymentModel.telegram_id == telegram_id)
+            ),
+            limit=1
+        ):
+            payments.append(payment)
+            
+        if not payments:
+            logger.error(f"Платеж с ID сессии {stripe_session_id} для пользователя {telegram_id} не найден")
+            return False
+            
+        payment = payments[0]
+        
+        # Обновляем статус
+        payment.status = status
+        
+        # Если платеж завершен, устанавливаем время завершения
+        if status == 'completed':
+            payment.completed_at = datetime.now()
+            
+        payment.save()
+        logger.info(f"Статус платежа {payment.payment_id} обновлен на {status}")
+        
+        return True
+        
     except Exception as e:
-        logger.error(f"Ошибка при инициализации продуктов Stripe: {e}")
+        logger.error(f"Ошибка при обновлении статуса платежа: {e}")
+        return False
+
+def get_payment_link(telegram_id: int, payment_type: str) -> str:
+    """
+    Создает платежную ссылку для пользователя.
+    
+    Args:
+        telegram_id: ID пользователя в Telegram
+        payment_type: Тип платежа
+        
+    Returns:
+        str: Платежная ссылка или сообщение об ошибке
+    """
+    success, message, url = create_checkout_session(telegram_id, payment_type)
+    
+    if success and url:
+        return f"💳 [Оплатить онлайн]({url})"
+    else:
+        return f"❌ Ошибка создания платежа: {message}"
+
+def check_user_subscription(telegram_id: int) -> bool:
+    """
+    Проверяет наличие активной подписки у пользователя.
+    
+    Args:
+        telegram_id: ID пользователя в Telegram
+        
+    Returns:
+        bool: True если есть активная подписка, иначе False
+    """
+    return PaymentModel.check_subscription(telegram_id)
