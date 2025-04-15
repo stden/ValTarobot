@@ -210,33 +210,6 @@ python main.py
     return start_script_path
 
 
-def create_requirements_file():
-    """
-    Создает файл с зависимостями для Lightsail.
-    
-    Returns:
-        str: Путь к созданному файлу
-    """
-    requirements_path = "requirements-lightsail.txt"
-    
-    with open(requirements_path, "w") as f:
-        f.write("""python-telegram-bot>=20.0,<21.0
-pynamodb>=6.0.0,<7.0.0
-boto3>=1.28.0,<2.0.0
-openai>=1.0.0,<2.0.0
-requests>=2.31.0,<3.0.0
-python-dotenv>=1.0.0,<2.0.0
-fastapi>=0.109.2
-pydantic>=2.6.1
-uvicorn>=0.27.1
-jinja2>=3.1.3
-python-multipart>=0.0.7
-gunicorn>=21.2.0
-""")
-    
-    return requirements_path
-
-
 def create_deployment_archive():
     """
     Создает ZIP-архив с кодом и скриптами для деплоя.
@@ -247,13 +220,11 @@ def create_deployment_archive():
     # Создаем скрипты для установки и запуска
     setup_script_path = create_setup_script()
     start_script_path = create_start_script()
-    requirements_path = create_requirements_file()
-    
+
     # Добавляем созданные файлы в список файлов для включения в архив
     files_to_include = FILES_TO_INCLUDE + [
         setup_script_path,
         start_script_path,
-        requirements_path,
     ]
     
     # Создаем архив
