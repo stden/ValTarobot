@@ -1,0 +1,150 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'CloudFormation template for Tarot Bot Lambda deployment'
+
+Parameters:
+  BotToken:
+    Type: String
+    Description: 'Telegram Bot Token'
+    NoEcho: true
+  
+  OpenAIApiKey:
+    Type: String
+    Description: 'OpenAI API Key'
+    NoEcho: true
+  
+  Stage:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - test
+      - prod
+    Description: 'Deployment stage'
+
+  WebhookUrl:
+    Type: String
+    Description: 'Full URL for Telegram webhook callback (including https://)'
+
+Resources:
+  # Lambda function role
+  TarotBotRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess
+        - arn:aws:iam::aws:policy/AmazonSSMReadOnlyAccess
+
+  # Lambda function
+  TarotBotFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub tarot-bot-${Stage}
+      Handler: lambda_function.lambda_handler
+      Role: !GetAtt TarotBotRole.Arn
+      Runtime: python3.11
+      Timeout: 30
+      MemorySize: 256
+      Environment:
+        Variables:
+          TELEGRAM_BOT_TOKEN: !Ref BotToken
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+          AWS_REGION: !Ref "AWS::Region"
+          STAGE: !Ref Stage
+          LOG_LEVEL: INFO
+      Code:
+        S3Bucket: !Ref DeploymentBucket
+        S3Key: !Ref DeploymentPackage
+
+  # API Gateway REST API
+  TarotBotAPI:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub tarot-bot-api-${Stage}
+      Description: API for Tarot Bot Telegram Webhook
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  # API Gateway Resource (path)
+  TarotBotResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      ParentId: !GetAtt TarotBotAPI.RootResourceId
+      PathPart: webhook
+
+  # API Gateway Method (POST)
+  TarotBotMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      ResourceId: !Ref TarotBotResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${TarotBotFunction.Arn}/invocations
+
+  # API Gateway Deployment
+  TarotBotDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: TarotBotMethod
+    Properties:
+      RestApiId: !Ref TarotBotAPI
+      StageName: !Ref Stage
+
+  # Lambda Permission for API Gateway
+  TarotBotFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref TarotBotFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${TarotBotAPI}/${Stage}/POST/webhook
+
+  # S3 bucket for deployment packages
+  DeploymentBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub tarot-bot-deployment-${AWS::AccountId}-${AWS::Region}-${Stage}
+      VersioningConfiguration:
+        Status: Enabled
+
+  # Parameter Store for storing configuration
+  TelegramBotTokenParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /tarot-bot/${Stage}/telegram-bot-token
+      Type: SecureString
+      Value: !Ref BotToken
+      Description: Telegram Bot Token
+
+  OpenAIApiKeyParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /tarot-bot/${Stage}/openai-api-key
+      Type: SecureString
+      Value: !Ref OpenAIApiKey
+      Description: OpenAI API Key
+
+Outputs:
+  WebhookUrl:
+    Description: 'URL for Telegram webhook'
+    Value: !Sub https://${TarotBotAPI}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/webhook
+
+  DeploymentBucketName:
+    Description: 'S3 bucket for deployment packages'
+    Value: !Ref DeploymentBucket
+
+  LambdaFunction:
+    Description: 'Lambda function name'
+    Value: !Ref TarotBotFunction

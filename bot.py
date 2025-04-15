@@ -6,37 +6,52 @@ from dynamo_models import init_dynamodb
 from dynamo_tarot_data import initialize_cards
 from dynamo_bot_texts import populate_bot_texts, get_text
 
-# Устанавливаем уровень логирования на DEBUG
+# Устанавливаем уровень логирования на INFO для Lambda
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.DEBUG
+    level=logging.INFO
 )
 logger = logging.getLogger(__name__)
 
 # Путь к лок-файлу для предотвращения множественных запусков бота
+# В Lambda это не используется, но сохраняем для совместимости
 LOCK_FILE = "tarot_bot.lock"
 
 def initialize_database():
     """Initialize database with cards and texts."""
-    # Initialize DynamoDB
-    init_dynamodb()
-    
-    # Загружаем карты Таро
-    initialize_cards()
-    
-    # Загружаем тексты бота
-    populate_bot_texts()
-    
-    # Логирование
-    logger.info("Инициализация базы данных завершена (DynamoDB)")
+    try:
+        # Initialize DynamoDB
+        init_dynamodb()
+        
+        # Загружаем карты Таро
+        initialize_cards()
+        
+        # Загружаем тексты бота
+        populate_bot_texts()
+        
+        # Логирование
+        logger.info("Инициализация базы данных завершена (DynamoDB)")
+    except Exception as e:
+        logger.error(f"Ошибка инициализации базы данных: {e}")
+        raise
 
 def create_bot_application() -> Application:
     """Create and configure the bot application."""
-    # Сначала инициализируем базу данных
-    initialize_database()
+    # В Lambda не инициализируем базу данных здесь - это делается отдельно
+    # Чтобы сохранить совместимость с локальной версией, проверяем наличие переменной
+    if not os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+        # Если не в среде Lambda, то инициализируем базу данных
+        initialize_database()
     
-    # Create application with more detailed logging
-    application = ApplicationBuilder().token(BOT_TOKEN).build()
+    # Создаем приложение с разными настройками в зависимости от среды
+    builder = ApplicationBuilder().token(BOT_TOKEN)
+    
+    # В Lambda используем другой транспорт
+    if os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+        # Для Lambda используем приложение без веб-хуков (они обрабатываются отдельно)
+        builder = builder.concurrent_updates(False)
+    
+    application = builder.build()
     
     # Add error handler to log exceptions
     async def error_handler(update, context):
@@ -47,14 +62,14 @@ def create_bot_application() -> Application:
     application.add_error_handler(error_handler)
     
     # Register handlers
-    logger.debug("Registering handlers...")
+    logger.info("Registering handlers...")
     
     # Используем обработчики для DynamoDB
     from dynamo_handlers import get_handlers
     
     for handler in get_handlers():
         application.add_handler(handler)
-        logger.debug(f"Added handler: {type(handler).__name__}")
+        logger.info(f"Added handler: {type(handler).__name__}")
     
     return application
 
