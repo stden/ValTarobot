@@ -6,8 +6,7 @@
 import os
 import sys
 import logging
-from asgiref.wsgi import WsgiToAsgi
-from main_web import app as fastapi_app
+from main_compatibility import app
 
 # Настройка логирования
 logging.basicConfig(
@@ -16,18 +15,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Адаптер из ASGI в WSGI для совместимости с обычным Gunicorn
-# FastAPI - это ASGI фреймворк, но Gunicorn по умолчанию ожидает WSGI
-class ASGIMiddleware:
-    def __init__(self, asgi_app):
-        self.asgi_app = asgi_app
-
-    def __call__(self, environ, start_response):
-        # Преобразуем WSGI-вызов в ASGI через адаптер
-        return WsgiToAsgi(self.asgi_app)(environ, start_response)
-
-# Создаем обертку для совместимости с Gunicorn
-app = ASGIMiddleware(fastapi_app)
+# Используем Flask-приложение из main_compatibility.py для совместимости с WSGI
+# При запуске веб-приложения через Gunicorn будут использоваться proxy-функции
+# для перенаправления запросов к FastAPI на порту 8000
 
 if __name__ == "__main__":
     # Проверяем аргументы командной строки
@@ -39,6 +29,7 @@ if __name__ == "__main__":
     elif "--web-only" in sys.argv or "web-only" in sys.argv:
         # Если передан аргумент --web-only, запускаем только FastAPI
         import uvicorn
+        from main_web import app as fastapi_app
         logger.info("Запуск только FastAPI через uvicorn...")
         port = int(os.environ.get("PORT", 8000))
         uvicorn.run(fastapi_app, host="0.0.0.0", port=port, log_level="info")
@@ -46,6 +37,7 @@ if __name__ == "__main__":
         # По умолчанию запускаем и бота, и FastAPI в разных потоках
         import threading
         import uvicorn
+        from main_web import app as fastapi_app
         from bot import run_bot
         
         def start_fastapi():
