@@ -61,11 +61,18 @@ ssh -i "${KEY_NAME}.pem" ec2-user@$SERVER_IP << EOF
     pip install gunicorn uvicorn
     
     # Инициализируем базу данных и загружаем карты Таро
-    python initialize_tarot_cards.py
+    python initialize_tarot_cards_batch.py
+    
+    # Мигрируем OpenAI промпты в DynamoDB
+    python migrate_openai_prompts.py
+    
+    # Загружаем тексты бота и создаем недостающие таблицы
+    python create_missing_tables.py
     
     # Останавливаем ранее запущенные процессы
     pkill -f "python main.py" || true
     pkill -f "gunicorn" || true
+    pkill -f "uvicorn" || true
     
     # Запускаем приложение
     ./start_bot.sh

@@ -32,7 +32,7 @@ def get_prompt_from_db(prompt_id: str) -> Optional[Dict[str, Any]]:
         logger.error(f"Ошибка при получении промпта '{prompt_id}' из DynamoDB: {e}")
         return None
 
-def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens=None, temperature=None):
+def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens=None, temperature=None, **kwargs):
     """
     Генерирует ответ с использованием GPT-4o.
     
@@ -42,6 +42,7 @@ def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens
         context: Дополнительный контекст для улучшения ответа
         max_tokens: Максимальное количество токенов в ответе (если None, берется из промпта)
         temperature: Температура генерации (если None, берется из промпта)
+        **kwargs: Дополнительные параметры для форматирования шаблона промпта
         
     Returns:
         str: Текст ответа от GPT
@@ -60,10 +61,21 @@ def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens
                            "Будь кратким и информативным."
             prompt_max_tokens = max_tokens or 500
             prompt_temperature = temperature or 0.7
+            user_prompt = prompt
         else:
             system_content = db_prompt["system_prompt"]
             prompt_max_tokens = max_tokens or db_prompt["max_tokens"]
             prompt_temperature = temperature or db_prompt["temperature"]
+            
+            # Если промпт из базы данных имеет шаблон, форматируем его с помощью переданных kwargs
+            if kwargs and "{" in db_prompt["user_prompt_template"]:
+                try:
+                    user_prompt = db_prompt["user_prompt_template"].format(**kwargs)
+                except KeyError as e:
+                    logger.error(f"Отсутствует ключ для форматирования промпта: {e}")
+                    user_prompt = prompt
+            else:
+                user_prompt = prompt
         
         messages = []
         
@@ -79,7 +91,7 @@ def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens
             messages.append({"role": "assistant", "content": "Я поняла ваш вопрос. Сейчас расскажу о картах."})
         
         # Добавляем основной запрос
-        messages.append({"role": "user", "content": prompt})
+        messages.append({"role": "user", "content": user_prompt})
         
         response = openai.chat.completions.create(
             model="gpt-4o",  # the newest OpenAI model is "gpt-4o" which was released May 13, 2024

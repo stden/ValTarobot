@@ -45,8 +45,24 @@ ssh -i "${KEY_NAME}.pem" ec2-user@$SERVER_IP << EOF
     cat > ~/tarot-bot/start_bot.sh << 'END'
 #!/bin/bash
 source venv/bin/activate
-python main.py >> bot.log 2>&1 &
-gunicorn --bind 0.0.0.0:5000 --workers 2 main:app >> web.log 2>&1 &
+
+# Установка региона AWS
+export AWS_DEFAULT_REGION=us-east-1
+
+# Создаем лог-директорию
+mkdir -p logs
+
+# Запускаем приложение
+python main.py >> logs/bot.log 2>&1 &
+echo $! > bot.pid
+
+# Запускаем веб-интерфейс
+gunicorn --bind 0.0.0.0:5000 --workers 2 main:app >> logs/web.log 2>&1 &
+echo $! > web.pid
+
+echo "Tarot Bot and Web Interface started successfully"
+echo "Bot PID: $(cat bot.pid)"
+echo "Web PID: $(cat web.pid)"
 END
     
     chmod +x ~/tarot-bot/start_bot.sh

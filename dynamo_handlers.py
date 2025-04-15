@@ -491,6 +491,7 @@ async def history_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 def get_handlers():
     """Получение всех обработчиков команд."""
+    # Основной обработчик для команды /start
     conv_handler = ConversationHandler(
         entry_points=[CommandHandler("start", start_command)],
         states={
@@ -499,8 +500,12 @@ def get_handlers():
         fallbacks=[CommandHandler("start", start_command)]
     )
     
+    # Импортируем обработчик комплексного расклада
+    from complex_reading_handler import complex_reading_handler
+    
     return [
         conv_handler,
+        complex_reading_handler,  # Добавляем обработчик комплексного расклада
         CommandHandler("help", help_command),
         CommandHandler("daily", daily_command),
         CommandHandler("history", history_command),
