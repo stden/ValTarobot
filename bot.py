@@ -1,12 +1,10 @@
 import logging
 import os
 from telegram.ext import ApplicationBuilder, Application
-from handlers import get_handlers
-from db import init_db
 from config import BOT_TOKEN
-import tarot_data
-import bot_texts
-from db import get_db_session
+from dynamo_models import init_dynamodb
+from dynamo_tarot_data import initialize_cards
+from dynamo_bot_texts import populate_bot_texts, get_text
 
 # Устанавливаем уровень логирования на DEBUG
 logging.basicConfig(
@@ -20,17 +18,17 @@ LOCK_FILE = "/tmp/tarot_bot.lock"
 
 def initialize_database():
     """Initialize database with cards and texts."""
-    # Initialize database
-    init_db()
+    # Initialize DynamoDB
+    init_dynamodb()
     
-    # Populate database with tarot cards and bot texts
-    with get_db_session() as session:
-        tarot_data.populate_cards(session)
-        bot_texts.populate_bot_texts(session)
-        
-        # Получаем текст из базы данных для логирования
-        from bot_texts import get_text
-        logger.info(get_text(session, "bot_initialized"))
+    # Загружаем карты Таро
+    initialize_cards()
+    
+    # Загружаем тексты бота
+    populate_bot_texts()
+    
+    # Логирование
+    logger.info("Инициализация базы данных завершена (DynamoDB)")
 
 def create_bot_application() -> Application:
     """Create and configure the bot application."""
@@ -50,6 +48,10 @@ def create_bot_application() -> Application:
     
     # Register handlers
     logger.debug("Registering handlers...")
+    
+    # Используем обработчики для DynamoDB
+    from dynamo_handlers import get_handlers
+    
     for handler in get_handlers():
         application.add_handler(handler)
         logger.debug(f"Added handler: {type(handler).__name__}")
@@ -60,29 +62,27 @@ def set_bot_commands(application):
     """Set the bot commands for /start, /help, /daily, /history."""
     import threading
     import requests
-    from db import get_db_session
-    from bot_texts import get_text
     
     # Использовать HTTP API Telegram напрямую с текстами из базы данных
     def set_commands_via_api():
-        with get_db_session() as session:
-            try:
-                # Получаем тексты описаний команд из БД
-                commands = [
-                    {"command": "start", "description": get_text(session, "cmd_start")},
-                    {"command": "help", "description": get_text(session, "cmd_help")},
-                    {"command": "daily", "description": get_text(session, "cmd_daily")},
-                    {"command": "history", "description": get_text(session, "cmd_history")}
-                ]
-                
-                url = f"https://api.telegram.org/bot{BOT_TOKEN}/setMyCommands"
-                response = requests.post(url, json={"commands": commands})
-                if response.status_code == 200 and response.json().get("ok"):
-                    logger.info("Bot commands set successfully via API")
-                else:
-                    logger.error(f"Failed to set commands via API: {response.text}")
-            except Exception as e:
-                logger.error(f"Error setting commands via API: {e}")
+        try:
+            # Получаем тексты описаний команд из DynamoDB
+            commands = [
+                {"command": "start", "description": get_text("cmd_start")},
+                {"command": "help", "description": get_text("cmd_help")},
+                {"command": "daily", "description": get_text("cmd_daily")},
+                {"command": "history", "description": get_text("cmd_history")}
+            ]
+            
+            # Отправляем запрос к API для установки команд
+            url = f"https://api.telegram.org/bot{BOT_TOKEN}/setMyCommands"
+            response = requests.post(url, json={"commands": commands})
+            if response.status_code == 200 and response.json().get("ok"):
+                logger.info("Bot commands set successfully via API")
+            else:
+                logger.error(f"Failed to set commands via API: {response.text}")
+        except Exception as e:
+            logger.error(f"Error setting commands via API: {e}")
     
     # Запускаем установку команд в отдельном потоке, чтобы не блокировать основной поток
     threading.Thread(target=set_commands_via_api).start()

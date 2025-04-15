@@ -1,41 +1,76 @@
 """
 Модуль для обработки запросов к OpenAI GPT для генерации ответов в боте.
+Использует промпты, хранящиеся в DynamoDB.
 """
 
 import os
 import logging
 import openai
+from typing import Dict, Any, Optional
 from db import get_db_session
-from bot_texts import get_text
+from dynamo_bot_texts import get_text
+from dynamo_models import OpenAIPromptModel
 
 # Инициализация API OpenAI
 openai.api_key = os.environ.get("OPENAI_API_KEY")
 
 logger = logging.getLogger(__name__)
 
-def generate_response(prompt, context=None, max_tokens=500):
+def get_prompt_from_db(prompt_id: str) -> Optional[Dict[str, Any]]:
     """
-    Генерирует ответ с использованием GPT-4.
+    Получает промпт из DynamoDB по ID.
+    
+    Args:
+        prompt_id: ID промпта
+        
+    Returns:
+        Dict[str, Any]: Словарь с данными промпта или None, если промпт не найден
+    """
+    try:
+        return OpenAIPromptModel.get_prompt(prompt_id)
+    except Exception as e:
+        logger.error(f"Ошибка при получении промпта '{prompt_id}' из DynamoDB: {e}")
+        return None
+
+def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens=None, temperature=None):
+    """
+    Генерирует ответ с использованием GPT-4o.
     
     Args:
         prompt: Текст запроса
+        prompt_id: ID промпта в DynamoDB
         context: Дополнительный контекст для улучшения ответа
-        max_tokens: Максимальное количество токенов в ответе
+        max_tokens: Максимальное количество токенов в ответе (если None, берется из промпта)
+        temperature: Температура генерации (если None, берется из промпта)
         
     Returns:
         str: Текст ответа от GPT
     """
     try:
+        # Получаем промпт из DynamoDB
+        db_prompt = get_prompt_from_db(prompt_id)
+        
+        if db_prompt is None:
+            # Если промпт не найден, используем стандартные настройки
+            logger.warning(f"Промпт '{prompt_id}' не найден в DynamoDB, используем дефолтные настройки")
+            system_content = "Ты - профессиональный таролог, специализирующийся на гаданиях. " \
+                           "Твои ответы должны быть мистическими, но понятными. " \
+                           "Отвечай на русском языке. Не упоминай, что ты ИИ. " \
+                           "Представляйся как Валерия - опытный таролог. " \
+                           "Будь кратким и информативным."
+            prompt_max_tokens = max_tokens or 500
+            prompt_temperature = temperature or 0.7
+        else:
+            system_content = db_prompt["system_prompt"]
+            prompt_max_tokens = max_tokens or db_prompt["max_tokens"]
+            prompt_temperature = temperature or db_prompt["temperature"]
+        
         messages = []
         
         # Добавляем системную инструкцию
         messages.append({
             "role": "system", 
-            "content": "Ты - профессиональный таролог, специализирующийся на гаданиях. "
-                      "Твои ответы должны быть мистическими, но понятными. "
-                      "Отвечай на русском языке. Не упоминай, что ты ИИ. "
-                      "Представляйся как Валерия - опытный таролог. "
-                      "Будь кратким и информативным."
+            "content": system_content
         })
         
         # Добавляем контекст, если он есть
@@ -47,19 +82,17 @@ def generate_response(prompt, context=None, max_tokens=500):
         messages.append({"role": "user", "content": prompt})
         
         response = openai.chat.completions.create(
-            model="gpt-4o",  # используем самую новую модель
+            model="gpt-4o",  # the newest OpenAI model is "gpt-4o" which was released May 13, 2024
             messages=messages,
-            max_tokens=max_tokens,
-            temperature=0.7
+            max_tokens=prompt_max_tokens,
+            temperature=prompt_temperature
         )
         
         return response.choices[0].message.content
     except Exception as e:
         logger.error(f"Ошибка при запросе к OpenAI: {str(e)}")
-        
         # В случае ошибки возвращаем сообщение из базы данных
-        with get_db_session() as session:
-            return get_text(session, "openai_error")
+        return get_text("openai_error")
 
 def interpret_tarot_reading(cards_info, question=None):
     """
@@ -79,20 +112,28 @@ def interpret_tarot_reading(cards_info, question=None):
             for i, card in enumerate(cards_info)
         ])
         
-        # Формируем запрос для GPT
-        prompt = f"Интерпретируй следующий расклад Таро:\n{cards_context}"
+        # Получаем шаблон промпта из DynamoDB
+        db_prompt = get_prompt_from_db("interpret_reading")
         
-        if question:
-            prompt += f"\nВопрос пользователя: {question}"
-        
-        prompt += "\nДай мистическую, но информативную интерпретацию расклада в целом."
+        if db_prompt is None:
+            # Если промпт не найден, используем хардкодированный вариант
+            prompt = f"Интерпретируй следующий расклад Таро:\n{cards_context}"
+            if question:
+                prompt += f"\nВопрос пользователя: {question}"
+            prompt += "\nДай мистическую, но информативную интерпретацию расклада в целом."
+        else:
+            # Используем шаблон из DynamoDB
+            question_context = f"Вопрос пользователя: {question}\n" if question else ""
+            prompt = db_prompt["user_prompt_template"].format(
+                cards_context=cards_context,
+                question_context=question_context
+            )
         
         # Запрашиваем интерпретацию
-        return generate_response(prompt, max_tokens=700)
+        return generate_response(prompt, prompt_id="interpret_reading")
     except Exception as e:
         logger.error(f"Ошибка при интерпретации расклада: {str(e)}")
-        with get_db_session() as session:
-            return get_text(session, "openai_reading_error")
+        return get_text("openai_reading_error")
 
 def enhance_card_meaning(card_name, is_reversed, original_meaning):
     """
@@ -108,14 +149,63 @@ def enhance_card_meaning(card_name, is_reversed, original_meaning):
     """
     try:
         position = "перевернутом" if is_reversed else "прямом"
-        prompt = (
-            f"Карта Таро: {card_name} в {position} положении.\n"
-            f"Базовое значение: {original_meaning}\n\n"
-            f"Дай более глубокое и персонализированное толкование этой карты. "
-            f"Добавь несколько конкретных советов, основанных на энергии этой карты."
-        )
         
-        return generate_response(prompt, max_tokens=350)
+        # Получаем шаблон промпта из DynamoDB
+        db_prompt = get_prompt_from_db("enhance_card_meaning")
+        
+        if db_prompt is None:
+            # Если промпт не найден, используем хардкодированный вариант
+            prompt = (
+                f"Карта Таро: {card_name} в {position} положении.\n"
+                f"Базовое значение: {original_meaning}\n\n"
+                f"Дай более глубокое и персонализированное толкование этой карты. "
+                f"Добавь несколько конкретных советов, основанных на энергии этой карты."
+            )
+        else:
+            # Используем шаблон из DynamoDB
+            prompt = db_prompt["user_prompt_template"].format(
+                card_name=card_name,
+                position=position,
+                original_meaning=original_meaning
+            )
+        
+        # Запрашиваем расширенное толкование
+        return generate_response(prompt, prompt_id="enhance_card_meaning")
     except Exception as e:
         logger.error(f"Ошибка при улучшении значения карты: {str(e)}")
+        return original_meaning  # В случае ошибки возвращаем оригинальное значение
+
+def interpret_daily_card(card_name, is_reversed, original_meaning):
+    """
+    Интерпретирует карту дня с использованием GPT.
+    
+    Args:
+        card_name: Название карты
+        is_reversed: Перевернута ли карта
+        original_meaning: Оригинальное значение карты
+        
+    Returns:
+        str: Интерпретация карты дня
+    """
+    try:
+        position = "перевернутом" if is_reversed else "прямом"
+        
+        # Получаем шаблон промпта из DynamoDB
+        db_prompt = get_prompt_from_db("daily_card_interpretation")
+        
+        if db_prompt is None:
+            # Если промпт не найден, используем шаблон для обычного улучшения карты
+            return enhance_card_meaning(card_name, is_reversed, original_meaning)
+        else:
+            # Используем шаблон из DynamoDB
+            prompt = db_prompt["user_prompt_template"].format(
+                card_name=card_name,
+                position=position,
+                original_meaning=original_meaning
+            )
+        
+        # Запрашиваем интерпретацию карты дня
+        return generate_response(prompt, prompt_id="daily_card_interpretation")
+    except Exception as e:
+        logger.error(f"Ошибка при интерпретации карты дня: {str(e)}")
         return original_meaning  # В случае ошибки возвращаем оригинальное значение

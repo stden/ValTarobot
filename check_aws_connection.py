@@ -13,12 +13,13 @@ logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
+# Импорт конфигурации
+from config import AWS_REGION, TABLE_PREFIX
+
 # Настройки
-REGION = os.environ.get('AWS_REGION', 'us-east-1')
-ENVIRONMENT = os.environ.get('ENVIRONMENT', 'dev')
+REGION = AWS_REGION  # Северная Европа (Стокгольм)
 
 # Имена таблиц
-TABLE_PREFIX = f"TarotBot-{ENVIRONMENT}-"
 CARDS_TABLE = f"{TABLE_PREFIX}Cards"
 USERS_TABLE = f"{TABLE_PREFIX}Users"
 READINGS_TABLE = f"{TABLE_PREFIX}Readings"
@@ -219,6 +220,19 @@ def main():
     success, dynamodb = check_dynamodb_connection()
     if not success or not dynamodb:
         return False
+    
+    # Получаем список существующих таблиц
+    existing_tables = [t.table_name for t in dynamodb.tables.all()]
+    
+    # Проверяем, существует ли таблица без префиксов окружения
+    if CARDS_TABLE in existing_tables and USERS_TABLE in existing_tables and \
+       READINGS_TABLE in existing_tables and BOT_TEXTS_TABLE in existing_tables:
+        logger.info("Все необходимые таблицы уже существуют:")
+        logger.info(f"  - {CARDS_TABLE}")
+        logger.info(f"  - {USERS_TABLE}")
+        logger.info(f"  - {READINGS_TABLE}")
+        logger.info(f"  - {BOT_TEXTS_TABLE}")
+        return True
     
     # Создание таблиц
     created_tables = []

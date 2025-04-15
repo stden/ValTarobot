@@ -21,7 +21,7 @@ from dynamo_models import (
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 # Настройки подключения к DynamoDB
-REGION = os.environ.get('AWS_REGION', 'us-east-1')
+REGION = os.environ.get('AWS_REGION', 'eu-north-1')  # Северная Европа (Стокгольм)
 DYNAMODB_HOST = os.environ.get('DYNAMODB_HOST')
 
 def setup_postgres_connection():

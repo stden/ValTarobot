@@ -5,6 +5,9 @@ import random
 import logging
 from typing import List, Dict, Any, Optional, Tuple, Union
 
+# Импорт конфигурации
+from config import AWS_REGION, ENVIRONMENT, TABLE_PREFIX, get_db_config
+
 from dynamo_models import (
     CardModel, UserModel, ReadingModel, CardMap, 
     init_dynamodb

@@ -1,29 +1,53 @@
+"""
+Модуль конфигурации для приложения.
+Содержит настройки для различных компонентов.
+"""
 import os
-import logging
-from dotenv import load_dotenv
+import dotenv
 
-# Загружаем переменные окружения из .env файла, если он существует
-load_dotenv()
+# Загрузка переменных окружения из .env файла
+dotenv.load_dotenv()
 
-# Setup logging
-logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
-)
-logger = logging.getLogger(__name__)
+# Общие настройки
+DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', 't', '1', 'yes', 'y')
 
-# Bot configuration
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-if not BOT_TOKEN:
-    logger.error("No TELEGRAM_BOT_TOKEN found in environment variables!")
+# Настройки для Telegram Bot
+TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN')
+BOT_TOKEN = TELEGRAM_BOT_TOKEN  # Для обратной совместимости
+BOT_WEBHOOK_URL = os.environ.get('BOT_WEBHOOK_URL')
+USE_WEBHOOK = os.environ.get('USE_WEBHOOK', 'False').lower() in ('true', 't', '1', 'yes', 'y')
 
-# Database configuration
-DB_USER = os.getenv("PGUSER")
-DB_PASSWORD = os.getenv("PGPASSWORD")
-DB_HOST = os.getenv("PGHOST")
-DB_PORT = os.getenv("PGPORT")
-DB_NAME = os.getenv("PGDATABASE")
-DATABASE_URL = os.getenv("DATABASE_URL") or f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+# Настройки для AWS и DynamoDB
+AWS_REGION = os.environ.get('AWS_REGION', 'eu-north-1')
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+ENVIRONMENT = os.environ.get('ENVIRONMENT', 'dev')
+DYNAMODB_HOST = os.environ.get('DYNAMODB_HOST')  # Для локальной разработки
+TABLE_PREFIX = "TarotBot-"  # Стандартизованные имена таблиц
 
-# Application configuration
-DEBUG = os.getenv("DEBUG", "False").lower() in ("true", "1", "t")
+# Настройки для OpenAI
+OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
+
+# Пути к файлам
+TAROT_CARDS_FILE = 'tarot_cards.json'
+DEFAULT_BOT_TEXTS_FILE = 'default_bot_texts.json'
+
+# Настройки веб-интерфейса
+WEB_HOST = os.environ.get('WEB_HOST', '0.0.0.0')
+WEB_PORT = int(os.environ.get('WEB_PORT', 5000))
+FASTAPI_PORT = int(os.environ.get('FASTAPI_PORT', 8000))
+
+def get_db_config():
+    """
+    Возвращает конфигурацию для базы данных DynamoDB.
+    
+    Returns:
+        dict: Словарь с настройками для DynamoDB
+    """
+    return {
+        'type': 'dynamodb',
+        'region': AWS_REGION,
+        'host': DYNAMODB_HOST,
+        'prefix': TABLE_PREFIX,
+        'environment': ENVIRONMENT
+    }

@@ -1,79 +1,82 @@
 #!/bin/bash
+# Скрипт для деплоя Tarot Bot на сервер EC2
 
-# Скрипт для деплоя Tarot Bot на EC2 сервер
-# Запускается с локальной машины
-
-# Проверка наличия аргументов
-if [ "$#" -lt 2 ]; then
-    echo "Использование: $0 <путь_к_ключу_pem> <имя_хоста_или_IP> [каталог_проекта]"
-    echo "Пример: $0 ~/tarot-bot-key.pem ubuntu@12.34.56.78 ."
+# Проверяем, существует ли файл с IP-адресом
+if [ ! -f "instance_ip.txt" ]; then
+    echo "Error: instance_ip.txt not found. Run create_ec2_instance.sh first."
     exit 1
 fi
 
-SSH_KEY="$1"
-HOST="$2"
-PROJECT_DIR="${3:-.}"  # По умолчанию текущий каталог
+SERVER_IP=$(cat instance_ip.txt)
+KEY_NAME="tarot-bot-key"
 
-# Проверка существования ключа
-if [ ! -f "$SSH_KEY" ]; then
-    echo "Ошибка: Ключ $SSH_KEY не найден"
+# Проверяем, существует ли файл с ключом
+if [ ! -f "${KEY_NAME}.pem" ]; then
+    echo "Error: ${KEY_NAME}.pem not found."
     exit 1
 fi
 
-# Проверка существования каталога проекта
-if [ ! -d "$PROJECT_DIR" ]; then
-    echo "Ошибка: Каталог проекта $PROJECT_DIR не найден"
-    exit 1
-fi
+echo "Deploying Tarot Bot to server at $SERVER_IP..."
 
-echo "Подготовка файлов проекта..."
+# Создаем zip-архив с кодом проекта
+echo "Creating project archive..."
+git archive --format=zip HEAD -o tarot-bot.zip || { echo "Failed to create archive"; exit 1; }
 
-# Создание архива проекта
-TEMP_DIR=$(mktemp -d)
-ARCHIVE_NAME="tarotbot_deploy.tar.gz"
-ARCHIVE_PATH="$TEMP_DIR/$ARCHIVE_NAME"
+# Отправляем архив на сервер
+echo "Uploading project archive to server..."
+scp -i "${KEY_NAME}.pem" tarot-bot.zip ec2-user@$SERVER_IP:~/tarot-bot/ || { echo "Failed to upload archive"; exit 1; }
 
-tar -czf "$ARCHIVE_PATH" -C "$PROJECT_DIR" . --exclude="venv" --exclude=".git" --exclude="__pycache__" --exclude="*.pyc"
-
-echo "Копирование файлов на сервер..."
-scp -i "$SSH_KEY" "$ARCHIVE_PATH" "$HOST:/tmp/"
-
-echo "Установка и настройка на сервере..."
-ssh -i "$SSH_KEY" "$HOST" << EOF
-    # Проверка наличия sudo
-    if ! command -v sudo &> /dev/null; then
-        echo "sudo не найден, устанавливаем..."
-        apt update && apt install -y sudo
-    fi
-
-    # Создание каталога для приложения
-    sudo mkdir -p /opt/tarotbot
-    sudo chown \$(whoami):\$(whoami) /opt/tarotbot
-
-    # Распаковка архива
-    tar -xzf /tmp/$ARCHIVE_NAME -C /opt/tarotbot
-    rm /tmp/$ARCHIVE_NAME
-
-    # Проверка наличия setup.sh и его выполнение
-    if [ -f "/opt/tarotbot/deployment/setup.sh" ]; then
-        echo "Найден скрипт setup.sh, выполняем..."
-        cd /opt/tarotbot
-        chmod +x deployment/setup.sh
-        sudo deployment/setup.sh
-    else
-        echo "Скрипт setup.sh не найден в архиве"
-    fi
-
-    # Перезапуск сервисов если они существуют
-    if [ -f "/etc/systemd/system/tarotbot.service" ]; then
-        sudo systemctl daemon-reload
-        sudo systemctl restart tarotbot
-        sudo systemctl restart tarotbot-web
-        echo "Сервисы перезапущены"
-    fi
+# Создаем файл с переменными окружения
+echo "Creating environment file..."
+cat > .env.production << EOF
+TELEGRAM_BOT_TOKEN=$TELEGRAM_BOT_TOKEN
+AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
+AWS_DEFAULT_REGION=us-east-1
+OPENAI_API_KEY=$OPENAI_API_KEY
 EOF
 
-# Удаление временного каталога
-rm -rf "$TEMP_DIR"
+# Отправляем файл с переменными окружения
+echo "Uploading environment file..."
+scp -i "${KEY_NAME}.pem" .env.production ec2-user@$SERVER_IP:~/tarot-bot/.env || { echo "Failed to upload env file"; exit 1; }
 
-echo "Деплой завершен!"
+# Настраиваем проект на сервере
+echo "Setting up project on server..."
+ssh -i "${KEY_NAME}.pem" ec2-user@$SERVER_IP << EOF
+    cd ~/tarot-bot
+    
+    # Распаковываем архив
+    unzip -o tarot-bot.zip
+    
+    # Создаем виртуальное окружение, если его нет
+    if [ ! -d "venv" ]; then
+        echo "Creating virtual environment..."
+        python3 -m venv venv
+    fi
+    
+    # Активируем виртуальное окружение и устанавливаем зависимости
+    source venv/bin/activate
+    pip install --upgrade pip
+    pip install -r requirements.txt
+    pip install gunicorn uvicorn
+    
+    # Инициализируем базу данных и загружаем карты Таро
+    python initialize_tarot_cards.py
+    
+    # Останавливаем ранее запущенные процессы
+    pkill -f "python main.py" || true
+    pkill -f "gunicorn" || true
+    
+    # Запускаем приложение
+    ./start_bot.sh
+    
+    echo "Deployment complete!"
+EOF
+
+# Очищаем временные файлы
+echo "Cleaning up..."
+rm -f tarot-bot.zip .env.production
+
+echo "Deployment completed successfully!"
+echo "Tarot Bot is now running at $SERVER_IP"
+echo "Web interface available at: http://$SERVER_IP:5000"

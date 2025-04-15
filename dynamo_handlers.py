@@ -1,0 +1,508 @@
+"""
+Обработчики команд Telegram бота с использованием DynamoDB.
+"""
+import logging
+import random
+from datetime import datetime, timedelta
+from typing import Optional, Dict, List, Tuple
+
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler, ConversationHandler, MessageHandler
+from telegram.ext.filters import COMMAND
+
+from dynamo_bot_texts import get_text
+from dynamo_tarot_data import (
+    get_daily_card,
+    get_random_card,
+    get_user_reading_history,
+    register_user
+)
+from dynamo_models import (
+    UserModel, ReadingModel, CardModel, CardMap,
+    init_dynamodb
+)
+
+# Настройка логирования
+logger = logging.getLogger(__name__)
+
+# Состояния разговора
+CHOOSING_LAYOUT = 0
+
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Обработка команды /start."""
+    logger.debug(f"Получена команда /start от пользователя {update.effective_user.id}")
+    user = update.effective_user
+    
+    # Регистрируем пользователя в базе данных
+    success = register_user(
+        telegram_id=user.id,
+        username=user.username,
+        first_name=user.first_name,
+        last_name=user.last_name
+    )
+    
+    if not success:
+        logger.error(f"Ошибка при регистрации пользователя {user.id}")
+    
+    # Создаем клавиатуру
+    keyboard = [
+        [InlineKeyboardButton(get_text("btn_daily"), callback_data="daily")],
+        [InlineKeyboardButton(get_text("btn_custom"), callback_data="custom")]
+    ]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    
+    # Получаем приветственный текст
+    greeting_text = get_text("start_greeting", user_first_name=user.first_name)
+    choose_option = get_text("choose_option")
+    
+    logger.debug("Отправка приветственного сообщения с клавиатурой")
+    await update.message.reply_text(
+        f"{greeting_text}\n\n{choose_option}",
+        reply_markup=reply_markup
+    )
+    
+    return CHOOSING_LAYOUT
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Обработка команды /help."""
+    help_text = get_text("help_text")
+    
+    await update.message.reply_text(
+        help_text,
+        parse_mode="Markdown"
+    )
+
+async def daily_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Обработка команды /daily с использованием OpenAI для интерпретации."""
+    user = update.effective_user
+    
+    # Получаем ежедневную карту для пользователя
+    daily_result = get_daily_card(user.id)
+    
+    if not daily_result:
+        # Пользователь уже получал карту сегодня
+        # Попробуем получить пользователя, чтобы узнать время до следующего гадания
+        try:
+            user_model = UserModel.get(user.id)
+            last_reading_date = user_model.last_reading_date
+            
+            # Вычисляем время до следующего гадания
+            now = datetime.now()
+            next_available = (last_reading_date + timedelta(days=1))
+            time_remaining = next_available - now
+            
+            hours, remainder = divmod(time_remaining.total_seconds(), 3600)
+            minutes, seconds = divmod(remainder, 60)
+            
+            time_until = f"{int(hours)}h {int(minutes)}m"
+            
+            await update.message.reply_text(
+                get_text("daily_unavailable", time_until=time_until),
+                parse_mode="Markdown"
+            )
+        except Exception as e:
+            logger.error(f"Ошибка при получении информации о пользователе: {e}")
+            await update.message.reply_text(
+                get_text("daily_unavailable_unknown"),
+                parse_mode="Markdown"
+            )
+        return
+    
+    # Сообщение о том, что бот думает
+    thinking_msg = await update.message.reply_text(
+        get_text("openai_thinking")
+    )
+    
+    # Получаем информацию о карте
+    card = daily_result['card']
+    is_reversed = daily_result['is_reversed']
+    
+    try:
+        # Импортируем здесь, чтобы избежать циклических импортов
+        from gpt_handler import enhance_card_meaning
+        
+        # Получаем базовое значение карты
+        basic_meaning = card['reversed_meaning'] if is_reversed else card['upright_meaning']
+        
+        # Получаем расширенное значение от OpenAI
+        enhanced_meaning = enhance_card_meaning(card['name'], is_reversed, basic_meaning)
+        
+        # Формируем сообщение
+        orientation = get_text("reversed") if is_reversed else get_text("upright")
+        header = get_text("openai_daily_enhanced")
+        
+        message = f"{header}*{card['name']}* ({orientation})\n\n{card['description']}\n\n{enhanced_meaning}"
+        
+        # Удаляем сообщение о том, что бот думает
+        await thinking_msg.delete()
+        
+        # Отправляем результат
+        await update.message.reply_text(
+            message,
+            parse_mode="Markdown"
+        )
+        
+    except Exception as e:
+        logger.error(f"Ошибка при использовании OpenAI для daily: {str(e)}")
+        
+        # В случае ошибки с OpenAI, отправляем обычное сообщение
+        orientation = get_text("reversed") if is_reversed else get_text("upright")
+        meaning = card['reversed_meaning'] if is_reversed else card['upright_meaning']
+        
+        message = get_text("card_full_format", 
+                          name=card['name'], 
+                          orientation=orientation,
+                          description=card['description'],
+                          meaning=meaning)
+        
+        header = get_text("daily_card_header")
+        message = f"{header}{message}"
+        
+        # Удаляем сообщение о том, что бот думает
+        await thinking_msg.delete()
+        
+        await update.message.reply_text(
+            message,
+            parse_mode="Markdown"
+        )
+
+async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Обработка нажатий на кнопки."""
+    query = update.callback_query
+    await query.answer()
+    
+    message = ""
+    
+    if query.data == "daily":
+        # Имитируем команду /daily
+        await query.edit_message_text(get_text("getting_daily"))
+        
+        # Обрабатываем логику daily_command здесь
+        user = update.effective_user
+        
+        # Получаем ежедневную карту для пользователя
+        daily_result = get_daily_card(user.id)
+        
+        if not daily_result:
+            # Пользователь уже получал карту сегодня
+            try:
+                user_model = UserModel.get(user.id)
+                last_reading_date = user_model.last_reading_date
+                
+                # Вычисляем время до следующего гадания
+                now = datetime.now()
+                next_available = (last_reading_date + timedelta(days=1))
+                time_remaining = next_available - now
+                
+                hours, remainder = divmod(time_remaining.total_seconds(), 3600)
+                minutes, seconds = divmod(remainder, 60)
+                
+                time_until = f"{int(hours)}h {int(minutes)}m"
+                
+                await query.edit_message_text(
+                    get_text("daily_unavailable", time_until=time_until),
+                    parse_mode="Markdown"
+                )
+            except Exception as e:
+                logger.error(f"Ошибка при получении информации о пользователе: {e}")
+                await query.edit_message_text(
+                    get_text("daily_unavailable_unknown"),
+                    parse_mode="Markdown"
+                )
+            return
+        
+        # Получаем информацию о карте
+        card = daily_result['card']
+        is_reversed = daily_result['is_reversed']
+        
+        try:
+            # Импортируем здесь, чтобы избежать циклических импортов
+            from gpt_handler import enhance_card_meaning
+            
+            # Получаем базовое значение карты
+            basic_meaning = card['reversed_meaning'] if is_reversed else card['upright_meaning']
+            
+            # Получаем расширенное значение от OpenAI
+            enhanced_meaning = enhance_card_meaning(card['name'], is_reversed, basic_meaning)
+            
+            # Формируем сообщение
+            orientation = get_text("reversed") if is_reversed else get_text("upright")
+            header = get_text("openai_daily_enhanced")
+            
+            message = f"{header}*{card['name']}* ({orientation})\n\n{card['description']}\n\n{enhanced_meaning}"
+            
+            # Отправляем результат
+            await query.edit_message_text(
+                message,
+                parse_mode="Markdown"
+            )
+            
+        except Exception as e:
+            logger.error(f"Ошибка при использовании OpenAI для daily: {str(e)}")
+            
+            # В случае ошибки с OpenAI, отправляем обычное сообщение
+            orientation = get_text("reversed") if is_reversed else get_text("upright")
+            meaning = card['reversed_meaning'] if is_reversed else card['upright_meaning']
+            
+            message = get_text("card_full_format", 
+                              name=card['name'], 
+                              orientation=orientation,
+                              description=card['description'],
+                              meaning=meaning)
+            
+            header = get_text("daily_card_header")
+            message = f"{header}{message}"
+            
+            await query.edit_message_text(
+                message,
+                parse_mode="Markdown"
+            )
+        
+        return
+    
+    elif query.data == "custom":
+        keyboard = [
+            [InlineKeyboardButton(get_text("btn_one_card"), callback_data="layout_single")],
+            [InlineKeyboardButton(get_text("btn_three_cards"), callback_data="layout_three")],
+            [InlineKeyboardButton(get_text("btn_celtic_cross"), callback_data="layout_celtic")]
+        ]
+        reply_markup = InlineKeyboardMarkup(keyboard)
+        
+        await query.edit_message_text(
+            get_text("custom_spread_prompt"),
+            reply_markup=reply_markup
+        )
+        return CHOOSING_LAYOUT
+    
+    elif query.data.startswith("layout_"):
+        layout_type = query.data.replace("layout_", "")
+        layout_name = get_text(f"layout_{layout_type}")
+        await query.edit_message_text(get_text("preparing_reading", layout_name=layout_name))
+        
+        user = update.effective_user
+        
+        # Создаем чтение в зависимости от типа расклада
+        if layout_type == "single":
+            # Получаем случайную карту
+            card_data, is_reversed = get_random_card()
+            
+            if not card_data:
+                await query.edit_message_text(
+                    get_text("error_card_selection"),
+                    parse_mode="Markdown"
+                )
+                return ConversationHandler.END
+            
+            # Создаем данные о картах для чтения
+            cards_data = [{
+                'card_id': card_data['id'],
+                'name': card_data['name'],
+                'position': 'present',
+                'is_reversed': is_reversed
+            }]
+            
+            # Создаем чтение
+            reading = ReadingModel.create_reading(
+                telegram_id=user.id,
+                layout_type='single',
+                cards=cards_data
+            )
+            
+            # Формируем сообщение
+            orientation = get_text("reversed") if is_reversed else get_text("upright")
+            meaning = card_data['reversed_meaning'] if is_reversed else card_data['upright_meaning']
+            
+            card_text = get_text("card_full_format", 
+                                name=card_data['name'], 
+                                orientation=orientation,
+                                description=card_data['description'],
+                                meaning=meaning)
+            
+            header = get_text("single_card_header")
+            message = f"{header}{card_text}"
+        
+        elif layout_type == "three":
+            # Позиции для трех карт
+            positions = ["past", "present", "future"]
+            cards_data = []
+            
+            # Получаем три случайные карты
+            for i in range(3):
+                card_data, is_reversed = get_random_card()
+                if not card_data:
+                    continue
+                
+                cards_data.append({
+                    'card_id': card_data['id'],
+                    'name': card_data['name'],
+                    'position': positions[i],
+                    'is_reversed': is_reversed
+                })
+            
+            if len(cards_data) < 3:
+                await query.edit_message_text(
+                    get_text("error_card_selection"),
+                    parse_mode="Markdown"
+                )
+                return ConversationHandler.END
+            
+            # Создаем чтение
+            reading = ReadingModel.create_reading(
+                telegram_id=user.id,
+                layout_type='three',
+                cards=cards_data
+            )
+            
+            # Формируем сообщение
+            message = get_text("three_card_header")
+            
+            for card_info in cards_data:
+                # Получаем данные карты
+                card_data = get_card_by_id(card_info['card_id'])
+                if not card_data:
+                    continue
+                
+                position = card_info['position'].capitalize()
+                is_reversed = card_info['is_reversed']
+                
+                orientation = get_text("reversed") if is_reversed else get_text("upright")
+                meaning = card_data['reversed_meaning'] if is_reversed else card_data['upright_meaning']
+                
+                position_text = get_text("card_position_format", 
+                                        position=position, 
+                                        name=card_data['name'], 
+                                        orientation=orientation)
+                meaning_text = get_text("card_meaning_format", meaning=meaning)
+                
+                message += f"{position_text}{meaning_text}"
+        
+        elif layout_type == "celtic":
+            # Позиции для кельтского креста
+            positions = [
+                "present", "challenge", "foundation", "past", "crown", 
+                "future", "self", "environment", "hopes", "outcome"
+            ]
+            cards_data = []
+            
+            # Получаем десять случайных карт
+            for i in range(10):
+                card_data, is_reversed = get_random_card()
+                if not card_data:
+                    continue
+                
+                cards_data.append({
+                    'card_id': card_data['id'],
+                    'name': card_data['name'],
+                    'position': positions[i] if i < len(positions) else f"position_{i}",
+                    'is_reversed': is_reversed
+                })
+            
+            if len(cards_data) < 10:
+                await query.edit_message_text(
+                    get_text("error_card_selection"),
+                    parse_mode="Markdown"
+                )
+                return ConversationHandler.END
+            
+            # Создаем чтение
+            reading = ReadingModel.create_reading(
+                telegram_id=user.id,
+                layout_type='celtic',
+                cards=cards_data
+            )
+            
+            # Формируем сообщение
+            header = get_text("celtic_cross_header")
+            note = get_text("celtic_cross_note")
+            message = f"{header}{note}"
+            
+            for card_info in cards_data:
+                position = card_info['position'].capitalize()
+                card_data = get_card_by_id(card_info['card_id'])
+                if not card_data:
+                    continue
+                
+                is_reversed = card_info['is_reversed']
+                
+                orientation = get_text("reversed") if is_reversed else get_text("upright")
+                
+                position_text = get_text("card_position_format", 
+                                        position=position, 
+                                        name=card_data['name'], 
+                                        orientation=orientation)
+                message += position_text
+            
+            footer = get_text("celtic_cross_footer")
+            message += footer
+        
+        else:
+            message = get_text("error_invalid_layout")
+    
+    # Отправляем сообщение
+    if message:
+        await query.edit_message_text(
+            message,
+            parse_mode="Markdown"
+        )
+        
+        return ConversationHandler.END
+
+def get_card_by_id(card_id: int) -> Optional[Dict]:
+    """Получение карты по ID."""
+    from dynamo_tarot_data import get_card_by_id as get_card
+    return get_card(card_id)
+
+async def history_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Обработка команды /history."""
+    user = update.effective_user
+    
+    # Получаем историю чтений пользователя
+    readings = get_user_reading_history(user.id)
+    
+    if not readings:
+        await update.message.reply_text(
+            get_text("history_empty")
+        )
+        return
+    
+    message = get_text("history_header")
+    
+    for i, reading in enumerate(readings, 1):
+        # Получаем название расклада
+        layout_key = f"layout_{reading['layout_type']}"
+        layout_name = get_text(layout_key)
+        
+        # Форматируем дату в читаемый формат
+        date_str = reading['timestamp'].strftime("%Y-%m-%d %H:%M")
+        
+        entry_text = get_text("history_entry_format", 
+                             num=i, 
+                             layout=layout_name, 
+                             date=date_str)
+        message += entry_text
+        
+        if i >= 10:  # Limit to 10 readings
+            break
+    
+    await update.message.reply_text(
+        message,
+        parse_mode="Markdown"
+    )
+
+def get_handlers():
+    """Получение всех обработчиков команд."""
+    conv_handler = ConversationHandler(
+        entry_points=[CommandHandler("start", start_command)],
+        states={
+            CHOOSING_LAYOUT: [CallbackQueryHandler(button_handler)]
+        },
+        fallbacks=[CommandHandler("start", start_command)]
+    )
+    
+    return [
+        conv_handler,
+        CommandHandler("help", help_command),
+        CommandHandler("daily", daily_command),
+        CommandHandler("history", history_command),
+        CallbackQueryHandler(button_handler)
+    ]
