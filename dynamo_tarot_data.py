@@ -52,6 +52,26 @@ def initialize_cards():
         # В случае ошибки возвращаем True, чтобы не блокировать работу бота
         return True
 
+def get_all_cards() -> List[CardModel]:
+    """
+    Получает все карты из базы данных.
+    
+    Returns:
+        List[CardModel]: Список всех карт Таро
+    """
+    try:
+        # Получаем все карты из базы данных
+        cards = list(CardModel.scan())
+        
+        # Сортируем карты по ID для стабильного порядка
+        cards.sort(key=lambda card: card.id)
+        
+        logger.info(f"Получено {len(cards)} карт Таро из базы данных")
+        return cards
+    except Exception as e:
+        logger.error(f"Ошибка при получении всех карт Таро: {e}")
+        return []
+
 def get_card_by_id(card_id: int) -> Optional[Dict]:
     """
     Получает карту по ID.

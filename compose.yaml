@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # Основной сервис телеграм-бота
+  tarot-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    restart: always
+    ports:
+      - "8000:8000"  # FastAPI порт
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - APP_REGION=${APP_REGION:-eu-north-1}
+      - ENVIRONMENT=${ENVIRONMENT:-prod}
+    volumes:
+      - bot-data:/app/data
+    command: python main.py
+    networks:
+      - tarot-network
+    depends_on:
+      - nginx
+
+  # Сервис администраторского интерфейса
+  admin-interface:
+    build:
+      context: .
+      dockerfile: Dockerfile.admin
+    restart: always
+    ports:
+      - "5000:5000"  # Admin порт
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - APP_REGION=${APP_REGION:-eu-north-1}
+      - ENVIRONMENT=${ENVIRONMENT:-prod}
+    command: python start_admin.py
+    networks:
+      - tarot-network
+    depends_on:
+      - nginx
+
+  # Сервис Nginx в качестве обратного прокси и для обслуживания статических файлов
+  nginx:
+    image: nginx:latest
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/certs:/etc/nginx/certs
+      - ./static:/var/www/static
+      - ./templates:/var/www/templates
+    networks:
+      - tarot-network
+
+volumes:
+  bot-data:
+
+networks:
+  tarot-network:
+    driver: bridge

@@ -92,7 +92,7 @@ def create_bot_application() -> Application:
     return application
 
 def set_bot_commands(application):
-    """Set the bot commands for /start, /help, /daily, /history, /complex."""
+    """Set the bot commands for /start, /help, /daily, /history, /complex, /advanced."""
     import threading
     import requests
     
@@ -105,7 +105,8 @@ def set_bot_commands(application):
                 {"command": "help", "description": get_text("cmd_help")},
                 {"command": "daily", "description": get_text("cmd_daily")},
                 {"command": "history", "description": get_text("cmd_history")},
-                {"command": "complex", "description": get_text("cmd_complex", default="Комплексный расклад с аналитическими вопросами")}
+                {"command": "complex", "description": get_text("cmd_complex", default="Комплексный расклад с аналитическими вопросами")},
+                {"command": "advanced", "description": get_text("cmd_advanced", default="Продвинутые расклады (Три карты, Кельтский крест)")}
             ]
             
             # Отправляем запрос к API для установки команд

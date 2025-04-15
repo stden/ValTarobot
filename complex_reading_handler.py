@@ -65,11 +65,16 @@ async def start_complex_reading(update: Update, context: ContextTypes.DEFAULT_TY
     )
     
     # Проверяем, доступно ли пользователю ежедневное чтение
-    if not user_data.can_read_daily():
+    if user_data and not user_data.can_read_daily:
         await update.message.reply_text(
             "🔮 Ты уже делал расклад сегодня. Возвращайся завтра или оформи подписку для неограниченных раскладов!"
         )
         return ConversationHandler.END
+        
+    # Если user_data не удалось получить, разрешаем продолжить
+    if not user_data:
+        logger.warning(f"Не удалось получить данные пользователя {telegram_id}")
+        # Просто продолжаем выполнение без проверки
     
     # Инициализируем данные для расклада
     context.user_data['complex_reading'] = {

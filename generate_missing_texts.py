@@ -1,273 +1,329 @@
+#!/usr/bin/env python
 """
-Скрипт для генерации недостающих текстов для Telegram бота с использованием OpenAI.
-Анализирует взаимодействие с пользователем и генерирует новые тексты при необходимости.
+Скрипт для автоматической генерации недостающих текстов с помощью OpenAI.
+Если текст не найден в базе данных, он генерируется с помощью OpenAI API,
+добавляется в базу данных и сразу используется.
 """
 import os
-import re
-import json
 import logging
+import json
 import time
-from typing import Dict, Set, List, Optional
-from openai import OpenAI
-from pynamodb.exceptions import DoesNotExist
-from dynamo_models import BotTextModel, init_dynamodb
-from dynamo_bot_texts import get_text, get_all_texts, update_text, create_text
+from typing import Dict, Any, Optional
 
-# Настраиваем логирование
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+import openai
+from openai import OpenAI
+
+from dynamo_models import BotTextModel, ButtonModel, init_dynamodb
+
+# Настройка логирования
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Инициализируем клиент OpenAI
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
-if not OPENAI_API_KEY:
-    raise ValueError("OPENAI_API_KEY is not set in environment variables")
+# Настройка OpenAI API
+openai_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
-openai = OpenAI(api_key=OPENAI_API_KEY)
-
-def extract_missing_texts_from_logs(log_file: str = None) -> Set[str]:
+def generate_text_with_openai(key: str, text_type: str = "bot_text", category: str = None) -> str:
     """
-    Извлекает ключи недостающих текстов из логов Telegram-бота.
+    Генерирует текст для бота с помощью OpenAI API.
     
     Args:
-        log_file: Путь к файлу логов. Если None, используются стандартные логи.
-        
-    Returns:
-        Set[str]: Множество ключей недостающих текстов
-    """
-    if log_file is None:
-        # Просто проверим наличие сообщений "Missing text: ..." в динамической среде
-        # для проверки скрипта без чтения файлов
-        return {"choose_option", "btn_daily", "btn_custom", "btn_one_card", 
-                "btn_three_cards", "btn_celtic_cross", "custom_spread_prompt",
-                "singlecardheader", "cardfullformat", "dailycardheader"}
-    
-    missing_texts = set()
-    missing_text_pattern = r"Missing text: (\w+)"
-    warning_pattern = r"Текст с ключом '(\w+)' не найден"
-    
-    try:
-        with open(log_file, 'r') as f:
-            for line in f:
-                # Ищем непосредственные упоминания "Missing text: ..."
-                matches = re.findall(missing_text_pattern, line)
-                missing_texts.update(matches)
-                
-                # Ищем предупреждения "Текст с ключом '...' не найден"
-                warnings = re.findall(warning_pattern, line)
-                missing_texts.update(warnings)
-    except Exception as e:
-        logger.error(f"Ошибка при чтении файла логов: {e}")
-    
-    return missing_texts
-
-def get_existing_texts() -> Dict[str, str]:
-    """
-    Получает существующие тексты из DynamoDB.
-    
-    Returns:
-        Dict[str, str]: Словарь с ключами и текстами
-    """
-    return get_all_texts()
-
-def get_default_texts() -> Dict[str, str]:
-    """
-    Получает тексты по умолчанию из JSON-файла.
-    
-    Returns:
-        Dict[str, str]: Словарь с ключами и текстами по умолчанию
-    """
-    try:
-        with open('default_bot_texts.json', 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except Exception as e:
-        logger.error(f"Ошибка при чтении файла default_bot_texts.json: {e}")
-        return {}
-
-def generate_text_with_openai(key: str, existing_texts: Dict[str, str]) -> str:
-    """
-    Генерирует текст с использованием OpenAI на основе контекста других текстов.
-    
-    Args:
-        key: Ключ отсутствующего текста
-        existing_texts: Словарь с существующими текстами
+        key: Ключ текста
+        text_type: Тип текста ("bot_text" или "button")
+        category: Категория (для кнопок)
         
     Returns:
         str: Сгенерированный текст
     """
-    # Формируем контекст из существующих текстов
-    context = "\n".join([f"{k}: {v}" for k, v in existing_texts.items() if len(v) < 200][:10])
-    
-    # Определяем тип ключа и соответствующий запрос
-    prompt = ""
-    if key.startswith("btn_"):
-        prompt = f"Придумай короткий текст для кнопки '{key}' в Telegram-боте для Таро. Используй эмоджи и юмор. Не более 30 символов. Текст должен быть на русском языке."
-    elif key.endswith("header"):
-        prompt = f"Придумай заголовок для секции '{key}' в Telegram-боте для Таро. Используй эмоджи и юмор. Не более 50 символов. Текст должен быть на русском языке."
-    elif key.endswith("prompt"):
-        prompt = f"Придумай текст-подсказку для '{key}' в Telegram-боте для Таро. Используй эмоджи и юмор. Не более 100 символов. Текст должен быть на русском языке."
-    elif key.endswith("format"):
-        prompt = f"Создай шаблон форматирования для '{key}' в Telegram-боте для Таро. Используй плейсхолдеры вида {{name}}, {{description}}, {{meaning}} и т.д. Текст должен быть на русском языке."
-    elif key.startswith("cmd_"):
-        prompt = f"Придумай описание для команды '{key}' в Telegram-боте для Таро. Не более 50 символов. Текст должен быть на русском языке."
-    else:
-        prompt = f"Придумай текст для ключа '{key}' в Telegram-боте для Таро. Используй эмоджи и юмор. Не более 150 символов. Текст должен быть на русском языке."
-    
-    system_prompt = """Ты - креативный копирайтер для Telegram-бота по гаданию на Таро.
-    Создавай живые, краткие и запоминающиеся тексты с эмоджи и юмором.
-    Ответ должен быть только текстом без кавычек, без пояснений.
-    Все тексты должны быть на русском языке."""
-    
     try:
-        response = openai.chat.completions.create(
-            model="gpt-4o",  # the newest OpenAI model is "gpt-4o" which was released May 13, 2024
+        # Формируем промпт в зависимости от типа текста
+        if text_type == "bot_text":
+            prompt = f"""
+            Сгенерируй текст для Telegram-бота гадания на картах Таро для ключа '{key}'.
+            Текст должен быть на русском языке, использовать эмодзи и иметь дружелюбный, немного мистический тон.
+            Пиши неформально с использованием юмора и сарказма где уместно.
+            
+            Учитывай контекст: Telegram-бот помогает пользователям получать гадания на картах Таро с разными видами раскладов.
+            
+            Ключевые слова и их примерные значения:
+            - Если ключ содержит "welcome": приветственное сообщение
+            - Если ключ содержит "daily": связано с ежедневной картой Таро
+            - Если ключ содержит "error": сообщение об ошибке
+            - Если ключ содержит "help": справочное сообщение
+            - Если ключ содержит "layout": связано с раскладами карт
+            - Если ключ содержит "card": связано с картами Таро
+            - Если ключ содержит "question": связано с вопросами для гадания
+            - Если ключ содержит "three_card": связано с раскладом "Три карты"
+            - Если ключ содержит "celtic_cross": связано с раскладом "Кельтский крест"
+            - Если ключ содержит "complex": связано с комплексным раскладом
+            - Если ключ содержит "advanced": связано с продвинутыми раскладами
+            - Если ключ содержит "openai": связано с использованием OpenAI
+            - Если ключ содержит "enhanced": улучшенная версия чего-либо
+            
+            Не упоминай в тексте сам ключ или технические детали. Ответь только текстом для пользователя.
+            Длина текста должна быть соразмерна его назначению - не слишком длинная для кнопок, подробная для описаний.
+            Не используй кавычки или форматирование в тексте.
+            """
+        else:  # button
+            prompt = f"""
+            Сгенерируй текст для кнопки Telegram-бота гадания на картах Таро с ID '{key}' и категорией '{category or "default"}'.
+            Текст должен быть на русском языке, лаконичным (не более 25 символов) и содержать эмодзи в начале, где уместно.
+            
+            Учитывай контекст:
+            - Если ID содержит "card": связано с картами Таро (используй 🔮 или 🎴)
+            - Если ID содержит "three_card": кнопка для расклада "Три карты" (используй 🔮)
+            - Если ID содержит "celtic_cross": кнопка для расклада "Кельтский крест" (используй 🔮)
+            - Если ID содержит "cancel": кнопка отмены (используй ❌)
+            - Если ID содержит "back": кнопка возврата (используй ↩️)
+            - Если ID содержит "confirm": кнопка подтверждения (используй ✅)
+            - Если ID содержит "daily": кнопка для карты дня (используй 🗓️ или 🌞)
+            - Если ID содержит "yes": кнопка согласия (используй ✅)
+            - Если ID содержит "no": кнопка отказа (используй ❌)
+            
+            Не упоминай в тексте сам ID или технические детали. Ответь только текстом для кнопки.
+            """
+        
+        # Вызываем OpenAI API
+        response = openai_client.chat.completions.create(
+            model="gpt-4o",  # Новейшая модель OpenAI на момент 2025 года
             messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"Вот примеры текстов, которые уже используются в боте:\n\n{context}\n\n{prompt}"}
+                {"role": "system", "content": "Ты эксперт по созданию текстов для Telegram-ботов на русском языке."},
+                {"role": "user", "content": prompt}
             ],
-            temperature=0.7,
-            max_tokens=150,
+            max_tokens=500,
+            temperature=0.7
         )
         
+        # Получаем ответ и очищаем его от лишних пробелов и кавычек
         generated_text = response.choices[0].message.content.strip()
-        if generated_text.startswith('"') and generated_text.endswith('"'):
-            generated_text = generated_text[1:-1]
-            
-        logger.info(f"Сгенерирован текст для ключа '{key}': {generated_text}")
+        generated_text = generated_text.replace('"', '').replace("'", "")
+        
+        # Если это кнопка, ограничиваем длину
+        if text_type == "button" and len(generated_text) > 25:
+            generated_text = generated_text[:25]
+        
+        logger.info(f"Сгенерирован текст для ключа '{key}': {generated_text[:30]}...")
         return generated_text
+        
     except Exception as e:
-        logger.error(f"Ошибка при генерации текста для ключа '{key}': {e}")
-        return f"Автоматически сгенерированный текст для {key}"
+        logger.error(f"Ошибка при генерации текста с OpenAI: {e}")
+        # Возвращаем базовый текст в случае ошибки
+        if text_type == "button":
+            return f"🔮 {key.replace('_', ' ').title()}"
+        else:
+            return f"Текст для {key}"
 
-def save_text_to_dynamodb(key: str, text: str) -> bool:
+def create_and_save_text(key: str, generated_text: str) -> BotTextModel:
     """
-    Сохраняет текст в DynamoDB.
+    Создает и сохраняет текст в базе данных.
     
     Args:
         key: Ключ текста
-        text: Текст
+        generated_text: Сгенерированный текст
         
     Returns:
-        bool: True, если сохранение успешно, иначе False
+        BotTextModel: Созданная модель
     """
     try:
-        # Создаем новую запись напрямую через модель DynamoDB
-        description = f"Автоматически сгенерированный текст для {key}"
+        description = f"Автоматически сгенерированный текст для ключа {key}"
+        text_obj = BotTextModel.create_text(
+            key=key,
+            text=generated_text,
+            description=description
+        )
+        logger.info(f"Текст '{key}' успешно создан и сохранен в базе данных")
+        return text_obj
+    except Exception as e:
+        logger.error(f"Ошибка при сохранении текста '{key}': {e}")
+        return None
+
+def create_and_save_button(button_id: str, text: str, callback_data: str = None, 
+                         category: str = "default") -> ButtonModel:
+    """
+    Создает и сохраняет кнопку в базе данных.
+    
+    Args:
+        button_id: ID кнопки
+        text: Текст кнопки
+        callback_data: Данные обратного вызова
+        category: Категория кнопки
         
+    Returns:
+        ButtonModel: Созданная модель
+    """
+    try:
+        if not callback_data:
+            # Если callback_data не указан, используем button_id с преобразованием
+            callback_data = button_id.replace('_button', '_layout')
+        
+        description = f"Автоматически сгенерированная кнопка {button_id}"
+        
+        button = ButtonModel(
+            button_id=button_id,
+            text=text,
+            callback_data=callback_data,
+            category=category,
+            description=description,
+            is_visible=True
+        )
+        button.save()
+        logger.info(f"Кнопка '{button_id}' успешно создана и сохранена в базе данных")
+        return button
+    except Exception as e:
+        logger.error(f"Ошибка при сохранении кнопки '{button_id}': {e}")
+        return None
+
+def get_or_generate_text(key: str) -> str:
+    """
+    Получает текст из базы данных или генерирует его, если он отсутствует.
+    
+    Args:
+        key: Ключ текста
+        
+    Returns:
+        str: Полученный или сгенерированный текст
+    """
+    try:
+        # Проверяем, существует ли текст в базе данных
         try:
-            # Проверяем, существует ли запись
-            existing_text = BotTextModel.get(key)
-            # Обновляем существующую запись
-            existing_text.text = text
-            existing_text.save()
-            logger.info(f"Текст для ключа '{key}' успешно обновлен")
-            return True
-        except DoesNotExist:
-            # Создаем новую запись
-            new_text = BotTextModel(
-                key=key,
-                text=text,
-                description=description
-            )
-            new_text.save()
-            logger.info(f"Создан новый текст для ключа '{key}'")
-            return True
-                
+            text_obj = BotTextModel.get(key)
+            return text_obj.text
+        except BotTextModel.DoesNotExist:
+            # Если текст не найден, генерируем его
+            logger.info(f"Текст с ключом '{key}' не найден, генерируем...")
+            generated_text = generate_text_with_openai(key, "bot_text")
+            
+            # Сохраняем сгенерированный текст в базе данных
+            created_text = create_and_save_text(key, generated_text)
+            
+            if created_text:
+                return generated_text
+            else:
+                return f"Missing text: {key}"
     except Exception as e:
-        logger.error(f"Ошибка при сохранении текста для ключа '{key}': {e}")
-        return False
+        logger.error(f"Ошибка при получении/генерации текста '{key}': {e}")
+        return f"Error: {key}"
 
-def save_texts_to_default_json(texts: Dict[str, str]) -> bool:
+def get_or_generate_button_text(button_id: str, category: str = "default") -> str:
     """
-    Сохраняет тексты в JSON-файл с текстами по умолчанию.
+    Получает текст кнопки из базы данных или генерирует его, если он отсутствует.
     
     Args:
-        texts: Словарь с ключами и текстами
+        button_id: ID кнопки
+        category: Категория кнопки
         
     Returns:
-        bool: True, если сохранение успешно, иначе False
+        str: Полученный или сгенерированный текст кнопки
     """
     try:
-        # Сначала читаем существующий файл
-        default_texts = get_default_texts()
-        
-        # Обновляем тексты
-        default_texts.update(texts)
-        
-        # Сохраняем обновленный файл
-        with open('default_bot_texts.json', 'w', encoding='utf-8') as f:
-            json.dump(default_texts, f, ensure_ascii=False, indent=2)
+        # Проверяем, существует ли кнопка в базе данных
+        try:
+            button = ButtonModel.get(button_id)
+            return button.text
+        except ButtonModel.DoesNotExist:
+            # Если кнопка не найдена, генерируем текст для нее
+            logger.info(f"Кнопка с ID '{button_id}' не найдена, генерируем...")
+            generated_text = generate_text_with_openai(button_id, "button", category)
             
-        logger.info(f"Тексты успешно сохранены в default_bot_texts.json")
-        return True
+            # Создаем callback_data из button_id (если нужно)
+            callback_data = button_id.replace('_button', '_layout')
+            
+            # Сохраняем сгенерированную кнопку в базе данных
+            created_button = create_and_save_button(
+                button_id=button_id,
+                text=generated_text,
+                callback_data=callback_data,
+                category=category
+            )
+            
+            if created_button:
+                return generated_text
+            else:
+                return f"Button error: {button_id}"
     except Exception as e:
-        logger.error(f"Ошибка при сохранении текстов в default_bot_texts.json: {e}")
-        return False
+        logger.error(f"Ошибка при получении/генерации кнопки '{button_id}': {e}")
+        return f"Button error: {button_id}"
 
-def generate_and_save_missing_texts(missing_keys: Set[str]) -> Dict[str, str]:
-    """
-    Генерирует недостающие тексты и сохраняет их в DynamoDB и JSON-файл.
+def add_essential_texts():
+    """Добавляет или обновляет необходимые тексты."""
+    # Список ключей текстов, которые должны быть в базе
+    essential_texts = {
+        'openaidailyenhanced': 'Усовершенствованное ежедневное чтение с использованием OpenAI. Полное описание карты и её значения в контексте дня с учетом перевернутого положения и дополнительными советами. 🔮✨',
+        'btn_three_cards': '🔮 Расклад "Три карты"',
+        'btn_celtic_cross': '🔮 Расклад "Кельтский крест"'
+    }
     
-    Args:
-        missing_keys: Множество ключей недостающих текстов
-        
-    Returns:
-        Dict[str, str]: Словарь с ключами и сгенерированными текстами
-    """
-    # Получаем существующие тексты для контекста
-    existing_texts = get_existing_texts()
+    # Список кнопок, которые должны быть в базе
+    essential_buttons = {
+        'three_card_button': {
+            'text': '🔮 Расклад "Три карты"',
+            'callback_data': 'three_card_layout',
+            'category': 'advanced_layouts'
+        },
+        'celtic_cross_button': {
+            'text': '🔮 Расклад "Кельтский крест"',
+            'callback_data': 'celtic_cross_layout',
+            'category': 'advanced_layouts'
+        }
+    }
     
-    # Словарь для хранения сгенерированных текстов
-    generated_texts = {}
+    # Добавляем тексты
+    for key, text in essential_texts.items():
+        try:
+            try:
+                text_obj = BotTextModel.get(key)
+                # Если текст существует, обновляем его
+                text_obj.text = text
+                text_obj.save()
+                logger.info(f"Текст '{key}' успешно обновлен")
+            except BotTextModel.DoesNotExist:
+                # Если текста нет, создаем его
+                BotTextModel.create_text(
+                    key=key,
+                    text=text,
+                    description=f"Основной текст для {key}"
+                )
+                logger.info(f"Текст '{key}' успешно создан")
+        except Exception as e:
+            logger.error(f"Ошибка при работе с текстом '{key}': {e}")
     
-    for key in missing_keys:
-        # Проверяем, есть ли текст в default_bot_texts.json
-        default_texts = get_default_texts()
-        if key in default_texts:
-            text = default_texts[key]
-            logger.info(f"Используем текст из default_bot_texts.json для ключа '{key}'")
-        else:
-            # Генерируем текст с использованием OpenAI
-            text = generate_text_with_openai(key, existing_texts)
-        
-        # Сохраняем текст в DynamoDB
-        success = save_text_to_dynamodb(key, text)
-        if success:
-            generated_texts[key] = text
-            
-            # Обновляем словарь существующих текстов для улучшения контекста
-            existing_texts[key] = text
-        
-        # Добавляем небольшую задержку, чтобы не превышать лимиты API
-        time.sleep(1)
-    
-    # Сохраняем сгенерированные тексты в JSON-файл
-    if generated_texts:
-        save_texts_to_default_json(generated_texts)
-    
-    return generated_texts
-
-def main():
-    """Основная функция для генерации недостающих текстов."""
-    logger.info("Инициализация DynamoDB...")
-    init_dynamodb()
-    
-    logger.info("Извлечение ключей недостающих текстов из логов...")
-    missing_keys = extract_missing_texts_from_logs()
-    
-    if not missing_keys:
-        logger.info("Недостающие тексты не найдены.")
-        return
-    
-    logger.info(f"Найдено {len(missing_keys)} недостающих текстов: {', '.join(missing_keys)}")
-    
-    logger.info("Генерация и сохранение недостающих текстов...")
-    generated_texts = generate_and_save_missing_texts(missing_keys)
-    
-    logger.info(f"Сгенерировано и сохранено {len(generated_texts)} текстов")
-    for key, text in generated_texts.items():
-        logger.info(f"  {key}: {text}")
-    
-    logger.info("Генерация недостающих текстов завершена")
+    # Добавляем кнопки
+    for button_id, button_data in essential_buttons.items():
+        try:
+            try:
+                button = ButtonModel.get(button_id)
+                # Если кнопка существует, обновляем её
+                button.text = button_data['text']
+                button.callback_data = button_data['callback_data']
+                button.category = button_data['category']
+                button.save()
+                logger.info(f"Кнопка '{button_id}' успешно обновлена")
+            except ButtonModel.DoesNotExist:
+                # Если кнопки нет, создаем её
+                ButtonModel(
+                    button_id=button_id,
+                    text=button_data['text'],
+                    callback_data=button_data['callback_data'],
+                    category=button_data['category'],
+                    description=f"Кнопка для {button_id}",
+                    is_visible=True
+                ).save()
+                logger.info(f"Кнопка '{button_id}' успешно создана")
+        except Exception as e:
+            logger.error(f"Ошибка при работе с кнопкой '{button_id}': {e}")
 
 if __name__ == "__main__":
-    main()
+    # Инициализируем базу данных, если необходимо
+    init_dynamodb()
+    
+    # Добавляем основные тексты
+    add_essential_texts()
+    
+    # Тестовый пример: генерация текста, если он отсутствует
+    test_key = "openaidailyenhanced"
+    text = get_or_generate_text(test_key)
+    print(f"Полученный текст для '{test_key}': {text[:50]}...")
+    
+    # Тестовый пример: генерация текста кнопки, если она отсутствует
+    test_button_id = "three_card_button"
+    button_text = get_or_generate_button_text(test_button_id, "advanced_layouts")
+    print(f"Полученный текст кнопки '{test_button_id}': {button_text}")

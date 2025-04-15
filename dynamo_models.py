@@ -11,7 +11,7 @@ from typing import Dict, List, Any, Optional, Union
 from pynamodb.models import Model
 from pynamodb.attributes import (
     UnicodeAttribute, NumberAttribute, UTCDateTimeAttribute, 
-    BooleanAttribute, ListAttribute, MapAttribute
+    BooleanAttribute, ListAttribute, MapAttribute, UnicodeSetAttribute
 )
 
 # Настройка логирования
@@ -83,20 +83,29 @@ class UserModel(Model):
         # Проверяем, был ли сегодня запрос
         # Обрабатываем случай, когда даты имеют разные форматы часовых поясов
         try:
-            today = datetime.now().date()
-            last_reading_date = self.last_reading_date.date()
+            # Преобразуем обе даты в UTC для корректного сравнения
+            from datetime import timezone
+            today = datetime.now(timezone.utc).date()
+            last_reading_date = self.last_reading_date.replace(tzinfo=timezone.utc).date()
             return today > last_reading_date
         except Exception as e:
             # Обработка ошибки сравнения дат с разными типами часовых поясов
             logger.error(f"Ошибка при сравнении дат: {e}")
             
-            # Альтернативный способ проверки через timestamp
-            now = datetime.now().timestamp()
-            last_reading_timestamp = self.last_reading_date.timestamp()
-            one_day_seconds = 24 * 60 * 60
-            
-            # Если прошло больше суток, то можно получить новую карту
-            return (now - last_reading_timestamp) > one_day_seconds
+            try:
+                # Альтернативный способ проверки через разницу дней
+                from datetime import timezone
+                now = datetime.now(timezone.utc)
+                time_diff = now - self.last_reading_date.replace(tzinfo=timezone.utc)
+                
+                # Если прошло больше суток, то можно получить новую карту
+                return time_diff.days > 0
+            except Exception as e2:
+                logger.error(f"Вторая ошибка при сравнении дат: {e2}")
+                
+                # Самый простой способ: просто разрешаем получить карту
+                # в случае ошибок с датами
+                return True
 
     @classmethod
     def get_or_create(cls, telegram_id: int, **kwargs) -> 'UserModel':
@@ -498,12 +507,219 @@ class OpenAIPromptModel(Model):
             logger.error(f"Ошибка при создании промпта '{prompt_id}': {e}")
             return None
 
+class UserMessageModel(Model):
+    """
+    Модель для хранения сообщений пользователей и ответов бота.
+    
+    Attributes:
+        message_id (str): Уникальный идентификатор сообщения (хэш-ключ)
+        telegram_id (int): ID пользователя в Telegram (диапазонный ключ)
+        chat_id (int): ID чата в Telegram
+        message_text (str): Текст сообщения
+        message_type (str): Тип сообщения (text, command, file и т.д.)
+        timestamp (datetime): Дата и время сообщения
+        is_bot_message (bool): True, если это сообщение от бота
+        response_to (str): ID сообщения, на которое это является ответом
+    """
+    class Meta:
+        table_name = f"{TABLE_PREFIX}UserMessages"
+        region = REGION
+        host = HOST
+        
+        
+class PaymentModel(Model):
+    """
+    Модель для отслеживания платежей и подписок пользователей.
+    
+    Attributes:
+        payment_id (str): Уникальный идентификатор платежа (хэш-ключ)
+        telegram_id (int): ID пользователя в Telegram (диапазонный ключ)
+        payment_type (str): Тип платежа ('single_reading', 'monthly_subscription', 'premium_reading')
+        amount (float): Сумма платежа
+        currency (str): Валюта платежа (rub, usd, и т.д.)
+        status (str): Статус платежа ('pending', 'completed', 'failed', 'refunded')
+        stripe_session_id (str): ID сессии платежа в Stripe
+        created_at (datetime): Дата и время создания платежа
+        completed_at (datetime): Дата и время выполнения платежа
+        valid_until (datetime): Дата и время, до которого действительна подписка
+        is_subscription (bool): True, если это повторяющийся платеж по подписке
+        metadata (dict): Дополнительные данные о платеже
+    """
+    class Meta:
+        table_name = f"{TABLE_PREFIX}Payments"
+        region = REGION
+        host = HOST
+    
+    payment_id = UnicodeAttribute(hash_key=True)
+    telegram_id = NumberAttribute(range_key=True)
+    payment_type = UnicodeAttribute() 
+    amount = NumberAttribute()
+    currency = UnicodeAttribute()
+    status = UnicodeAttribute()
+    stripe_session_id = UnicodeAttribute(null=True)
+    created_at = UTCDateTimeAttribute(default=datetime.now)
+    completed_at = UTCDateTimeAttribute(null=True)
+    valid_until = UTCDateTimeAttribute(null=True)
+    is_subscription = BooleanAttribute(default=False)
+    metadata = MapAttribute(null=True)
+    
+    @classmethod
+    def create_payment(cls, telegram_id: int, payment_type: str, amount: float, 
+                      currency: str = "rub", stripe_session_id: str = None, 
+                      is_subscription: bool = False, metadata: dict = None) -> Optional['PaymentModel']:
+        """
+        Создает новую запись о платеже.
+        
+        Args:
+            telegram_id: ID пользователя в Telegram
+            payment_type: Тип платежа ('single_reading', 'monthly_subscription', 'premium_reading')
+            amount: Сумма платежа
+            currency: Валюта платежа (rub, usd, и т.д.)
+            stripe_session_id: ID сессии платежа в Stripe
+            is_subscription: True, если это повторяющийся платеж по подписке
+            metadata: Дополнительные данные о платеже
+            
+        Returns:
+            PaymentModel: Созданная модель платежа или None в случае ошибки
+        """
+        try:
+            # Создаем уникальный ID платежа на основе времени и ID пользователя
+            import random
+            now = datetime.now()
+            payment_id = f"pay_{now.strftime('%Y%m%d%H%M%S')}_{telegram_id}_{random.randint(1000, 9999)}"
+            
+            # Определяем срок действия для подписок
+            valid_until = None
+            if is_subscription and payment_type == "monthly_subscription":
+                valid_until = now + timedelta(days=30)
+            
+            payment = cls(
+                payment_id=payment_id,
+                telegram_id=telegram_id,
+                payment_type=payment_type,
+                amount=amount,
+                currency=currency,
+                status="pending",
+                stripe_session_id=stripe_session_id,
+                created_at=now,
+                completed_at=None,
+                valid_until=valid_until,
+                is_subscription=is_subscription,
+                metadata=metadata or {}
+            )
+            payment.save()
+            logger.info(f"Платеж {payment_id} успешно создан для пользователя {telegram_id}")
+            return payment
+        except Exception as e:
+            logger.error(f"Ошибка при создании платежа: {e}")
+            return None
+            
+    @classmethod
+    def update_payment_status(cls, payment_id: str, status: str, 
+                           completed_at: datetime = None) -> bool:
+        """
+        Обновляет статус платежа.
+        
+        Args:
+            payment_id: ID платежа
+            status: Новый статус ('pending', 'completed', 'failed', 'refunded')
+            completed_at: Дата и время выполнения платежа
+            
+        Returns:
+            bool: True если статус обновлен успешно, иначе False
+        """
+        try:
+            payment = cls.get(payment_id)
+            payment.status = status
+            
+            if status == "completed" and not payment.completed_at:
+                payment.completed_at = completed_at or datetime.now()
+                
+            payment.save()
+            logger.info(f"Статус платежа {payment_id} обновлен на {status}")
+            return True
+        except Exception as e:
+            logger.error(f"Ошибка при обновлении статуса платежа {payment_id}: {e}")
+            return False
+            
+    @classmethod
+    def get_user_payments(cls, telegram_id: int, limit: int = 10, 
+                        status: str = None) -> List['PaymentModel']:
+        """
+        Получает платежи пользователя.
+        
+        Args:
+            telegram_id: ID пользователя в Telegram
+            limit: Максимальное количество платежей
+            status: Статус платежей для фильтрации (опционально)
+            
+        Returns:
+            List[PaymentModel]: Список моделей платежей
+        """
+        try:
+            payments = []
+            query = cls.query(
+                telegram_id,
+                scan_index_forward=False,  # Сначала новые платежи
+                limit=limit
+            )
+            
+            for payment in query:
+                if status is None or payment.status == status:
+                    payments.append(payment)
+                    
+                    # Если достигли лимита, выходим
+                    if len(payments) >= limit:
+                        break
+            
+            return payments
+        except Exception as e:
+            logger.error(f"Ошибка при получении платежей пользователя {telegram_id}: {e}")
+            return []
+            
+    @classmethod
+    def check_subscription(cls, telegram_id: int, subscription_type: str = "monthly_subscription") -> bool:
+        """
+        Проверяет наличие активной подписки у пользователя.
+        
+        Args:
+            telegram_id: ID пользователя в Telegram
+            subscription_type: Тип подписки
+            
+        Returns:
+            bool: True если у пользователя есть активная подписка, иначе False
+        """
+        try:
+            # Ищем активные подписки пользователя
+            query = cls.query(
+                telegram_id,
+                cls.payment_type == subscription_type,
+                cls.status == "completed",
+                cls.is_subscription == True,
+                limit=1
+            )
+            
+            now = datetime.now(timezone.utc)
+            
+            for payment in query:
+                # Проверяем срок действия подписки
+                if payment.valid_until and payment.valid_until > now:
+                    return True
+            
+            return False
+        except Exception as e:
+            logger.error(f"Ошибка при проверке подписки пользователя {telegram_id}: {e}")
+            return False
+    
+
+
+
 def create_tables():
     """Создать все таблицы, если они не существуют."""
     tables_created = 0
     
     # Создаем таблицы, если они не существуют
-    for model in [CardModel, UserModel, ReadingModel, BotTextModel, OpenAIPromptModel, ButtonModel]:
+    for model in [CardModel, UserModel, ReadingModel, BotTextModel, OpenAIPromptModel, ButtonModel, UserMessageModel, PaymentModel]:
         if not model.exists():
             model.create_table(read_capacity_units=5, write_capacity_units=5, wait=True)
             logger.info(f"Создана таблица {model.Meta.table_name}")
@@ -546,6 +762,7 @@ def populate_default_data():
     except Exception as e:
         logger.error(f"Ошибка при заполнении базы данных начальными данными: {e}")
         return False
+
 
 def init_dynamodb():
     """Инициализировать DynamoDB."""

@@ -19,7 +19,7 @@ from dynamo_tarot_data import (
     register_user
 )
 from dynamo_models import (
-    UserModel, ReadingModel, CardModel, CardMap,
+    UserModel, ReadingModel, CardModel, CardMap, UserMessageModel,
     init_dynamodb
 )
 
@@ -44,6 +44,17 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     if not success:
         logger.error(f"Ошибка при регистрации пользователя {user.id}")
+    
+    # Сохраняем сообщение пользователя в БД
+    try:
+        UserMessageModel.save_user_message(
+            telegram_id=user.id,
+            chat_id=update.effective_chat.id,
+            message_text=update.message.text,
+            message_type="command"
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при сохранении сообщения пользователя: {e}")
     
     # Создаем клавиатуру
     keyboard = []
@@ -76,6 +87,17 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Обработка команды /help."""
     help_text = get_text("help_text")
     
+    # Сохраняем сообщение пользователя в БД
+    try:
+        UserMessageModel.save_user_message(
+            telegram_id=update.effective_user.id,
+            chat_id=update.effective_chat.id,
+            message_text=update.message.text,
+            message_type="command"
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при сохранении сообщения пользователя: {e}")
+    
     await update.message.reply_text(
         help_text,
         parse_mode="Markdown"
@@ -84,6 +106,17 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def daily_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Обработка команды /daily с использованием OpenAI для интерпретации."""
     user = update.effective_user
+    
+    # Сохраняем сообщение пользователя в БД
+    try:
+        UserMessageModel.save_user_message(
+            telegram_id=user.id,
+            chat_id=update.effective_chat.id,
+            message_text=update.message.text,
+            message_type="command"
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при сохранении сообщения пользователя: {e}")
     
     # Получаем ежедневную карту для пользователя
     daily_result = get_daily_card(user.id)
@@ -95,27 +128,67 @@ async def daily_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             user_model = UserModel.get(user.id)
             last_reading_date = user_model.last_reading_date
             
-            # Вычисляем время до следующего гадания
-            now = datetime.now()
+            # Используем timezone для корректной работы с датами
+            from datetime import timezone
+            
+            # Вычисляем время до следующего гадания, приводя обе даты к UTC
+            now = datetime.now(timezone.utc)
+            if last_reading_date.tzinfo is None:
+                # Если у последней даты чтения нет информации о часовом поясе,
+                # предполагаем что она в UTC и добавляем эту информацию
+                last_reading_date = last_reading_date.replace(tzinfo=timezone.utc)
+                
             next_available = (last_reading_date + timedelta(days=1))
             time_remaining = next_available - now
             
-            hours, remainder = divmod(time_remaining.total_seconds(), 3600)
-            minutes, seconds = divmod(remainder, 60)
-            
-            time_until = f"{int(hours)}h {int(minutes)}m"
-            
-            await update.message.reply_text(
-                get_text("daily_unavailable", time_until=time_until),
-                parse_mode="Markdown"
-            )
+            # Если время просрочено, генерируем новую карту
+            if time_remaining.total_seconds() <= 0:
+                logger.info(f"Время для новой карты дня для пользователя {user.id} наступило, генерируем новую карту")
+                # Получаем или генерируем случайную карту
+                card_data, is_reversed = get_random_card()
+                
+                # Устанавливаем её как карту дня
+                daily_result = {
+                    'card': card_data,
+                    'is_reversed': is_reversed
+                }
+                
+                # Обновляем последнюю дату чтения у пользователя
+                user_model.last_reading_date = now
+                user_model.save()
+            else:
+                # Иначе показываем сколько осталось до следующей карты
+                hours, remainder = divmod(time_remaining.total_seconds(), 3600)
+                minutes, seconds = divmod(remainder, 60)
+                
+                time_until = f"{int(hours)}h {int(minutes)}m"
+                
+                await update.message.reply_text(
+                    get_text("daily_unavailable", time_until=time_until),
+                    parse_mode="Markdown"
+                )
+                return
+                
         except Exception as e:
             logger.error(f"Ошибка при получении информации о пользователе: {e}")
+            # В случае ошибки, все равно даем пользователю карту
+            logger.info(f"Из-за ошибки, выдаем новую карту дня для пользователя {user.id}")
+            # Получаем или генерируем случайную карту
+            card_data, is_reversed = get_random_card()
+            
+            # Устанавливаем её как карту дня
+            daily_result = {
+                'card': card_data,
+                'is_reversed': is_reversed
+            }
+        
+        # Если даже после всех попыток у нас нет карты дня, сообщаем об ошибке и выходим
+        if not daily_result:
             await update.message.reply_text(
                 get_text("daily_unavailable_unknown"),
                 parse_mode="Markdown"
             )
-        return
+            return
     
     # Сообщение о том, что бот думает
     thinking_msg = await update.message.reply_text(
@@ -198,27 +271,67 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 user_model = UserModel.get(user.id)
                 last_reading_date = user_model.last_reading_date
                 
-                # Вычисляем время до следующего гадания
-                now = datetime.now()
+                # Используем timezone для корректной работы с датами
+                from datetime import timezone
+                
+                # Вычисляем время до следующего гадания, приводя обе даты к UTC
+                now = datetime.now(timezone.utc)
+                if last_reading_date.tzinfo is None:
+                    # Если у последней даты чтения нет информации о часовом поясе,
+                    # предполагаем что она в UTC и добавляем эту информацию
+                    last_reading_date = last_reading_date.replace(tzinfo=timezone.utc)
+                    
                 next_available = (last_reading_date + timedelta(days=1))
                 time_remaining = next_available - now
                 
-                hours, remainder = divmod(time_remaining.total_seconds(), 3600)
-                minutes, seconds = divmod(remainder, 60)
-                
-                time_until = f"{int(hours)}h {int(minutes)}m"
-                
-                await query.edit_message_text(
-                    get_text("daily_unavailable", time_until=time_until),
-                    parse_mode="Markdown"
-                )
+                # Если время просрочено, генерируем новую карту
+                if time_remaining.total_seconds() <= 0:
+                    logger.info(f"Время для новой карты дня для пользователя {user.id} наступило, генерируем новую карту")
+                    # Получаем или генерируем случайную карту
+                    card_data, is_reversed = get_random_card()
+                    
+                    # Устанавливаем её как карту дня
+                    daily_result = {
+                        'card': card_data,
+                        'is_reversed': is_reversed
+                    }
+                    
+                    # Обновляем последнюю дату чтения у пользователя
+                    user_model.last_reading_date = now
+                    user_model.save()
+                else:
+                    # Иначе показываем сколько осталось до следующей карты
+                    hours, remainder = divmod(time_remaining.total_seconds(), 3600)
+                    minutes, seconds = divmod(remainder, 60)
+                    
+                    time_until = f"{int(hours)}h {int(minutes)}m"
+                    
+                    await query.edit_message_text(
+                        get_text("daily_unavailable", time_until=time_until),
+                        parse_mode="Markdown"
+                    )
+                    return
+                    
             except Exception as e:
                 logger.error(f"Ошибка при получении информации о пользователе: {e}")
+                # В случае ошибки, все равно даем пользователю карту
+                logger.info(f"Из-за ошибки, выдаем новую карту дня для пользователя {user.id}")
+                # Получаем или генерируем случайную карту
+                card_data, is_reversed = get_random_card()
+                
+                # Устанавливаем её как карту дня
+                daily_result = {
+                    'card': card_data,
+                    'is_reversed': is_reversed
+                }
+            
+            # Если даже после всех попыток у нас нет карты дня, сообщаем об ошибке и выходим
+            if not daily_result:
                 await query.edit_message_text(
                     get_text("daily_unavailable_unknown"),
                     parse_mode="Markdown"
                 )
-            return
+                return
         
         # Получаем информацию о карте
         card = daily_result['card']
@@ -519,12 +632,14 @@ def get_handlers():
         fallbacks=[CommandHandler("start", start_command)]
     )
     
-    # Импортируем обработчик комплексного расклада
+    # Импортируем обработчики раскладов
     from complex_reading_handler import complex_reading_handler
+    from advanced_layouts import advanced_layout_handler
     
     return [
         conv_handler,
         complex_reading_handler,  # Добавляем обработчик комплексного расклада
+        advanced_layout_handler,  # Добавляем обработчик продвинутых раскладов
         CommandHandler("help", help_command),
         CommandHandler("daily", daily_command),
         CommandHandler("history", history_command),

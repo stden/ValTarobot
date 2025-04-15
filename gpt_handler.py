@@ -221,3 +221,50 @@ def interpret_daily_card(card_name, is_reversed, original_meaning):
     except Exception as e:
         logger.error(f"Ошибка при интерпретации карты дня: {str(e)}")
         return original_meaning  # В случае ошибки возвращаем оригинальное значение
+
+async def get_tarot_reading(prompt):
+    """
+    Асинхронная функция для получения интерпретации расклада Таро от OpenAI.
+    
+    Args:
+        prompt: Текст запроса для интерпретации расклада
+        
+    Returns:
+        str: Текст интерпретации расклада
+    """
+    try:
+        # Получаем шаблон промпта из DynamoDB
+        db_prompt = get_prompt_from_db("advanced_reading")
+        
+        if db_prompt is None:
+            # Если промпт не найден, используем сам переданный промпт
+            logger.warning("Промпт 'advanced_reading' не найден в DynamoDB, используем переданный промпт")
+            system_content = "Ты - профессиональный таролог с многолетним опытом интерпретации сложных раскладов Таро. "\
+                            "Твои ответы должны быть глубокими, проницательными и полезными. "\
+                            "Отвечай на русском языке. Не упоминай, что ты ИИ. "\
+                            "Представляйся как Валерия - опытный таролог с даром ясновидения. "\
+                            "Используй эмодзи и красивое форматирование для лучшего восприятия."
+        else:
+            system_content = db_prompt["system_prompt"]
+            # Если у нас есть шаблон, мы можем обернуть переданный промпт
+            if "user_prompt_template" in db_prompt and "{prompt}" in db_prompt["user_prompt_template"]:
+                prompt = db_prompt["user_prompt_template"].format(prompt=prompt)
+        
+        messages = [
+            {"role": "system", "content": system_content},
+            {"role": "user", "content": prompt}
+        ]
+        
+        # Выполняем запрос к API OpenAI
+        response = openai.chat.completions.create(
+            model="gpt-4o",  # the newest OpenAI model is "gpt-4o" which was released May 13, 2024
+            messages=messages,
+            max_tokens=2000,  # Увеличиваем максимальное количество токенов для подробной интерпретации
+            temperature=0.7
+        )
+        
+        # Возвращаем текст ответа
+        return response.choices[0].message.content
+    except Exception as e:
+        logger.error(f"Ошибка при получении интерпретации расклада Таро: {str(e)}")
+        return get_text("openai_advanced_reading_error", default="Произошла ошибка при интерпретации расклада. Пожалуйста, попробуйте позже.")

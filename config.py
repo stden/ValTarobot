@@ -23,7 +23,7 @@ AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
 AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
 ENVIRONMENT = os.environ.get('ENVIRONMENT', 'dev')
 DYNAMODB_HOST = os.environ.get('DYNAMODB_HOST')  # Для локальной разработки
-TABLE_PREFIX = "TarotBot-"  # Стандартизованные имена таблиц
+TABLE_PREFIX = "Tarot-"  # Стандартизованные имена таблиц
 
 # Настройки для OpenAI
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
