@@ -101,7 +101,8 @@ def load_default_buttons() -> Dict[str, Dict[str, Any]]:
             "text": button_text,
             "callback_data": callback_data_map.get(button_id),
             "category": category_map.get(button_id, "default"),
-            "description": description_map.get(button_id)
+            "description": description_map.get(button_id),
+            "is_visible": True  # По умолчанию все кнопки видимые
         }
     
     logger.info(f"Подготовлены данные для {len(default_buttons)} кнопок")
@@ -137,7 +138,8 @@ def populate_buttons() -> bool:
                     callback_data=button_data.get("callback_data"),
                     url=button_data.get("url"),
                     category=button_data.get("category", "default"),
-                    description=button_data.get("description")
+                    description=button_data.get("description"),
+                    is_visible=True  # По умолчанию все кнопки видимые
                 )
                 count += 1
         except Exception as e:
@@ -147,33 +149,46 @@ def populate_buttons() -> bool:
         logger.info(f"Кнопки успешно добавлены в базу данных: {count} новых кнопок")
     return count > 0
 
-def get_button_text(button_id: str) -> str:
+def get_button_text(button_id: str, check_visibility: bool = True) -> str:
     """
     Получает текст кнопки из DynamoDB по ID.
     
     Args:
         button_id: ID кнопки
+        check_visibility: Если True, проверяет флаг видимости кнопки
         
     Returns:
-        str: Текст кнопки
+        str: Текст кнопки или пустую строку, если кнопка не видна
     """
     try:
         # Проверяем, существует ли таблица
         if not ButtonModel.exists():
             populate_buttons()
         
-        # Получаем текст кнопки
-        return ButtonModel.get_button_text(button_id)
+        # Пытаемся получить кнопку
+        try:
+            button = ButtonModel.get(button_id)
+            
+            # Проверяем видимость, если необходимо
+            if check_visibility and not button.is_visible:
+                logger.info(f"Кнопка {button_id} не видима, возвращаем пустую строку")
+                return ""
+            
+            return button.text
+        except ButtonModel.DoesNotExist:
+            logger.warning(f"Кнопка с ID '{button_id}' не найдена")
+            return f"Button not found: {button_id}"
     except Exception as e:
         logger.error(f"Ошибка при получении текста кнопки {button_id}: {e}")
         return f"Button error: {button_id}"
 
-def get_buttons_by_category(category: str) -> List[Dict[str, Any]]:
+def get_buttons_by_category(category: str, only_visible: bool = False) -> List[Dict[str, Any]]:
     """
     Получает все кнопки из указанной категории.
     
     Args:
         category: Категория кнопок
+        only_visible: Если True, возвращает только видимые кнопки
         
     Returns:
         list: Список кнопок
@@ -184,14 +199,15 @@ def get_buttons_by_category(category: str) -> List[Dict[str, Any]]:
             populate_buttons()
         
         # Получаем кнопки
-        buttons = ButtonModel.get_buttons_by_category(category)
+        buttons = ButtonModel.get_buttons_by_category(category, only_visible=only_visible)
         return [
             {
                 "button_id": button.button_id,
                 "text": button.text,
                 "callback_data": button.callback_data,
                 "url": button.url,
-                "category": button.category
+                "category": button.category,
+                "is_visible": button.is_visible
             }
             for button in buttons
         ]
@@ -215,6 +231,24 @@ def get_all_buttons() -> List[Dict[str, Any]]:
         return ButtonModel.get_all_buttons()
     except Exception as e:
         logger.error(f"Ошибка при получении всех кнопок: {e}")
+        return []
+        
+def get_visible_buttons() -> List[Dict[str, Any]]:
+    """
+    Получает только видимые кнопки из DynamoDB.
+    
+    Returns:
+        list: Список видимых кнопок
+    """
+    try:
+        # Проверяем, существует ли таблица
+        if not ButtonModel.exists():
+            populate_buttons()
+        
+        # Получаем только видимые кнопки
+        return ButtonModel.get_visible_buttons()
+    except Exception as e:
+        logger.error(f"Ошибка при получении видимых кнопок: {e}")
         return []
 
 def update_button(button_id: str, **kwargs) -> bool:
@@ -241,7 +275,7 @@ def update_button(button_id: str, **kwargs) -> bool:
 
 def create_button(button_id: str, text: str, callback_data: str = None, 
                  url: str = None, category: str = "default", 
-                 description: str = None) -> bool:
+                 description: str = None, is_visible: bool = True) -> bool:
     """
     Создает новую кнопку в DynamoDB.
     
@@ -252,6 +286,7 @@ def create_button(button_id: str, text: str, callback_data: str = None,
         url: URL для кнопки
         category: Категория кнопки
         description: Описание кнопки
+        is_visible: Флаг видимости кнопки, по умолчанию True
         
     Returns:
         bool: True, если создание успешно, иначе False
@@ -268,7 +303,8 @@ def create_button(button_id: str, text: str, callback_data: str = None,
             callback_data=callback_data,
             url=url,
             category=category,
-            description=description
+            description=description,
+            is_visible=is_visible
         )
         return button is not None
     except Exception as e:

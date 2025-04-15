@@ -14,6 +14,8 @@ from telegram.ext import (
 from dynamo_models import UserModel, CardModel, ReadingModel
 from gpt_handler import generate_response
 from dynamo_tarot_data import get_random_card
+from dynamo_bot_texts import get_text
+from dynamo_buttons import get_button_text
 
 # Константы для состояний ConversationHandler
 DESCRIBE_SITUATION = 0

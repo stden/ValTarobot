@@ -249,7 +249,7 @@ class BotTextModel(Model):
 class ButtonModel(Model):
     """Модель для хранения кнопок Telegram бота."""
     class Meta:
-        table_name = f"{TABLE_PREFIX}TaroButtons"
+        table_name = "Tarot-Buttons"
         region = REGION
         host = HOST
         
@@ -259,6 +259,7 @@ class ButtonModel(Model):
     url = UnicodeAttribute(null=True)  # URL для InlineKeyboardButton с веб-ссылкой
     category = UnicodeAttribute(default="default")  # Категория кнопки для группировки
     description = UnicodeAttribute(null=True)  # Описание назначения кнопки
+    is_visible = BooleanAttribute(default=True)  # Флаг видимости кнопки
     created_at = UTCDateTimeAttribute(default=datetime.now)
     updated_at = UTCDateTimeAttribute(default=datetime.now)
     
@@ -288,12 +289,50 @@ class ButtonModel(Model):
             return f"Error: {button_id}"
     
     @classmethod
-    def get_buttons_by_category(cls, category: str) -> List['ButtonModel']:
-        """Получить все кнопки из указанной категории."""
+    def get_buttons_by_category(cls, category: str, only_visible: bool = False) -> List['ButtonModel']:
+        """
+        Получить все кнопки из указанной категории.
+        
+        Args:
+            category: Категория кнопок
+            only_visible: Если True, вернет только видимые кнопки
+            
+        Returns:
+            List['ButtonModel']: Список кнопок
+        """
         try:
-            return list(cls.scan(filter_condition=(cls.category == category)))
+            filter_condition = cls.category == category
+            if only_visible:
+                filter_condition = filter_condition & (cls.is_visible == True)
+                
+            return list(cls.scan(filter_condition=filter_condition))
         except Exception as e:
             logger.error(f"Ошибка при получении кнопок категории '{category}': {e}")
+            return []
+            
+    @classmethod
+    def get_visible_buttons(cls) -> List[Dict[str, Any]]:
+        """
+        Получить только видимые кнопки.
+        
+        Returns:
+            List[Dict[str, Any]]: Список словарей с данными видимых кнопок
+        """
+        try:
+            all_buttons = []
+            for button in cls.scan(filter_condition=(cls.is_visible == True)):
+                all_buttons.append({
+                    'button_id': button.button_id,
+                    'text': button.text,
+                    'callback_data': button.callback_data,
+                    'url': button.url,
+                    'category': button.category,
+                    'description': button.description,
+                    'is_visible': button.is_visible
+                })
+            return all_buttons
+        except Exception as e:
+            logger.error(f"Ошибка при получении видимых кнопок: {e}")
             return []
     
     @classmethod
@@ -308,7 +347,8 @@ class ButtonModel(Model):
                     'callback_data': button.callback_data,
                     'url': button.url,
                     'category': button.category,
-                    'description': button.description
+                    'description': button.description,
+                    'is_visible': button.is_visible
                 })
             return all_buttons
         except Exception as e:
@@ -340,7 +380,7 @@ class ButtonModel(Model):
     @classmethod
     def create_button(cls, button_id: str, text: str, callback_data: str = None, 
                       url: str = None, category: str = "default", 
-                      description: str = None) -> 'ButtonModel':
+                      description: str = None, is_visible: bool = True) -> 'ButtonModel':
         """Создать новую кнопку."""
         try:
             button = cls(
@@ -350,6 +390,7 @@ class ButtonModel(Model):
                 url=url,
                 category=category,
                 description=description,
+                is_visible=is_visible,
                 created_at=datetime.now(),
                 updated_at=datetime.now()
             )
