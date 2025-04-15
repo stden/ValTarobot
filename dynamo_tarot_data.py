@@ -1,8 +1,12 @@
 """
 Модуль для работы с данными карт Таро в DynamoDB.
 """
+import json
+import os
 import random
 import logging
+import time
+from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional, Tuple, Union
 
 # Импорт конфигурации
@@ -27,13 +31,26 @@ def initialize_cards():
         logger.info("Инициализированы таблицы DynamoDB")
     
     # Проверяем, есть ли карты в таблице
-    cards_count = CardModel.count()
-    if cards_count == 0:
-        logger.warning("Карты Таро отсутствуют в базе данных!")
-        return False
-    
-    logger.info(f"В базе данных {cards_count} карт Таро")
-    return True
+    try:
+        # Проверяем существование хотя бы одной карты вместо подсчета всех карт
+        # Это более эффективно, особенно если в базе много карт
+        card_exists = False
+        for _ in CardModel.scan(limit=1):
+            card_exists = True
+            break
+        
+        if not card_exists:
+            logger.warning("Карты Таро отсутствуют в базе данных!")
+            return False
+        
+        # Получаем общее количество карт
+        cards_count = CardModel.count()
+        logger.info(f"В базе данных {cards_count} карт Таро")
+        return True
+    except Exception as e:
+        logger.error(f"Ошибка при инициализации карт: {e}")
+        # В случае ошибки возвращаем True, чтобы не блокировать работу бота
+        return True
 
 def get_card_by_id(card_id: int) -> Optional[Dict]:
     """
@@ -69,29 +86,105 @@ def get_random_card() -> Tuple[Dict, bool]:
     Returns:
         tuple: (словарь с данными карты, флаг перевернутости)
     """
+    # Создаем словарь с данными карты "Шут" на случай, если не удастся получить карту из БД
+    default_card = {
+        'id': 1,
+        'name': 'Шут',
+        'description': 'Карта новых начинаний и свободного духа. Шут символизирует начало путешествия, спонтанность, свободу от условностей и веру в свои возможности.',
+        'upright_meaning': 'Новые начинания, приключения, спонтанность, потенциал, свобода, дух авантюризма, невинность, неопытность, оптимизм, чистый ум.',
+        'reversed_meaning': 'Безрассудство, необдуманные решения, наивность, риск, опрометчивость, отсутствие направления, потенциальная опасность.',
+        'image_url': None
+    }
+    
     try:
-        # Используем фиксированное количество карт (78) вместо CardModel.count()
-        cards_count = 78
+        # Если у нас есть полный доступ к БД, пробуем получить все карты
+        all_cards = []
+        try:
+            # Пробуем загрузить все карты
+            for card in CardModel.scan(limit=100):
+                all_cards.append({
+                    'id': card.id,
+                    'name': card.name,
+                    'description': card.description,
+                    'upright_meaning': card.upright_meaning,
+                    'reversed_meaning': card.reversed_meaning,
+                    'image_url': card.image_url
+                })
+            
+            if all_cards:
+                # Если карты успешно загружены, выбираем случайную
+                card = random.choice(all_cards)
+                is_reversed = random.random() < 0.3
+                logger.info(f"Выбрана случайная карта: {card['name']} (из {len(all_cards)} доступных карт)")
+                return card, is_reversed
+            else:
+                logger.warning("Scan вернул пустой список карт")
+        except Exception as scan_error:
+            logger.error(f"Ошибка при сканировании карт: {scan_error}")
         
-        # Генерируем случайный ID
-        random_id = random.randint(1, cards_count)
-        card = get_card_by_id(random_id)
+        # Если сканирование не удалось или не вернуло карт, используем предопределенный список
+        # Предопределенные ID основных карт Старших Арканов
+        major_arcana_ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
         
-        if not card:
-            logger.error(f"Не удалось получить карту с ID {random_id}")
-            # Пробуем получить первую карту как запасной вариант
-            card = get_card_by_id(1)
-            if not card:
-                logger.error("Нет доступных карт в базе данных")
-                return None, False
+        # Пробуем получить случайную карту из Старших Арканов
+        for _ in range(3):
+            random_id = random.choice(major_arcana_ids)
+            card = get_card_by_id(random_id)
+            
+            if card:
+                is_reversed = random.random() < 0.3
+                logger.info(f"Выбрана карта из Старших Арканов: {card['name']} (ID: {random_id})")
+                return card, is_reversed
         
-        # Определяем, будет ли карта перевернутой (с вероятностью 30%)
+        # Если не удалось получить из Старших Арканов, пробуем любой ID
+        for attempt in range(5):
+            # Используем полный диапазон (78 карт)
+            random_id = random.randint(1, 78)
+            card = get_card_by_id(random_id)
+            
+            if card:
+                is_reversed = random.random() < 0.3
+                logger.info(f"Выбрана карта по ID: {card['name']} (ID: {random_id}, попытка: {attempt+1})")
+                return card, is_reversed
+            
+            # Делаем паузу между попытками
+            if attempt < 4:  # Не делаем паузу на последней попытке
+                time.sleep(0.1)
+        
+        # Если все попытки не удались, запускаем скрипт для загрузки карт, если он существует
+        try:
+            if os.path.exists("fix_tarot_cards.py"):
+                logger.warning("Пытаемся автоматически исправить проблему с картами...")
+                import importlib.util
+                spec = importlib.util.spec_from_file_location("fix_tarot_cards", "fix_tarot_cards.py")
+                if spec:
+                    fix_tarot_cards = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(fix_tarot_cards)
+                    fix_tarot_cards.fix_cards()
+                    logger.info("Исправление карт запущено")
+                    
+                    # Пробуем еще раз получить карту после исправления
+                    for attempt in range(2):
+                        random_id = random.randint(1, 78)
+                        card = get_card_by_id(random_id)
+                        
+                        if card:
+                            is_reversed = random.random() < 0.3
+                            logger.info(f"Получена карта после исправления: {card['name']}")
+                            return card, is_reversed
+        except Exception as fix_error:
+            logger.error(f"Ошибка при автоматическом исправлении карт: {fix_error}")
+        
+        # Если все предыдущие методы не сработали, используем карту по умолчанию
+        logger.warning("Используем карту по умолчанию (Шут)")
         is_reversed = random.random() < 0.3
+        return default_card, is_reversed
         
-        return card, is_reversed
     except Exception as e:
-        logger.error(f"Ошибка при получении случайной карты: {e}")
-        return None, False
+        logger.error(f"Критическая ошибка при получении случайной карты: {e}")
+        # Всегда возвращаем карту по умолчанию в случае ошибки
+        is_reversed = random.random() < 0.3
+        return default_card, is_reversed
 
 def get_daily_card(telegram_id: int) -> Optional[Dict]:
     """

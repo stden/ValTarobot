@@ -24,7 +24,24 @@ def initialize_database():
         init_dynamodb()
         
         # Загружаем карты Таро
-        initialize_cards()
+        cards_ready = initialize_cards()
+        if not cards_ready:
+            logger.warning("Карты Таро не загружены в базу данных. Запустите скрипт fix_tarot_cards.py для загрузки")
+            
+            # Автоматически запускаем скрипт fix_tarot_cards.py, если он существует
+            import os
+            if os.path.exists("fix_tarot_cards.py"):
+                try:
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location("fix_tarot_cards", "fix_tarot_cards.py")
+                    if spec:
+                        fix_tarot_cards = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(fix_tarot_cards)
+                        logger.info("Запуск автоматического исправления карт...")
+                        fix_tarot_cards.fix_cards()
+                        logger.info("Автоматическое исправление карт завершено")
+                except Exception as fix_err:
+                    logger.error(f"Ошибка автоматического исправления карт: {fix_err}")
         
         # Загружаем тексты бота
         populate_bot_texts()
@@ -33,7 +50,8 @@ def initialize_database():
         logger.info("Инициализация базы данных завершена (DynamoDB)")
     except Exception as e:
         logger.error(f"Ошибка инициализации базы данных: {e}")
-        raise
+        # Не прерываем выполнение при ошибках инициализации, чтобы не блокировать бота
+        logger.warning("Бот запускается, но некоторая функциональность может быть ограничена")
 
 def create_bot_application() -> Application:
     """Create and configure the bot application."""

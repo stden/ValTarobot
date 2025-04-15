@@ -81,10 +81,22 @@ class UserModel(Model):
             return True
         
         # Проверяем, был ли сегодня запрос
-        today = datetime.now().date()
-        last_reading_date = self.last_reading_date.date()
-        
-        return today > last_reading_date
+        # Обрабатываем случай, когда даты имеют разные форматы часовых поясов
+        try:
+            today = datetime.now().date()
+            last_reading_date = self.last_reading_date.date()
+            return today > last_reading_date
+        except Exception as e:
+            # Обработка ошибки сравнения дат с разными типами часовых поясов
+            logger.error(f"Ошибка при сравнении дат: {e}")
+            
+            # Альтернативный способ проверки через timestamp
+            now = datetime.now().timestamp()
+            last_reading_timestamp = self.last_reading_date.timestamp()
+            one_day_seconds = 24 * 60 * 60
+            
+            # Если прошло больше суток, то можно получить новую карту
+            return (now - last_reading_timestamp) > one_day_seconds
 
     @classmethod
     def get_or_create(cls, telegram_id: int, **kwargs) -> 'UserModel':

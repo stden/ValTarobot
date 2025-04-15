@@ -29,15 +29,24 @@ if __name__ == "__main__":
     elif "--web-only" in sys.argv or "web-only" in sys.argv:
         # Если передан аргумент --web-only, запускаем только FastAPI
         import uvicorn
-        from main_web import app as fastapi_app
+        # Используем новый полноценный FastAPI бэкенд
+        from fastapi_app import app as fastapi_app
         logger.info("Запуск только FastAPI через uvicorn...")
         port = int(os.environ.get("PORT", 8000))
         uvicorn.run(fastapi_app, host="0.0.0.0", port=port, log_level="info")
+    elif "--admin" in sys.argv or "admin" in sys.argv:
+        # Запуск административного интерфейса
+        import uvicorn
+        from fastapi_app import app as admin_app
+        logger.info("Запуск административного интерфейса FastAPI...")
+        port = int(os.environ.get("PORT", 5000))
+        uvicorn.run(admin_app, host="0.0.0.0", port=port, log_level="info")
     else:
         # По умолчанию запускаем и бота, и FastAPI в разных потоках
         import threading
         import uvicorn
-        from main_web import app as fastapi_app
+        # Используем новый полноценный FastAPI бэкенд
+        from fastapi_app import app as fastapi_app
         from bot import run_bot
         
         def start_fastapi():

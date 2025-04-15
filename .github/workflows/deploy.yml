@@ -1,0 +1,94 @@
+name: Deploy to AWS Lambda
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v2
+    
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.9'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install boto3 requests
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v1
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ secrets.AWS_REGION || 'eu-north-1' }}
+    
+    - name: Create Lambda package
+      run: |
+        # Создание временной директории для пакета
+        mkdir -p lambda-package/
+        # Копирование файлов проекта
+        cp -r *.py lambda-package/
+        cp -r *.json lambda-package/
+        # Установка зависимостей в папку пакета
+        pip install -r requirements-lambda.txt -t lambda-package/
+        # Переход в директорию пакета и создание ZIP-архива
+        cd lambda-package && zip -r ../lambda-package.zip * && cd ..
+    
+    - name: Deploy to Lambda
+      env:
+        LAMBDA_FUNCTION_NAME: ${{ secrets.LAMBDA_FUNCTION_NAME || 'TarotBot' }}
+        S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME || 'tarot-bot-lambda-package' }}
+        TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+      run: |
+        # Определяем имя функции в зависимости от окружения
+        if [ "$ENVIRONMENT" = "production" ]; then
+          FUNCTION_NAME="${LAMBDA_FUNCTION_NAME}"
+        else
+          FUNCTION_NAME="${LAMBDA_FUNCTION_NAME}-staging"
+        fi
+        
+        # Загрузка пакета в S3
+        aws s3 cp lambda-package.zip s3://${S3_BUCKET_NAME}/lambda-package-${GITHUB_SHA}.zip
+        
+        # Обновление функции Lambda
+        aws lambda update-function-code \
+          --function-name ${FUNCTION_NAME} \
+          --s3-bucket ${S3_BUCKET_NAME} \
+          --s3-key lambda-package-${GITHUB_SHA}.zip
+        
+        # Настройка webhook
+        python setup_webhook.py --function ${FUNCTION_NAME} --token ${TELEGRAM_BOT_TOKEN}
+    
+    - name: Verify deployment
+      env:
+        LAMBDA_FUNCTION_NAME: ${{ secrets.LAMBDA_FUNCTION_NAME || 'TarotBot' }}
+        ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+      run: |
+        # Определяем имя функции в зависимости от окружения
+        if [ "$ENVIRONMENT" = "production" ]; then
+          FUNCTION_NAME="${LAMBDA_FUNCTION_NAME}"
+        else
+          FUNCTION_NAME="${LAMBDA_FUNCTION_NAME}-staging"
+        fi
+        
+        # Проверка статуса функции
+        aws lambda get-function --function-name ${FUNCTION_NAME} --query 'Configuration.LastUpdateStatus'
+        
+        echo "Deployment completed successfully!"
