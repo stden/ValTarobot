@@ -1,0 +1,224 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'CloudFormation template for Tarot Bot Admin Interface deployment'
+
+Parameters:
+  Stage:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - test
+      - prod
+    Description: 'Deployment stage'
+    
+  AdminUsername:
+    Type: String
+    Description: 'Username for admin interface'
+    NoEcho: true
+  
+  AdminPassword:
+    Type: String
+    Description: 'Password for admin interface'
+    NoEcho: true
+    
+  OpenAIApiKey:
+    Type: String
+    Description: 'OpenAI API Key'
+    NoEcho: true
+    
+  TelegramBotToken:
+    Type: String
+    Description: 'Telegram Bot Token'
+    NoEcho: true
+    
+  DeploymentBucket:
+    Type: String
+    Description: 'S3 bucket for Lambda deployment package'
+    
+  DeploymentPackage:
+    Type: String
+    Description: 'S3 key for Lambda deployment package'
+    Default: 'tarot-bot-admin/admin-lambda.zip'
+
+Resources:
+  # Admin Lambda function role
+  AdminLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess
+        - arn:aws:iam::aws:policy/AmazonSSMReadOnlyAccess
+
+  # Admin Lambda function
+  AdminLambdaFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub tarot-bot-admin-${Stage}
+      Handler: admin_lambda.lambda_handler
+      Role: !GetAtt AdminLambdaRole.Arn
+      Runtime: python3.11
+      Timeout: 30
+      MemorySize: 256
+      Environment:
+        Variables:
+          TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+          OPENAI_API_KEY: !Ref OpenAIApiKey
+          ADMIN_USERNAME: !Ref AdminUsername
+          ADMIN_PASSWORD: !Ref AdminPassword
+          AWS_REGION: !Ref "AWS::Region"
+          STAGE: !Ref Stage
+          LOG_LEVEL: INFO
+      Code:
+        S3Bucket: !Ref DeploymentBucket
+        S3Key: !Ref DeploymentPackage
+
+  # API Gateway REST API
+  AdminAPI:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub tarot-bot-admin-api-${Stage}
+      Description: API for Tarot Bot Admin Interface
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  # API Gateway Proxy Resource (catch-all)
+  AdminProxyResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref AdminAPI
+      ParentId: !GetAtt AdminAPI.RootResourceId
+      PathPart: "{proxy+}"
+
+  # API Gateway Methods (ANY)
+  AdminProxyMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AdminAPI
+      ResourceId: !Ref AdminProxyResource
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AdminLambdaFunction.Arn}/invocations
+
+  # Root resource ANY method
+  AdminRootMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref AdminAPI
+      ResourceId: !GetAtt AdminAPI.RootResourceId
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AdminLambdaFunction.Arn}/invocations
+
+  # API Gateway Deployment
+  AdminAPIDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - AdminProxyMethod
+      - AdminRootMethod
+    Properties:
+      RestApiId: !Ref AdminAPI
+      StageName: !Ref Stage
+
+  # Lambda Permission for API Gateway
+  AdminLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AdminLambdaFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${AdminAPI}/*/*/*
+
+  # CloudFront for caching and HTTPS
+  AdminCloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        DefaultCacheBehavior:
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+            - PUT
+            - POST
+            - PATCH
+            - DELETE
+          CachedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          Compress: true
+          DefaultTTL: 0
+          MaxTTL: 86400
+          MinTTL: 0
+          ForwardedValues:
+            QueryString: true
+            Cookies:
+              Forward: all
+            Headers:
+              - Authorization
+              - Accept
+              - Content-Type
+          TargetOriginId: AdminAPIOrigin
+          ViewerProtocolPolicy: redirect-to-https
+        Origins:
+          - Id: AdminAPIOrigin
+            DomainName: !Sub ${AdminAPI}.execute-api.${AWS::Region}.amazonaws.com
+            OriginPath: !Sub /${Stage}
+            CustomOriginConfig:
+              HTTPPort: 80
+              HTTPSPort: 443
+              OriginProtocolPolicy: https-only
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+
+  # Parameter Store entries for configuration
+  AdminUsernameParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /tarot-bot/${Stage}/admin-username
+      Type: SecureString
+      Value: !Ref AdminUsername
+      Description: Admin interface username
+
+  AdminPasswordParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /tarot-bot/${Stage}/admin-password
+      Type: SecureString
+      Value: !Ref AdminPassword
+      Description: Admin interface password
+
+Outputs:
+  ApiGatewayUrl:
+    Description: 'URL for API Gateway endpoint'
+    Value: !Sub https://${AdminAPI}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/
+
+  CloudFrontUrl:
+    Description: 'CloudFront distribution URL'
+    Value: !Sub https://${AdminCloudFrontDistribution.DomainName}/
+    
+  CloudFrontDistributionId:
+    Description: 'CloudFront distribution ID for cache invalidation'
+    Value: !Ref AdminCloudFrontDistribution
+
+  AdminLambdaFunction:
+    Description: 'Lambda function name for admin interface'
+    Value: !Ref AdminLambdaFunction
