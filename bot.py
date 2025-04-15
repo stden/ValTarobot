@@ -1,4 +1,5 @@
 import logging
+import os
 from telegram.ext import ApplicationBuilder, Application
 from handlers import get_handlers
 from db import init_db
@@ -13,6 +14,9 @@ logging.basicConfig(
     level=logging.DEBUG
 )
 logger = logging.getLogger(__name__)
+
+# Путь к лок-файлу для предотвращения множественных запусков бота
+LOCK_FILE = "/tmp/tarot_bot.lock"
 
 def initialize_database():
     """Initialize database with cards and texts."""
@@ -83,11 +87,40 @@ def set_bot_commands(application):
     # Запускаем установку команд в отдельном потоке, чтобы не блокировать основной поток
     threading.Thread(target=set_commands_via_api).start()
 
-def run_bot():
-    """Run the bot."""
+def run_bot(force=False):
+    """
+    Run the bot.
+    
+    Args:
+        force (bool): Если True, игнорирует проверку на другие запущенные экземпляры
+                     и запускает бота в любом случае.
+    """
     if not BOT_TOKEN:
         logger.error("No bot token provided. Set the TELEGRAM_BOT_TOKEN environment variable.")
         return
+        
+    import time
+    
+    if os.path.exists(LOCK_FILE) and not force:
+        # Проверяем, актуален ли лок-файл (не старше 60 секунд)
+        file_age = time.time() - os.path.getmtime(LOCK_FILE)
+        if file_age < 60:
+            logger.warning(f"Bot instance is already running (lock file age: {file_age:.1f}s). Use force=True to override.")
+            return
+        else:
+            logger.info(f"Found stale lock file (age: {file_age:.1f}s), removing and continuing.")
+            try:
+                os.remove(LOCK_FILE)
+            except Exception as e:
+                logger.error(f"Error removing stale lock file: {e}")
+    
+    # Создаем лок-файл
+    try:
+        with open(LOCK_FILE, "w") as f:
+            f.write(str(time.time()))
+    except Exception as e:
+        logger.error(f"Error creating lock file: {e}")
+        # Продолжаем выполнение, даже если не удалось создать лок-файл
     
     # Настройка для дополнительного вывода отладочных сообщений
     logging.getLogger('httpx').setLevel(logging.WARNING)
@@ -109,7 +142,36 @@ def run_bot():
     except Exception as e:
         logger.error(f"Error during bot initialization: {e}", exc_info=True)
     
+    # Настраиваем обработку сигналов для корректного завершения
+    import atexit
+    import signal
+    
+    def cleanup_lock_file():
+        """Удаляет лок-файл при остановке бота."""
+        try:
+            if os.path.exists(LOCK_FILE):
+                os.remove(LOCK_FILE)
+                logger.info(f"Lock file removed: {LOCK_FILE}")
+        except Exception as e:
+            logger.error(f"Error removing lock file: {e}")
+    
+    # Регистрируем функцию очистки при выходе
+    atexit.register(cleanup_lock_file)
+    
+    # Обрабатываем сигналы завершения
+    def signal_handler(sig, frame):
+        logger.info(f"Received signal {sig}, stopping bot...")
+        cleanup_lock_file()
+        # Выходим с кодом 0 (успешное завершение)
+        exit(0)
+    
+    # Регистрируем обработчики сигналов
+    signal.signal(signal.SIGINT, signal_handler)  # Ctrl+C
+    signal.signal(signal.SIGTERM, signal_handler)  # kill
+    
     logger.info("Starting polling...")
     application.run_polling(drop_pending_updates=True, allowed_updates=["message", "callback_query", "inline_query"])
     
+    # Если мы дошли сюда, значит бот остановился нормально
     logger.info("Bot stopped")
+    cleanup_lock_file()

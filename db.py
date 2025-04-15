@@ -20,10 +20,30 @@ db_session = scoped_session(SessionLocal)
 def init_db():
     """Initialize the database."""
     try:
-        Base.metadata.create_all(bind=engine)
-        logger.info("Database tables created successfully")
+        from sqlalchemy.engine.reflection import Inspector
+        
+        # Получаем инспектор для проверки структуры базы данных
+        inspector = Inspector.from_engine(engine)
+        
+        # Получаем существующие таблицы
+        existing_tables = inspector.get_table_names()
+        
+        # Получаем таблицы, которые должны быть созданы
+        tables_to_create = []
+        for table in Base.metadata.sorted_tables:
+            if table.name not in existing_tables:
+                tables_to_create.append(table)
+        
+        if tables_to_create:
+            # Создаем только несуществующие таблицы
+            for table in tables_to_create:
+                table.create(bind=engine)
+            logger.info(f"Created {len(tables_to_create)} new tables: {', '.join(t.name for t in tables_to_create)}")
+        else:
+            logger.info("All database tables already exist, skipping creation")
+        
     except Exception as e:
-        logger.error(f"Error creating database tables: {e}")
+        logger.error(f"Error initializing database: {e}")
         raise
 
 
