@@ -1,5 +1,6 @@
 {pkgs}: {
   deps = [
+    pkgs.docker
     pkgs.jq
     pkgs.glibcLocales
     pkgs.tk
