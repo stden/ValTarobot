@@ -1,9 +1,5 @@
 version = 1
 requires-python = ">=3.11"
-resolution-markers = [
-    "python_full_version >= '3.13'",
-    "python_full_version < '3.13'",
-]
 
 [[package]]
 name = "aiofiles"
@@ -1197,6 +1193,7 @@ dependencies = [
     { name = "asgiref" },
     { name = "asyncio" },
     { name = "boto3" },
+    { name = "botocore" },
     { name = "email-validator" },
     { name = "fastapi" },
     { name = "flask" },
@@ -1225,6 +1222,7 @@ requires-dist = [
     { name = "asgiref", specifier = ">=3.8.1" },
     { name = "asyncio", specifier = ">=3.4.3" },
     { name = "boto3", specifier = ">=1.37.34" },
+    { name = "botocore", specifier = ">=1.37.34" },
     { name = "email-validator", specifier = ">=2.2.0" },
     { name = "fastapi", specifier = ">=0.115.12" },
     { name = "flask", specifier = ">=3.1.0" },

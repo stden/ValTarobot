@@ -14,7 +14,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Путь к лок-файлу для предотвращения множественных запусков бота
-LOCK_FILE = "/tmp/tarot_bot.lock"
+LOCK_FILE = "tarot_bot.lock"
 
 def initialize_database():
     """Initialize database with cards and texts."""

@@ -69,6 +69,12 @@ ssh -i "${KEY_NAME}.pem" ec2-user@$SERVER_IP << EOF
     # Загружаем тексты бота и создаем недостающие таблицы
     python create_missing_tables.py
     
+    # Добавляем новые тексты для комплексного расклада
+    python update_command_descriptions.py
+    
+    # Добавляем эмоциональный контент в тексты бота
+    python update_bot_texts_with_humor.py
+    
     # Останавливаем ранее запущенные процессы
     pkill -f "python main.py" || true
     pkill -f "gunicorn" || true

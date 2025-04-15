@@ -51,6 +51,6 @@ if __name__ == "__main__":
         fastapi_thread.daemon = True  # Поток завершится, когда завершится основной
         fastapi_thread.start()
         
-        # Запускаем бота в основном потоке
-        logger.info("Запуск Telegram-бота в основном потоке...")
-        run_bot()
+        # Запускаем бота в основном потоке с флагом force=True
+        logger.info("Запуск Telegram-бота в основном потоке с принудительным запуском...")
+        run_bot(force=True)

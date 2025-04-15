@@ -1,58 +1,56 @@
 #!/usr/bin/env python3
 """
-Скрипт для обновления описаний команд в DynamoDB.
+Скрипт для обновления описаний команд бота.
+Добавляет новые команды и их описания в базу данных.
 """
-import logging
-from dynamo_models import BotTextModel, init_dynamodb
 
-# Настраиваем логирование
-logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
-)
+import logging
+from dynamo_bot_texts import get_text, update_text, create_text
+
+# Настройка логирования
+logging.basicConfig(level=logging.INFO, 
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 def update_command_descriptions():
-    """
-    Обновляет описания команд в DynamoDB.
-    """
-    try:
-        # Инициализируем DynamoDB
-        init_dynamodb()
+    """Обновляет описания команд бота в базе данных."""
+    
+    # Описания команд
+    commands = {
+        "cmd_start": "🔮 Начать гадание на картах Таро",
+        "cmd_help": "ℹ️ Получить справку по использованию бота",
+        "cmd_daily": "🌟 Получить карту дня с толкованием",
+        "cmd_history": "📜 Посмотреть историю ваших раскладов",
+        "cmd_complex": "🧠 Комплексный расклад с аналитическими вопросами"
+    }
+    
+    # Обновляем описания команд
+    for key, text in commands.items():
+        # Проверяем, существует ли текст
+        existing_text = get_text(key, default=None)
         
-        # Описания команд
-        commands = {
-            "cmd_start": "Начать гадание и познакомиться с ботом 🔮",
-            "cmd_help": "Получить помощь и инструкции по использованию ✨",
-            "cmd_daily": "Получить ежедневную карту Таро для размышлений 🌙",
-            "cmd_history": "История ваших предыдущих раскладов 📜"
-        }
-        
-        # Обновляем или создаем описания команд
-        for key, text in commands.items():
-            try:
-                # Проверяем, существует ли уже описание
+        try:
+            if existing_text is None:
+                # Если текст не существует, создаем новый
+                logger.info(f"Создание нового текста для ключа: {key}")
+                create_text(key, text, f"Описание команды /{key.replace('cmd_', '')}")
+            elif key == "cmd_complex" and existing_text != text:
+                # Для новой команды комплексного расклада обновляем описание
+                logger.info(f"Обновление описания команды: {key}")
+                update_text(key, text)
+            else:
+                logger.info(f"Описание команды {key} уже существует, пропускаем")
+        except Exception as e:
+            logger.error(f"Ошибка при работе с ключом {key}: {e}")
+            # Если произошла ошибка при обновлении, пробуем создать текст
+            if key == "cmd_complex":
                 try:
-                    existing_text = BotTextModel.get(key)
-                    # Если описание существует, обновляем его
-                    if existing_text.text != text:
-                        existing_text.text = text
-                        existing_text.save()
-                        logger.info(f"Обновлено описание команды: {key}")
-                except BotTextModel.DoesNotExist:
-                    # Если описание не существует, создаем его
-                    BotTextModel(
-                        key=key,
-                        text=text,
-                        description=f"Описание команды {key}"
-                    ).save()
-                    logger.info(f"Создано описание команды: {key}")
-            except Exception as e:
-                logger.error(f"Ошибка при обновлении описания команды {key}: {e}")
-        
-        logger.info("Обновление описаний команд завершено")
-    except Exception as e:
-        logger.error(f"Ошибка при обновлении описаний команд: {e}")
+                    logger.info(f"Попытка создания текста для ключа: {key}")
+                    create_text(key, text, f"Описание команды /{key.replace('cmd_', '')}")
+                except Exception as e2:
+                    logger.error(f"Не удалось создать текст для ключа {key}: {e2}")
 
 if __name__ == "__main__":
+    logger.info("Запуск обновления описаний команд бота")
     update_command_descriptions()
+    logger.info("Обновление описаний команд завершено")
