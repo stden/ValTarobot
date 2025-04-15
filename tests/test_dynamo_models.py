@@ -6,7 +6,8 @@ from unittest.mock import patch, MagicMock
 import datetime
 import json
 
-from moto import mock_dynamodb
+# Используем обычные моки вместо moto
+# from moto.dynamodb import mock_dynamodb
 
 from dynamo_models import (
     init_dynamodb, CardModel, UserModel, ReadingModel, BotTextModel, 

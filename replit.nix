@@ -1,6 +1,5 @@
 {pkgs}: {
   deps = [
-    pkgs.docker
     pkgs.jq
     pkgs.glibcLocales
     pkgs.tk
@@ -16,7 +15,6 @@
     pkgs.zip
     pkgs.awscli2
     pkgs.libxcrypt
-    pkgs.postgresql
     pkgs.openssl
   ];
 }

@@ -1,41 +1,84 @@
 import pytest
 import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, scoped_session
-from models import Base
+import unittest.mock as mock
 
 @pytest.fixture(scope="session")
-def engine():
-    """Создание движка базы данных для тестов."""
-    # Если доступна переменная окружения с адресом тестовой базы данных, используем её
-    if "DATABASE_URL" in os.environ:
-        db_url = os.environ["DATABASE_URL"]
-    else:
-        # В противном случае используем SQLite в памяти
-        db_url = "sqlite:///:memory:"
+def aws_credentials():
+    """Настройка тестовых учетных данных AWS."""
+    os.environ['AWS_ACCESS_KEY_ID'] = 'testing'
+    os.environ['AWS_SECRET_ACCESS_KEY'] = 'testing'
+    os.environ['AWS_DEFAULT_REGION'] = 'us-east-1'
     
-    engine = create_engine(db_url)
-    Base.metadata.create_all(engine)
+@pytest.fixture(scope="function")
+def dynamodb(aws_credentials):
+    """Создание мок-клиента DynamoDB для тестов."""
+    dynamodb_mock = mock.MagicMock()
     
-    yield engine
+    # Настройка необходимых методов мока
+    table_mock = mock.MagicMock()
+    dynamodb_mock.Table.return_value = table_mock
     
-    # Очистка после тестов
-    Base.metadata.drop_all(engine)
+    yield dynamodb_mock
 
 @pytest.fixture(scope="function")
-def db_session(engine):
-    """Создание сессии базы данных для тестов."""
-    connection = engine.connect()
-    transaction = connection.begin()
-    
-    # Создаем сессию с транзакцией, которая откатывается после теста
-    session_factory = sessionmaker(bind=connection)
-    Session = scoped_session(session_factory)
-    session = Session()
-    
-    yield session
-    
-    # Откатываем транзакцию после теста
-    Session.remove()
-    transaction.rollback()
-    connection.close()
+def sql_engine():
+    """
+    Совместимость с тестами, которые все еще используют SQLAlchemy.
+    Этот фикстур добавлен для поддержания обратной совместимости со старыми тестами.
+    """
+    try:
+        from sqlalchemy import create_engine
+        from db import Base
+        
+        db_url = "sqlite:///:memory:"
+        engine = create_engine(db_url)
+        
+        # Проверяем, существует ли Base и metadata
+        if Base is not None and hasattr(Base, 'metadata'):
+            Base.metadata.create_all(engine)
+        
+        yield engine
+        
+        # Очистка после тестов, если Base существует
+        if Base is not None and hasattr(Base, 'metadata'):
+            Base.metadata.drop_all(engine)
+    except (ImportError, AttributeError):
+        # Если нет SQLAlchemy или Base, просто возвращаем None
+        yield None
+
+@pytest.fixture(scope="function")
+def db_session(sql_engine):
+    """
+    Совместимость с тестами, которые все еще используют SQLAlchemy.
+    Этот фикстур добавлен для поддержания обратной совместимости со старыми тестами.
+    """
+    if sql_engine is None:
+        # Если нет двигателя SQLAlchemy, возвращаем объект заглушки
+        class DummySession:
+            def commit(self): pass
+            def rollback(self): pass
+            def close(self): pass
+        yield DummySession()
+    else:
+        try:
+            from sqlalchemy.orm import sessionmaker, scoped_session
+            
+            connection = sql_engine.connect()
+            transaction = connection.begin()
+            
+            session_factory = sessionmaker(bind=connection)
+            Session = scoped_session(session_factory)
+            session = Session()
+            
+            yield session
+            
+            Session.remove()
+            transaction.rollback()
+            connection.close()
+        except ImportError:
+            # Если нет SQLAlchemy, возвращаем объект заглушки
+            class DummySession:
+                def commit(self): pass
+                def rollback(self): pass
+                def close(self): pass
+            yield DummySession()
