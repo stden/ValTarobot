@@ -5,7 +5,7 @@
 import os
 import uuid
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any, Optional, Union
 
 from pynamodb.models import Model
@@ -73,6 +73,9 @@ class UserModel(Model):
     last_name = UnicodeAttribute(null=True)
     created_at = UTCDateTimeAttribute(default=datetime.now)
     last_reading_date = UTCDateTimeAttribute(null=True)
+    display_name = UnicodeAttribute(null=True)  # Имя пользователя для обращения
+    gender = UnicodeAttribute(null=True)  # Пол пользователя: "male" или "female"
+    onboarding_completed = BooleanAttribute(default=False)  # Флаг завершения онбординга
 
     @property
     def can_read_daily(self) -> bool:
