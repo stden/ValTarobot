@@ -1,126 +1,88 @@
 """
 Этот файл реализует веб-интерфейс для управления текстами бота с использованием Flask.
 """
-import logging
 import os
-from flask import Flask, render_template, jsonify, request, abort
-from sqlalchemy import create_engine, Column, Integer, String, Text
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, scoped_session
+import logging
+import requests
+from flask import Flask, jsonify, redirect, request, render_template
 
-from models import BotText
-from db import init_db, get_db_session
-from bot_texts import get_all_texts, update_text
-
-# Настраиваем логирование
+# Настройка логирования
 logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", 
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO
 )
 logger = logging.getLogger(__name__)
 
 # Создаем Flask приложение
 app = Flask(__name__)
-app.secret_key = os.environ.get("SESSION_SECRET", "secret-key-for-tarot-bot")
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "default_secret_key")
 
-# Инициализируем базу данных
-init_db()
+# URL FastAPI сервера, который запущен в workflow telegramBot
+FASTAPI_URL = "http://localhost:5000"
 
 @app.route('/')
 def index():
     """Главная страница приложения."""
-    return render_template('index.html')
+    # Перенаправляем на FastAPI сервер
+    return redirect(FASTAPI_URL, code=302)
 
 @app.route('/api/bot-texts', methods=['GET'])
 def get_bot_texts_api():
     """API для получения всех текстов бота."""
     try:
-        with get_db_session() as session:
-            texts = get_all_texts(session)
-            return jsonify(texts)
+        response = requests.get(f"{FASTAPI_URL}/api/bot-texts")
+        return jsonify(response.json())
     except Exception as e:
         logger.error(f"Ошибка при получении текстов бота: {e}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": "Не удалось получить тексты бота"}), 500
 
 @app.route('/api/bot-texts/<int:text_id>', methods=['GET'])
 def get_bot_text_api(text_id):
     """API для получения конкретного текста бота по ID."""
     try:
-        with get_db_session() as session:
-            text = session.query(BotText).filter(BotText.id == text_id).first()
-            if not text:
-                return jsonify({"error": "Текст не найден"}), 404
-            return jsonify({
-                "id": text.id,
-                "key": text.key,
-                "text": text.text,
-                "description": text.description
-            })
+        response = requests.get(f"{FASTAPI_URL}/api/bot-texts/{text_id}")
+        return jsonify(response.json())
     except Exception as e:
         logger.error(f"Ошибка при получении текста бота: {e}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": "Не удалось получить текст бота"}), 500
 
-@app.route('/api/bot-texts/key/<string:key>', methods=['GET'])
+@app.route('/api/bot-texts/key/<key>', methods=['GET'])
 def get_bot_text_by_key_api(key):
     """API для получения конкретного текста бота по ключу."""
     try:
-        with get_db_session() as session:
-            text = session.query(BotText).filter(BotText.key == key).first()
-            if not text:
-                return jsonify({"error": "Текст не найден"}), 404
-            return jsonify({
-                "id": text.id,
-                "key": text.key,
-                "text": text.text,
-                "description": text.description
-            })
+        response = requests.get(f"{FASTAPI_URL}/api/bot-texts/key/{key}")
+        return jsonify(response.json())
     except Exception as e:
-        logger.error(f"Ошибка при получении текста бота: {e}")
-        return jsonify({"error": str(e)}), 500
+        logger.error(f"Ошибка при получении текста бота по ключу: {e}")
+        return jsonify({"error": "Не удалось получить текст бота"}), 500
 
 @app.route('/api/bot-texts/<int:text_id>', methods=['PUT'])
 def update_bot_text_api(text_id):
     """API для обновления текста бота по ID."""
     try:
-        data = request.get_json()
-        if not data or not isinstance(data, dict) or "text" not in data:
-            return jsonify({"error": "Неверный формат данных"}), 400
-        
-        with get_db_session() as session:
-            text = session.query(BotText).filter(BotText.id == text_id).first()
-            if not text:
-                return jsonify({"error": "Текст не найден"}), 404
-            
-            success = update_text(session, text.key, data["text"])
-            if success:
-                return jsonify({"success": True, "message": "Текст обновлен"})
-            else:
-                return jsonify({"error": "Не удалось обновить текст"}), 500
+        data = request.json
+        response = requests.put(
+            f"{FASTAPI_URL}/api/bot-texts/{text_id}",
+            json=data
+        )
+        return jsonify(response.json())
     except Exception as e:
         logger.error(f"Ошибка при обновлении текста бота: {e}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": "Не удалось обновить текст бота"}), 500
 
-@app.route('/api/bot-texts/key/<string:key>', methods=['PUT'])
+@app.route('/api/bot-texts/key/<key>', methods=['PUT'])
 def update_bot_text_by_key_api(key):
     """API для обновления текста бота по ключу."""
     try:
-        data = request.get_json()
-        if not data or not isinstance(data, dict) or "text" not in data:
-            return jsonify({"error": "Неверный формат данных"}), 400
-        
-        with get_db_session() as session:
-            text = session.query(BotText).filter(BotText.key == key).first()
-            if not text:
-                return jsonify({"error": "Текст не найден"}), 404
-            
-            success = update_text(session, key, data["text"])
-            if success:
-                return jsonify({"success": True, "message": "Текст обновлен"})
-            else:
-                return jsonify({"error": "Не удалось обновить текст"}), 500
+        data = request.json
+        response = requests.put(
+            f"{FASTAPI_URL}/api/bot-texts/key/{key}",
+            json=data
+        )
+        return jsonify(response.json())
     except Exception as e:
-        logger.error(f"Ошибка при обновлении текста бота: {e}")
-        return jsonify({"error": str(e)}), 500
+        logger.error(f"Ошибка при обновлении текста бота по ключу: {e}")
+        return jsonify({"error": "Не удалось обновить текст бота"}), 500
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=8000, debug=True)

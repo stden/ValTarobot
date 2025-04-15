@@ -1,18 +1,19 @@
 """
 Этот файл служит точкой входа для gunicorn с использованием FastAPI.
 """
-import os
-from asgiref.wsgi import WsgiToAsgi
+import logging
 from main_web import app
+from asgiref.wsgi import WsgiToAsgi
 
-# Оборачиваем ASGI приложение в WSGI
-asgi_app = app
-wsgi_app = WsgiToAsgi(asgi_app)
+# Настройка логирования
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO
+)
+logger = logging.getLogger(__name__)
 
-# Для использования с gunicorn
-application = wsgi_app
+# Адаптер WSGI к ASGI для совместимости с обычным Gunicorn
+asgi_app = WsgiToAsgi(app)
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=port)
+# Для совместимости с Gunicorn без специального worker-класса
+application = asgi_app
