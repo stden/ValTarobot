@@ -11,6 +11,7 @@ from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler, Con
 from telegram.ext.filters import COMMAND
 
 from dynamo_bot_texts import get_text
+from dynamo_buttons import get_button_text
 from dynamo_tarot_data import (
     get_daily_card,
     get_random_card,
@@ -46,8 +47,8 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     # Создаем клавиатуру
     keyboard = [
-        [InlineKeyboardButton(get_text("btn_daily"), callback_data="daily")],
-        [InlineKeyboardButton(get_text("btn_custom"), callback_data="custom")]
+        [InlineKeyboardButton(get_button_text("daily_button"), callback_data="daily")],
+        [InlineKeyboardButton(get_button_text("custom_button"), callback_data="custom")]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
     
@@ -262,9 +263,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     elif query.data == "custom":
         keyboard = [
-            [InlineKeyboardButton(get_text("btn_one_card"), callback_data="layout_single")],
-            [InlineKeyboardButton(get_text("btn_three_cards"), callback_data="layout_three")],
-            [InlineKeyboardButton(get_text("btn_celtic_cross"), callback_data="layout_celtic")]
+            [InlineKeyboardButton(get_button_text("one_card_button"), callback_data="layout_single")],
+            [InlineKeyboardButton(get_button_text("three_cards_button"), callback_data="layout_three")],
+            [InlineKeyboardButton(get_button_text("celtic_cross_button"), callback_data="layout_celtic")]
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
         

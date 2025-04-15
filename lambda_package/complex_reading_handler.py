@@ -126,8 +126,8 @@ async def process_situation(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         # Создаем разметку для подтверждения/уточнения вопросов
         keyboard = [
-            [InlineKeyboardButton("✅ Подтвердить вопросы", callback_data="confirm_questions")],
-            [InlineKeyboardButton("🔄 Уточнить вопросы", callback_data="refine_questions")]
+            [InlineKeyboardButton(get_button_text("confirm_questions_button"), callback_data="confirm_questions")],
+            [InlineKeyboardButton(get_button_text("refine_questions_button"), callback_data="refine_questions")]
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
         
@@ -176,7 +176,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                      "Пожалуйста, подтверди текущие вопросы или начни заново."
             )
             # Создаем клавиатуру только с кнопкой подтверждения
-            keyboard = [[InlineKeyboardButton("✅ Подтвердить вопросы", callback_data="confirm_questions")]]
+            keyboard = [[InlineKeyboardButton(get_button_text("confirm_questions_button"), callback_data="confirm_questions")]]
             reply_markup = InlineKeyboardMarkup(keyboard)
             await query.message.reply_text(
                 "Выбери действие:",
@@ -353,8 +353,8 @@ async def process_question_refinement(update: Update, context: ContextTypes.DEFA
         
         # Создаем разметку для подтверждения/уточнения вопросов
         keyboard = [
-            [InlineKeyboardButton("✅ Подтвердить вопросы", callback_data="confirm_questions")],
-            [InlineKeyboardButton("🔄 Уточнить вопросы", callback_data="refine_questions")]
+            [InlineKeyboardButton(get_button_text("confirm_questions_button"), callback_data="confirm_questions")],
+            [InlineKeyboardButton(get_button_text("refine_questions_button"), callback_data="refine_questions")]
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
         

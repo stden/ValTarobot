@@ -246,6 +246,119 @@ class BotTextModel(Model):
             return None
 
 
+class ButtonModel(Model):
+    """Модель для хранения кнопок Telegram бота."""
+    class Meta:
+        table_name = f"{TABLE_PREFIX}TaroButtons"
+        region = REGION
+        host = HOST
+        
+    button_id = UnicodeAttribute(hash_key=True)  # Уникальный идентификатор кнопки
+    text = UnicodeAttribute()  # Текст, отображаемый на кнопке
+    callback_data = UnicodeAttribute(null=True)  # Данные обратного вызова для InlineKeyboardButton
+    url = UnicodeAttribute(null=True)  # URL для InlineKeyboardButton с веб-ссылкой
+    category = UnicodeAttribute(default="default")  # Категория кнопки для группировки
+    description = UnicodeAttribute(null=True)  # Описание назначения кнопки
+    created_at = UTCDateTimeAttribute(default=datetime.now)
+    updated_at = UTCDateTimeAttribute(default=datetime.now)
+    
+    @classmethod
+    def get_button(cls, button_id: str) -> Optional['ButtonModel']:
+        """Получить кнопку по ID."""
+        try:
+            return cls.get(button_id)
+        except cls.DoesNotExist:
+            logger.warning(f"Кнопка с ID '{button_id}' не найдена")
+            return None
+        except Exception as e:
+            logger.error(f"Ошибка при получении кнопки '{button_id}': {e}")
+            return None
+    
+    @classmethod
+    def get_button_text(cls, button_id: str) -> str:
+        """Получить текст кнопки по ID."""
+        try:
+            button = cls.get(button_id)
+            return button.text
+        except cls.DoesNotExist:
+            logger.warning(f"Кнопка с ID '{button_id}' не найдена")
+            return f"Button not found: {button_id}"
+        except Exception as e:
+            logger.error(f"Ошибка при получении текста кнопки '{button_id}': {e}")
+            return f"Error: {button_id}"
+    
+    @classmethod
+    def get_buttons_by_category(cls, category: str) -> List['ButtonModel']:
+        """Получить все кнопки из указанной категории."""
+        try:
+            return list(cls.scan(filter_condition=(cls.category == category)))
+        except Exception as e:
+            logger.error(f"Ошибка при получении кнопок категории '{category}': {e}")
+            return []
+    
+    @classmethod
+    def get_all_buttons(cls) -> List[Dict[str, Any]]:
+        """Получить все кнопки."""
+        try:
+            all_buttons = []
+            for button in cls.scan():
+                all_buttons.append({
+                    'button_id': button.button_id,
+                    'text': button.text,
+                    'callback_data': button.callback_data,
+                    'url': button.url,
+                    'category': button.category,
+                    'description': button.description
+                })
+            return all_buttons
+        except Exception as e:
+            logger.error(f"Ошибка при получении всех кнопок: {e}")
+            return []
+    
+    @classmethod
+    def update_button(cls, button_id: str, **kwargs) -> bool:
+        """Обновить кнопку."""
+        try:
+            button = cls.get(button_id)
+            
+            # Обновляем все переданные поля
+            for key, value in kwargs.items():
+                if hasattr(button, key):
+                    setattr(button, key, value)
+            
+            # Обновляем дату изменения
+            button.updated_at = datetime.now()
+            button.save()
+            return True
+        except cls.DoesNotExist:
+            logger.warning(f"Кнопка с ID '{button_id}' не найдена при обновлении")
+            return False
+        except Exception as e:
+            logger.error(f"Ошибка при обновлении кнопки '{button_id}': {e}")
+            return False
+    
+    @classmethod
+    def create_button(cls, button_id: str, text: str, callback_data: str = None, 
+                      url: str = None, category: str = "default", 
+                      description: str = None) -> 'ButtonModel':
+        """Создать новую кнопку."""
+        try:
+            button = cls(
+                button_id=button_id,
+                text=text,
+                callback_data=callback_data,
+                url=url,
+                category=category,
+                description=description,
+                created_at=datetime.now(),
+                updated_at=datetime.now()
+            )
+            button.save()
+            return button
+        except Exception as e:
+            logger.error(f"Ошибка при создании кнопки '{button_id}': {e}")
+            return None
+
 class OpenAIPromptModel(Model):
     """Модель для хранения промптов OpenAI."""
     class Meta:
@@ -349,7 +462,7 @@ def create_tables():
     tables_created = 0
     
     # Создаем таблицы, если они не существуют
-    for model in [CardModel, UserModel, ReadingModel, BotTextModel, OpenAIPromptModel]:
+    for model in [CardModel, UserModel, ReadingModel, BotTextModel, OpenAIPromptModel, ButtonModel]:
         if not model.exists():
             model.create_table(read_capacity_units=5, write_capacity_units=5, wait=True)
             logger.info(f"Создана таблица {model.Meta.table_name}")
@@ -380,6 +493,13 @@ def populate_default_data():
         
         # Инициализируем тексты бота
         populate_bot_texts()
+        
+        # Инициализируем кнопки бота
+        try:
+            from dynamo_buttons import populate_buttons
+            populate_buttons()
+        except Exception as e:
+            logger.warning(f"Не удалось загрузить кнопки бота: {e}")
         
         return True
     except Exception as e:

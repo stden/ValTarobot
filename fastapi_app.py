@@ -21,10 +21,11 @@ from pydantic import BaseModel, Field
 # Используем DynamoDB модули
 from dynamo_models import (
     init_dynamodb, BotTextModel, OpenAIPromptModel, 
-    CardModel, UserModel, ReadingModel, CardMap
+    CardModel, UserModel, ReadingModel, CardMap, ButtonModel
 )
 from dynamo_bot_texts import get_all_texts, update_text, get_text
 from dynamo_tarot_data import get_card_by_id, get_random_card, get_daily_card
+from dynamo_buttons import get_all_buttons, get_button_text, update_button, create_button
 
 # Настройка логирования
 logging.basicConfig(level=logging.INFO)
@@ -138,6 +139,21 @@ class StatisticsFilter(BaseModel):
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
     telegram_id: Optional[int] = None
+    
+class ButtonUpdate(BaseModel):
+    text: str
+    callback_data: Optional[str] = None
+    url: Optional[str] = None
+    category: Optional[str] = None
+    description: Optional[str] = None
+    
+class ButtonCreate(BaseModel):
+    button_id: str
+    text: str
+    callback_data: Optional[str] = None
+    url: Optional[str] = None
+    category: str = "default"
+    description: Optional[str] = None
 
 # Основные маршруты
 @app.get("/", response_class=HTMLResponse)
@@ -769,6 +785,145 @@ async def health_check():
             "timestamp": datetime.now().isoformat(),
             "message": f"Ошибка: {str(e)}"
         }
+
+# API эндпоинты для работы с кнопками бота
+@app.get("/api/buttons", tags=["Buttons"])
+async def get_buttons():
+    """Получение всех кнопок бота."""
+    try:
+        buttons = get_all_buttons()
+        return buttons
+    except Exception as e:
+        logger.error(f"Ошибка при получении кнопок: {e}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}")
+
+@app.get("/api/buttons/category/{category}", tags=["Buttons"])
+async def get_buttons_by_category(category: str):
+    """Получение кнопок бота по категории."""
+    try:
+        buttons = ButtonModel.get_buttons_by_category(category)
+        return [
+            {
+                "button_id": button.button_id,
+                "text": button.text,
+                "callback_data": button.callback_data,
+                "url": button.url,
+                "category": button.category,
+                "description": button.description if hasattr(button, 'description') else None
+            }
+            for button in buttons
+        ]
+    except Exception as e:
+        logger.error(f"Ошибка при получении кнопок категории '{category}': {e}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}")
+
+@app.get("/api/button/{button_id}", tags=["Buttons"])
+async def get_button(button_id: str):
+    """Получение кнопки бота по ID."""
+    try:
+        button = ButtonModel.get(button_id)
+        return {
+            "button_id": button.button_id,
+            "text": button.text,
+            "callback_data": button.callback_data,
+            "url": button.url,
+            "category": button.category,
+            "description": button.description if hasattr(button, 'description') else None
+        }
+    except ButtonModel.DoesNotExist:
+        raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
+    except Exception as e:
+        logger.error(f"Ошибка при получении кнопки '{button_id}': {e}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопки: {str(e)}")
+
+@app.post("/api/button", tags=["Buttons"], dependencies=[Depends(verify_api_key)])
+async def create_button_api(button_data: ButtonCreate):
+    """Создание новой кнопки бота."""
+    try:
+        # Проверяем, существует ли кнопка с таким ID
+        try:
+            existing_button = ButtonModel.get(button_data.button_id)
+            if existing_button:
+                raise HTTPException(
+                    status_code=409, 
+                    detail=f"Кнопка с ID '{button_data.button_id}' уже существует"
+                )
+        except ButtonModel.DoesNotExist:
+            pass
+        
+        # Создаем новую кнопку
+        success = create_button(
+            button_id=button_data.button_id,
+            text=button_data.text,
+            callback_data=button_data.callback_data,
+            url=button_data.url,
+            category=button_data.category,
+            description=button_data.description
+        )
+        
+        if not success:
+            raise HTTPException(status_code=500, detail="Ошибка при создании кнопки")
+            
+        return {"success": True, "message": f"Кнопка '{button_data.button_id}' успешно создана"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка при создании кнопки: {e}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании кнопки: {str(e)}")
+
+@app.put("/api/button/{button_id}", tags=["Buttons"], dependencies=[Depends(verify_api_key)])
+async def update_button_api(button_id: str, button_data: ButtonUpdate):
+    """Обновление кнопки бота."""
+    try:
+        # Проверяем существование кнопки
+        try:
+            existing_button = ButtonModel.get(button_id)
+        except ButtonModel.DoesNotExist:
+            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
+        
+        # Собираем словарь обновлений (только непустые поля)
+        updates = {"text": button_data.text}
+        if button_data.callback_data is not None:
+            updates["callback_data"] = button_data.callback_data
+        if button_data.url is not None:
+            updates["url"] = button_data.url
+        if button_data.category is not None:
+            updates["category"] = button_data.category
+        if button_data.description is not None:
+            updates["description"] = button_data.description
+            
+        # Выполняем обновление
+        success = update_button(button_id, **updates)
+        
+        if success:
+            return {"success": True, "message": f"Кнопка '{button_id}' успешно обновлена"}
+        else:
+            raise HTTPException(status_code=500, detail="Ошибка при обновлении кнопки")
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка при обновлении кнопки '{button_id}': {e}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении кнопки: {str(e)}")
+
+@app.delete("/api/button/{button_id}", tags=["Buttons"], dependencies=[Depends(verify_api_key)])
+async def delete_button(button_id: str):
+    """Удаление кнопки бота."""
+    try:
+        # Проверяем существование кнопки
+        try:
+            button = ButtonModel.get(button_id)
+        except ButtonModel.DoesNotExist:
+            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
+        
+        # Удаляем кнопку
+        button.delete()
+        
+        return {"success": True, "message": f"Кнопка '{button_id}' успешно удалена"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка при удалении кнопки '{button_id}': {e}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при удалении кнопки: {str(e)}")
 
 # Запуск сервера
 if __name__ == "__main__":
