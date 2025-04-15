@@ -1,0 +1,65 @@
+"""
+Точка входа для веб-приложения Tarot Bot.
+
+Для запуска через Gunicorn: gunicorn --bind 0.0.0.0:5000 main:app
+"""
+import os
+import sys
+import logging
+from main_compatibility import app
+
+# Настройка логирования
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", 
+    level=logging.INFO
+)
+logger = logging.getLogger(__name__)
+
+# Используем Flask-приложение из main_compatibility.py для совместимости с WSGI
+# При запуске веб-приложения через Gunicorn будут использоваться proxy-функции
+# для перенаправления запросов к FastAPI на порту 8000
+
+if __name__ == "__main__":
+    # Проверяем аргументы командной строки
+    if "--bot-only" in sys.argv or "bot-only" in sys.argv:
+        # Если передан аргумент --bot-only, запускаем только Telegram-бота
+        from bot import run_bot
+        logger.info("Запуск только Telegram-бота...")
+        run_bot()
+    elif "--web-only" in sys.argv or "web-only" in sys.argv:
+        # Если передан аргумент --web-only, запускаем только FastAPI
+        import uvicorn
+        # Используем новый полноценный FastAPI бэкенд
+        from fastapi_app import app as fastapi_app
+        logger.info("Запуск только FastAPI через uvicorn...")
+        port = int(os.environ.get("PORT", 8000))
+        uvicorn.run(fastapi_app, host="0.0.0.0", port=port, log_level="info")
+    elif "--admin" in sys.argv or "admin" in sys.argv:
+        # Запуск административного интерфейса
+        import uvicorn
+        from fastapi_app import app as admin_app
+        logger.info("Запуск административного интерфейса FastAPI...")
+        port = int(os.environ.get("PORT", 5000))
+        uvicorn.run(admin_app, host="0.0.0.0", port=port, log_level="info")
+    else:
+        # По умолчанию запускаем и бота, и FastAPI в разных потоках
+        import threading
+        import uvicorn
+        # Используем новый полноценный FastAPI бэкенд
+        from fastapi_app import app as fastapi_app
+        from bot import run_bot
+        
+        def start_fastapi():
+            """Запуск FastAPI в отдельном потоке"""
+            logger.info("Запуск FastAPI через uvicorn...")
+            port = int(os.environ.get("PORT", 8000))
+            uvicorn.run(fastapi_app, host="0.0.0.0", port=port, log_level="info")
+        
+        # Запускаем FastAPI в отдельном потоке
+        fastapi_thread = threading.Thread(target=start_fastapi)
+        fastapi_thread.daemon = True  # Поток завершится, когда завершится основной
+        fastapi_thread.start()
+        
+        # Запускаем бота в основном потоке с флагом force=True
+        logger.info("Запуск Telegram-бота в основном потоке с принудительным запуском...")
+        run_bot(force=True)
