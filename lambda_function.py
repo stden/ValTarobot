@@ -1,5 +1,6 @@
 """
 AWS Lambda handler для Telegram бота.
+Модифицированная версия, использующая APP_REGION вместо AWS_REGION.
 """
 import json
 import logging
@@ -19,6 +20,11 @@ logger = logging.getLogger(__name__)
 
 # Глобальная переменная для приложения бота
 BOT_APP = None
+
+# Устанавливаем правильный регион для AWS
+if 'APP_REGION' in os.environ:
+    os.environ['AWS_REGION'] = os.environ['APP_REGION']
+    logger.info(f"Используем регион из APP_REGION: {os.environ['APP_REGION']}")
 
 # SSM для получения секретов
 try:

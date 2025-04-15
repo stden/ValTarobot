@@ -1,148 +1,200 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
 """
-Скрипт для настройки вебхука Telegram-бота для работы с AWS Lambda.
+Скрипт для настройки webhook Telegram бота.
+Устанавливает webhook URL для бота, используя API Telegram.
 """
-import argparse
-import logging
-import requests
+
 import os
-import json
-from config import BOT_TOKEN
+import sys
+import logging
+import argparse
+import requests
+from dotenv import load_dotenv
 
 # Настройка логирования
-logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
-)
+logging.basicConfig(level=logging.INFO, 
+                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-def set_webhook(webhook_url, allowed_updates=None, certificate=None):
+def get_webhook_info(token):
     """
-    Устанавливает вебхук для Telegram-бота.
+    Получает информацию о текущем webhook.
     
     Args:
-        webhook_url: URL вебхука (эндпоинт API Gateway)
-        allowed_updates: Список разрешенных типов обновлений
-        certificate: Путь к SSL-сертификату, если используется самоподписанный сертификат
+        token: Токен Telegram бота
+        
+    Returns:
+        dict: Информация о webhook или None в случае ошибки
     """
-    if not BOT_TOKEN:
-        logger.error("Токен бота не найден. Установите переменную окружения TELEGRAM_BOT_TOKEN.")
-        return False
-    
-    if not webhook_url:
-        logger.error("URL вебхука не указан.")
-        return False
-    
-    # URL для установки вебхука
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/setWebhook"
-    
-    # Подготавливаем параметры запроса
-    params = {"url": webhook_url}
-    
-    # Если указаны разрешенные типы обновлений
-    if allowed_updates:
-        params["allowed_updates"] = json.dumps(allowed_updates)
-    
-    # Подготавливаем файлы, если используется сертификат
-    files = None
-    if certificate:
-        files = {"certificate": (certificate, open(certificate, "rb"))}
+    url = f"https://api.telegram.org/bot{token}/getWebhookInfo"
     
     try:
-        # Отправляем запрос на установку вебхука
-        response = requests.post(url, data=params, files=files)
+        response = requests.get(url, timeout=10)
+        data = response.json()
         
-        # Проверяем ответ
-        if response.status_code == 200 and response.json().get("ok"):
-            logger.info(f"Вебхук успешно установлен на {webhook_url}")
-            return True
+        if response.status_code == 200 and data.get('ok') is True:
+            return data.get('result', {})
         else:
-            logger.error(f"Ошибка при установке вебхука: {response.json()}")
-            return False
-    except Exception as e:
-        logger.error(f"Ошибка при отправке запроса: {e}")
-        return False
-
-def get_webhook_info():
-    """
-    Получает информацию о текущем вебхуке.
-    """
-    if not BOT_TOKEN:
-        logger.error("Токен бота не найден. Установите переменную окружения TELEGRAM_BOT_TOKEN.")
-        return None
-    
-    # URL для получения информации о вебхуке
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo"
-    
-    try:
-        # Отправляем запрос
-        response = requests.get(url)
-        
-        # Проверяем ответ
-        if response.status_code == 200 and response.json().get("ok"):
-            webhook_info = response.json().get("result")
-            logger.info(f"Текущий вебхук: {webhook_info}")
-            return webhook_info
-        else:
-            logger.error(f"Ошибка при получении информации о вебхуке: {response.json()}")
+            error_description = data.get('description', 'Неизвестная ошибка')
+            logger.error(f"Ошибка получения информации о webhook: {error_description}")
             return None
-    except Exception as e:
-        logger.error(f"Ошибка при отправке запроса: {e}")
+            
+    except requests.RequestException as e:
+        logger.error(f"Ошибка подключения к API Telegram: {e}")
         return None
 
-def delete_webhook():
+def set_webhook(token, webhook_url, max_connections=40, drop_pending_updates=True):
     """
-    Удаляет текущий вебхук.
-    """
-    if not BOT_TOKEN:
-        logger.error("Токен бота не найден. Установите переменную окружения TELEGRAM_BOT_TOKEN.")
-        return False
+    Устанавливает webhook для бота.
     
-    # URL для удаления вебхука
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/deleteWebhook"
+    Args:
+        token: Токен Telegram бота
+        webhook_url: URL для webhook
+        max_connections: Максимальное количество соединений
+        drop_pending_updates: Удалять ли ожидающие обновления
+        
+    Returns:
+        bool: True, если webhook успешно установлен, иначе False
+    """
+    url = f"https://api.telegram.org/bot{token}/setWebhook"
+    
+    params = {
+        'url': webhook_url,
+        'max_connections': max_connections,
+        'drop_pending_updates': drop_pending_updates
+    }
     
     try:
-        # Отправляем запрос
-        response = requests.get(url)
+        response = requests.post(url, data=params, timeout=10)
+        data = response.json()
         
-        # Проверяем ответ
-        if response.status_code == 200 and response.json().get("ok"):
-            logger.info("Вебхук успешно удален")
+        if response.status_code == 200 and data.get('ok') is True:
+            logger.info(f"Webhook успешно установлен: {webhook_url}")
             return True
         else:
-            logger.error(f"Ошибка при удалении вебхука: {response.json()}")
+            error_description = data.get('description', 'Неизвестная ошибка')
+            logger.error(f"Ошибка установки webhook: {error_description}")
             return False
-    except Exception as e:
-        logger.error(f"Ошибка при отправке запроса: {e}")
+            
+    except requests.RequestException as e:
+        logger.error(f"Ошибка подключения к API Telegram: {e}")
+        return False
+
+def delete_webhook(token, drop_pending_updates=True):
+    """
+    Удаляет webhook для бота.
+    
+    Args:
+        token: Токен Telegram бота
+        drop_pending_updates: Удалять ли ожидающие обновления
+        
+    Returns:
+        bool: True, если webhook успешно удален, иначе False
+    """
+    url = f"https://api.telegram.org/bot{token}/deleteWebhook"
+    
+    params = {
+        'drop_pending_updates': drop_pending_updates
+    }
+    
+    try:
+        response = requests.post(url, data=params, timeout=10)
+        data = response.json()
+        
+        if response.status_code == 200 and data.get('ok') is True:
+            logger.info("Webhook успешно удален")
+            return True
+        else:
+            error_description = data.get('description', 'Неизвестная ошибка')
+            logger.error(f"Ошибка удаления webhook: {error_description}")
+            return False
+            
+    except requests.RequestException as e:
+        logger.error(f"Ошибка подключения к API Telegram: {e}")
         return False
 
 def main():
-    """
-    Основная функция скрипта.
-    """
-    # Парсим аргументы командной строки
-    parser = argparse.ArgumentParser(description="Настройка вебхука Telegram-бота")
+    """Основная функция скрипта."""
+    parser = argparse.ArgumentParser(description="Настройка webhook для Telegram бота")
+    parser.add_argument("--url", type=str, help="URL для webhook")
+    parser.add_argument("--info", action="store_true", help="Получить информацию о текущем webhook")
+    parser.add_argument("--delete", action="store_true", help="Удалить текущий webhook")
     
-    # Добавляем группу взаимоисключающих аргументов
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--set", dest="webhook_url", help="URL для установки вебхука")
-    group.add_argument("--info", action="store_true", help="Получить информацию о текущем вебхуке")
-    group.add_argument("--delete", action="store_true", help="Удалить текущий вебхук")
-    
-    # Дополнительные аргументы
-    parser.add_argument("--cert", dest="certificate", help="Путь к SSL-сертификату")
-    parser.add_argument("--allowed-updates", dest="allowed_updates", nargs="+",
-                        help="Список разрешенных типов обновлений")
-    
-    # Парсим аргументы
     args = parser.parse_args()
     
-    # Обрабатываем аргументы
-    if args.webhook_url:
-        set_webhook(args.webhook_url, args.allowed_updates, args.certificate)
-    elif args.info:
-        get_webhook_info()
-    elif args.delete:
-        delete_webhook()
+    # Загрузка переменных окружения
+    load_dotenv()
+    
+    token = os.environ.get('TELEGRAM_BOT_TOKEN')
+    
+    if not token:
+        logger.error("Переменная окружения TELEGRAM_BOT_TOKEN не установлена")
+        sys.exit(1)
+    
+    # Проверка API бота
+    bot_info_url = f"https://api.telegram.org/bot{token}/getMe"
+    try:
+        response = requests.get(bot_info_url, timeout=10)
+        data = response.json()
+        
+        if response.status_code == 200 and data.get('ok') is True:
+            bot_info = data.get('result', {})
+            bot_id = bot_info.get('id')
+            bot_name = bot_info.get('first_name')
+            bot_username = bot_info.get('username')
+            
+            logger.info(f"✅ Бот: {bot_name} (@{bot_username}), ID: {bot_id}")
+        else:
+            error_description = data.get('description', 'Неизвестная ошибка')
+            logger.error(f"❌ Ошибка API Telegram: {error_description}")
+            sys.exit(1)
+            
+    except requests.RequestException as e:
+        logger.error(f"❌ Ошибка подключения к API Telegram: {e}")
+        sys.exit(1)
+    
+    # Получение информации о webhook
+    if args.info:
+        webhook_info = get_webhook_info(token)
+        
+        if webhook_info:
+            webhook_url = webhook_info.get('url', 'Не установлен')
+            pending_updates = webhook_info.get('pending_update_count', 0)
+            
+            logger.info(f"Webhook URL: {webhook_url}")
+            logger.info(f"Ожидающие обновления: {pending_updates}")
+            
+            if webhook_url:
+                logger.info("✅ Webhook настроен")
+            else:
+                logger.info("ℹ️ Webhook не настроен, бот работает через polling")
+        
+        return
+    
+    # Удаление webhook
+    if args.delete:
+        if delete_webhook(token):
+            logger.info("✅ Webhook успешно удален")
+        else:
+            logger.error("❌ Не удалось удалить webhook")
+        
+        return
+    
+    # Установка webhook
+    if args.url:
+        webhook_url = args.url
+        
+        if set_webhook(token, webhook_url):
+            logger.info(f"✅ Webhook успешно установлен: {webhook_url}")
+        else:
+            logger.error("❌ Не удалось установить webhook")
+        
+        return
+    
+    # Если не указаны аргументы
+    parser.print_help()
 
 if __name__ == "__main__":
     main()

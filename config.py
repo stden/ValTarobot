@@ -18,7 +18,7 @@ BOT_WEBHOOK_URL = os.environ.get('BOT_WEBHOOK_URL')
 USE_WEBHOOK = os.environ.get('USE_WEBHOOK', 'False').lower() in ('true', 't', '1', 'yes', 'y')
 
 # Настройки для AWS и DynamoDB
-AWS_REGION = os.environ.get('AWS_REGION', 'eu-north-1')
+AWS_REGION = os.environ.get('APP_REGION', os.environ.get('AWS_REGION', 'eu-north-1'))
 AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
 AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
 ENVIRONMENT = os.environ.get('ENVIRONMENT', 'dev')
