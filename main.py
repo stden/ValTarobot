@@ -17,10 +17,11 @@ import threading
 import uvicorn
 from fastapi_app import app as fastapi_app
 from bot import run_bot
+from os import environ
 
 
 def start_fastapi():
-    port = int(os.environ.get("FASTAPI_PORT", 8080))
+    port = int(environ.get("FASTAPI_PORT", 8080))
     logger.info(f"FastAPI запускается на порту {port}")
     uvicorn.run(fastapi_app, host="0.0.0.0", port=port, log_level="info")
 
