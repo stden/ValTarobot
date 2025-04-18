@@ -172,6 +172,11 @@ async def index(request: Request):
     """Главная страница приложения."""
     return templates.TemplateResponse("index.html", {"request": request})
 
+@app.get("/upload-images", response_class=HTMLResponse)
+async def upload_images_page(request: Request):
+    """Страница для загрузки изображений."""
+    return templates.TemplateResponse("upload_images.html", {"request": request})
+
 # API эндпоинты для управления текстами бота
 @app.get("/api/bot-texts", tags=["Bot Texts"])
 async def get_bot_texts():
@@ -390,6 +395,117 @@ async def delete_openai_prompt(prompt_id: str):
     except Exception as e:
         logger.error(f"Ошибка при удалении промпта '{prompt_id}': {e}")
         raise HTTPException(status_code=500, detail=f"Ошибка при удалении промпта: {str(e)}")
+
+# API эндпоинты для загрузки и управления изображениями
+@app.post("/api/upload-image", tags=["Images"], dependencies=[Depends(verify_api_key)])
+async def upload_image(file: UploadFile = File(...), folder: Optional[str] = Form("images")):
+    """
+    Загрузка изображения в S3.
+
+    Args:
+        file: Файл изображения
+        folder: Папка для сохранения (опционально, по умолчанию "images")
+
+    Returns:
+        dict: URL загруженного изображения
+    """
+    # Проверяем, включено ли использование S3
+    if not USE_S3_FOR_IMAGES:
+        raise HTTPException(
+            status_code=400,
+            detail="Загрузка изображений в S3 отключена. Установите USE_S3_FOR_IMAGES=True в конфигурации."
+        )
+
+    # Проверяем подключение к S3
+    if not check_s3_connection():
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось подключиться к S3. Проверьте учетные данные AWS и конфигурацию."
+        )
+
+    # Убеждаемся, что бакет существует
+    if not ensure_bucket_exists():
+        raise HTTPException(
+            status_code=500,
+            detail=f"Не удалось обеспечить существование бакета S3 {S3_BUCKET_NAME}."
+        )
+
+    try:
+        # Проверяем, что файл является изображением
+        content_type = file.content_type
+        if not content_type or not content_type.startswith('image/'):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Файл должен быть изображением, получен {content_type}"
+            )
+
+        # Получаем расширение файла
+        filename = file.filename
+        extension = filename.split('.')[-1] if '.' in filename else 'jpg'
+
+        # Создаем уникальное имя файла
+        import uuid
+        safe_filename = filename.replace(' ', '_').lower()
+        object_name = f"{folder}/{uuid.uuid4()}-{safe_filename}"
+
+        # Читаем содержимое файла
+        contents = await file.read()
+        file_obj = BytesIO(contents)
+
+        # Загружаем файл в S3
+        s3_url = upload_fileobj(file_obj, object_name)
+
+        if not s3_url:
+            raise HTTPException(
+                status_code=500,
+                detail="Не удалось загрузить изображение в S3"
+            )
+
+        return {"success": True, "image_url": s3_url, "filename": filename}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка при загрузке изображения: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Ошибка при загрузке изображения: {str(e)}"
+        )
+
+@app.get("/api/images", tags=["Images"], dependencies=[Depends(verify_api_key)])
+async def get_images(prefix: str = Query("images/", description="Префикс для фильтрации изображений")):
+    """
+    Получение списка изображений из S3.
+
+    Args:
+        prefix: Префикс для фильтрации изображений (по умолчанию "images/")
+
+    Returns:
+        List[Dict]: Список изображений с их URL и метаданными
+    """
+    # Проверяем, включено ли использование S3
+    if not USE_S3_FOR_IMAGES:
+        raise HTTPException(
+            status_code=400,
+            detail="Использование S3 для изображений отключено. Установите USE_S3_FOR_IMAGES=True в конфигурации."
+        )
+
+    # Проверяем подключение к S3
+    if not check_s3_connection():
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось подключиться к S3. Проверьте учетные данные AWS и конфигурацию."
+        )
+
+    try:
+        # Получаем список изображений из S3
+        images = list_images(prefix)
+        return images
+    except Exception as e:
+        logger.error(f"Ошибка при получении списка изображений: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Ошибка при получении списка изображений: {str(e)}"
+        )
 
 # API эндпоинты для работы с картами Таро
 @app.post("/api/upload-card-image", tags=["Tarot Cards"], dependencies=[Depends(verify_api_key)])
