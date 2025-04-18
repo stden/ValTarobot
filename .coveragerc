@@ -1,0 +1,28 @@
+[run]
+source = .
+omit = 
+    */tests/*
+    */venv/*
+    */.git/*
+    run_tests.py
+    setup.py
+    conftest.py
+    deploy_*.py
+    add_*.py
+    check_*.py
+    create_*.py
+    fix_*.py
+    init_*.py
+    initialize_*.py
+    migrate_*.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    pass
+    raise ImportError
+    except ImportError:
+    def main():

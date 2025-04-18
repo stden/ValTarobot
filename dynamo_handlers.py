@@ -175,90 +175,44 @@ async def daily_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Обработка команды /daily с использованием OpenAI для интерпретации."""
     user = update.effective_user
 
-    # Сохраняем сообщение пользователя в БД
-    try:
-        UserMessageModel.save_user_message(
-            telegram_id=user.id,
-            chat_id=update.effective_chat.id,
-            message_text=update.message.text,
-            message_type="command"
+    # Используем сервис сообщений для сохранения сообщения пользователя
+    from services.message_service import save_user_message
+    save_user_message(
+        telegram_id=user.id,
+        chat_id=update.effective_chat.id,
+        message_text=update.message.text,
+        message_type="command"
+    )
+
+    # Используем сервис карт для получения ежедневной карты
+    from services.card_service import get_daily_card, check_daily_card_availability
+
+    # Проверяем доступность карты дня
+    can_get_card, time_until = check_daily_card_availability(user.id)
+
+    if not can_get_card:
+        # Если карта недоступна, показываем сколько осталось до следующей карты
+        from services.storage_service import get_text
+        await update.message.reply_text(
+            get_text("daily_unavailable", time_until=time_until),
+            parse_mode="Markdown"
         )
-    except Exception as e:
-        logger.error(f"Ошибка при сохранении сообщения пользователя: {e}")
+        return
 
     # Получаем ежедневную карту для пользователя
     daily_result = get_daily_card(user.id)
 
+    # Если даже после всех попыток у нас нет карты дня, сообщаем об ошибке и выходим
     if not daily_result:
-        # Пользователь уже получал карту сегодня
-        # Попробуем получить пользователя, чтобы узнать время до следующего гадания
-        try:
-            user_model = UserModel.get(user.id)
-            last_reading_date = user_model.last_reading_date
-
-            # Используем timezone для корректной работы с датами
-            from datetime import timezone
-
-            # Вычисляем время до следующего гадания, приводя обе даты к UTC
-            now = datetime.now(timezone.utc)
-            if last_reading_date.tzinfo is None:
-                # Если у последней даты чтения нет информации о часовом поясе,
-                # предполагаем что она в UTC и добавляем эту информацию
-                last_reading_date = last_reading_date.replace(tzinfo=timezone.utc)
-
-            next_available = (last_reading_date + timedelta(days=1))
-            time_remaining = next_available - now
-
-            # Если время просрочено, генерируем новую карту
-            if time_remaining.total_seconds() <= 0:
-                logger.info(f"Время для новой карты дня для пользователя {user.id} наступило, генерируем новую карту")
-                # Получаем или генерируем случайную карту
-                card_data, is_reversed = get_random_card()
-
-                # Устанавливаем её как карту дня
-                daily_result = {
-                    'card': card_data,
-                    'is_reversed': is_reversed
-                }
-
-                # Обновляем последнюю дату чтения у пользователя
-                user_model.last_reading_date = now
-                user_model.save()
-            else:
-                # Иначе показываем сколько осталось до следующей карты
-                hours, remainder = divmod(time_remaining.total_seconds(), 3600)
-                minutes, seconds = divmod(remainder, 60)
-
-                time_until = f"{int(hours)}h {int(minutes)}m"
-
-                await update.message.reply_text(
-                    get_text("daily_unavailable", time_until=time_until),
-                    parse_mode="Markdown"
-                )
-                return
-
-        except Exception as e:
-            logger.error(f"Ошибка при получении информации о пользователе: {e}")
-            # В случае ошибки, все равно даем пользователю карту
-            logger.info(f"Из-за ошибки, выдаем новую карту дня для пользователя {user.id}")
-            # Получаем или генерируем случайную карту
-            card_data, is_reversed = get_random_card()
-
-            # Устанавливаем её как карту дня
-            daily_result = {
-                'card': card_data,
-                'is_reversed': is_reversed
-            }
-
-        # Если даже после всех попыток у нас нет карты дня, сообщаем об ошибке и выходим
-        if not daily_result:
-            await update.message.reply_text(
-                get_text("daily_unavailable_unknown"),
-                parse_mode="Markdown"
-            )
-            return
+        from services.storage_service import get_text
+        await update.message.reply_text(
+            get_text("daily_unavailable_unknown"),
+            parse_mode="Markdown"
+        )
+        return
 
     # Сообщение о том, что бот думает
+    from services.storage_service import get_text
     thinking_msg = await update.message.reply_text(
         get_text("openai_thinking")
     )
@@ -268,8 +222,8 @@ async def daily_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     is_reversed = daily_result['is_reversed']
 
     try:
-        # Импортируем здесь, чтобы избежать циклических импортов
-        from gpt_handler import enhance_card_meaning
+        # Используем сервис OpenAI для улучшения значения карты
+        from services.openai_service import enhance_card_meaning
 
         # Получаем базовое значение карты
         basic_meaning = card['reversed_meaning'] if is_reversed else card['upright_meaning']

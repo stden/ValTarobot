@@ -33,7 +33,7 @@ DYNAMODB_HOST = os.environ.get('DYNAMODB_HOST')  # Для локальной р�
 TABLE_PREFIX = "Tarot-"  # Стандартизованные имена таблиц
 
 # Настройки для AWS S3
-S3_BUCKET_NAME = os.environ.get('S3_BUCKET_NAME', f'valtarobot-images-{ENVIRONMENT}')
+S3_BUCKET_NAME = os.environ.get('S3_BUCKET_NAME', 'valtarobot')
 USE_S3_FOR_IMAGES = os.environ.get('USE_S3_FOR_IMAGES', 'True').lower() in ('true', 't', '1', 'yes', 'y')
 
 # Настройки для OpenAI

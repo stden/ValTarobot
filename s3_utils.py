@@ -9,15 +9,12 @@ from botocore.exceptions import ClientError
 from typing import Optional, BinaryIO, Dict, Any, List, Tuple
 
 # Import configuration
-from config import AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, ENVIRONMENT
+from config import AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, ENVIRONMENT, S3_BUCKET_NAME
 
 # Setup logging
 logging.basicConfig(level=logging.INFO, 
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
-
-# S3 bucket name - should be configured in environment variables
-S3_BUCKET_NAME = os.environ.get('S3_BUCKET_NAME', f'valtarobot-images-{ENVIRONMENT}')
 
 def get_s3_client():
     """

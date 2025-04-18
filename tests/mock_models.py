@@ -2,14 +2,72 @@
 Мок-модели для тестирования, основанные на оригинальных моделях SQLAlchemy.
 Этот файл создан для поддержки существующих тестов после миграции на DynamoDB.
 """
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy import Column, Integer, BigInteger, String, Text, Boolean, DateTime, ForeignKey, JSON
-from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
 import datetime
 
-# Создаем базовый класс для моделей
-Base = declarative_base()
+try:
+    from sqlalchemy.orm import declarative_base
+    from sqlalchemy import Column, Integer, BigInteger, String, Text, Boolean, DateTime, ForeignKey, JSON
+    from sqlalchemy.orm import relationship
+    from sqlalchemy.sql import func
+
+    # Создаем базовый класс для моделей
+    Base = declarative_base()
+except ImportError:
+    # Если SQLAlchemy не установлен, создаем заглушки
+    class Base:
+        """Заглушка для Base."""
+        pass
+
+    class Column:
+        """Заглушка для Column."""
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class Integer:
+        """Заглушка для Integer."""
+        pass
+
+    class BigInteger:
+        """Заглушка для BigInteger."""
+        pass
+
+    class String:
+        """Заглушка для String."""
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class Text:
+        """Заглушка для Text."""
+        pass
+
+    class Boolean:
+        """Заглушка для Boolean."""
+        pass
+
+    class DateTime:
+        """Заглушка для DateTime."""
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class ForeignKey:
+        """Заглушка для ForeignKey."""
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class JSON:
+        """Заглушка для JSON."""
+        pass
+
+    class relationship:
+        """Заглушка для relationship."""
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class func:
+        """Заглушка для func."""
+        @staticmethod
+        def now():
+            return datetime.datetime.now()
 
 
 class Card(Base):
@@ -22,7 +80,7 @@ class Card(Base):
     upright_meaning = Column(Text, nullable=False)
     reversed_meaning = Column(Text, nullable=False)
     image_url = Column(String(255), nullable=True)
-    
+
     readings = relationship("ReadingCard", back_populates="card")
 
     def __repr__(self):
@@ -39,7 +97,7 @@ class User(Base):
     first_name = Column(String(100), nullable=True)
     last_name = Column(String(100), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    
+
     readings = relationship("Reading", back_populates="user")
     daily_reading = relationship("DailyReading", back_populates="user", uselist=False)
 
@@ -56,7 +114,7 @@ class Reading(Base):
     layout_type = Column(String(50), nullable=False)  # "single", "three", "celtic"
     timestamp = Column(DateTime(timezone=True), server_default=func.now())
     question = Column(Text, nullable=True)
-    
+
     user = relationship("User", back_populates="readings")
     cards = relationship("ReadingCard", back_populates="reading")
 
@@ -73,7 +131,7 @@ class ReadingCard(Base):
     card_id = Column(Integer, ForeignKey("cards.id"), nullable=False)
     position = Column(String(50), nullable=False)  # e.g., "past", "present", "future"
     is_reversed = Column(Boolean, default=False)
-    
+
     reading = relationship("Reading", back_populates="cards")
     card = relationship("Card", back_populates="readings")
 
@@ -88,7 +146,7 @@ class DailyReading(Base):
 
     user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
     last_reading = Column(DateTime(timezone=True), nullable=False)
-    
+
     user = relationship("User", back_populates="daily_reading")
 
     def can_read_daily(self):
@@ -104,11 +162,11 @@ class DailyReading(Base):
 class BotText(Base):
     """Model for storing bot text messages."""
     __tablename__ = "bot_texts"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     key = Column(String(100), unique=True, nullable=False)
     text = Column(Text, nullable=False)
     description = Column(Text, nullable=True)
-    
+
     def __repr__(self):
         return f"<BotText {self.key}>"
