@@ -35,26 +35,26 @@ def create_dynamodb_client():
     os.environ["AWS_ACCESS_KEY_ID"] = FAKE_ACCESS_KEY
     os.environ["AWS_SECRET_ACCESS_KEY"] = FAKE_SECRET_KEY
     os.environ["AWS_DEFAULT_REGION"] = FAKE_REGION
-    
+
     # Создаем клиент для локального DynamoDB
     dynamodb = boto3.resource(
         "dynamodb",
         endpoint_url=DYNAMODB_LOCAL_ENDPOINT,
         region_name=FAKE_REGION
     )
-    
+
     return dynamodb
 
 def create_table(dynamodb, table_name, key_schema, attribute_definitions):
     """
     Создает таблицу в DynamoDB.
-    
+
     Args:
         dynamodb: Ресурс DynamoDB
         table_name: Название таблицы
         key_schema: Схема ключей таблицы
         attribute_definitions: Определения атрибутов
-        
+
     Returns:
         bool: True если таблица создана успешно, False в противном случае
     """
@@ -78,18 +78,18 @@ def create_table(dynamodb, table_name, key_schema, attribute_definitions):
 def wait_for_table_active(dynamodb, table_name, max_retries=10, delay=1):
     """
     Ждет, пока таблица станет активной.
-    
+
     Args:
         dynamodb: Ресурс DynamoDB
         table_name: Название таблицы
         max_retries: Максимальное количество попыток
         delay: Задержка между попытками в секундах
-        
+
     Returns:
         bool: True если таблица активна, False в противном случае
     """
     import time
-    
+
     retries = 0
     while retries < max_retries:
         try:
@@ -100,27 +100,27 @@ def wait_for_table_active(dynamodb, table_name, max_retries=10, delay=1):
         except ClientError as e:
             logger.error(f"Ошибка при проверке статуса таблицы {table_name}: {e}")
             return False
-        
+
         logger.info(f"Ожидание активации таблицы {table_name}... (попытка {retries + 1}/{max_retries})")
         time.sleep(delay)
         retries += 1
-    
+
     logger.error(f"Таблица {table_name} не стала активной после {max_retries} попыток")
     return False
 
 def setup_dynamodb_tables():
     """
     Настраивает таблицы DynamoDB для локального тестирования.
-    
+
     Returns:
         int: 0 в случае успеха, 1 в случае ошибки
     """
     logger.info("Настройка локальных таблиц DynamoDB...")
-    
+
     try:
         # Создаем клиент
         dynamodb = create_dynamodb_client()
-        
+
         # Таблицы для Tarot Bot
         tables = [
             {
@@ -166,7 +166,7 @@ def setup_dynamodb_tables():
                 ]
             }
         ]
-        
+
         # Создаем таблицы
         success = True
         for table in tables:
@@ -177,15 +177,15 @@ def setup_dynamodb_tables():
                 table["attribute_definitions"]
             )
             success = success and table_success
-        
+
         if not success:
             logger.error("Не все таблицы были созданы успешно")
             return 1
-        
+
         # Проверяем, что таблицы активны
         for table in tables:
             wait_for_table_active(dynamodb, table["name"])
-        
+
         # Выводим список таблиц для проверки
         client = boto3.client(
             "dynamodb",
@@ -194,10 +194,10 @@ def setup_dynamodb_tables():
             aws_access_key_id=FAKE_ACCESS_KEY,
             aws_secret_access_key=FAKE_SECRET_KEY
         )
-        
+
         response = client.list_tables()
         logger.info(f"Список таблиц: {response['TableNames']}")
-        
+
         logger.info("Настройка локальных таблиц DynamoDB завершена успешно")
         return 0
     except Exception as e:
@@ -208,7 +208,7 @@ if __name__ == "__main__":
     # Проверяем, запущен ли DynamoDB Local
     try:
         import requests
-        response = requests.get(DYNAMODB_LOCAL_ENDPOINT)
+        response = requests.get(DYNAMODB_LOCAL_ENDPOINT, timeout=5)  # Add 5 second timeout for local connection
         if response.status_code != 200:
             logger.error(f"DynamoDB Local не доступен по адресу {DYNAMODB_LOCAL_ENDPOINT}")
             logger.error("Убедитесь, что DynamoDB Local запущен и доступен")
@@ -219,6 +219,6 @@ if __name__ == "__main__":
         logger.error("Убедитесь, что DynamoDB Local запущен и доступен")
         logger.error("Инструкции по запуску DynamoDB Local: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html")
         sys.exit(1)
-    
+
     # Настраиваем таблицы
     sys.exit(setup_dynamodb_tables())

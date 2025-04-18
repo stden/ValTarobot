@@ -22,12 +22,12 @@ def initialize_database():
     try:
         # Initialize DynamoDB
         init_dynamodb()
-        
+
         # Загружаем карты Таро
         cards_ready = initialize_cards()
         if not cards_ready:
             logger.warning("Карты Таро не загружены в базу данных. Запустите скрипт fix_tarot_cards.py для загрузки")
-            
+
             # Автоматически запускаем скрипт fix_tarot_cards.py, если он существует
             import os
             if os.path.exists("fix_tarot_cards.py"):
@@ -42,10 +42,10 @@ def initialize_database():
                         logger.info("Автоматическое исправление карт завершено")
                 except Exception as fix_err:
                     logger.error(f"Ошибка автоматического исправления карт: {fix_err}")
-        
+
         # Загружаем тексты бота
         populate_bot_texts()
-        
+
         # Логирование
         logger.info("Инициализация базы данных завершена (DynamoDB)")
     except Exception as e:
@@ -60,20 +60,20 @@ def create_bot_application() -> Application:
     if not os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
         # Если не в среде Lambda, то инициализируем базу данных
         initialize_database()
-    
+
     # Отображаем токен бота в логах
     logger.info(f"Bot TOKEN: {BOT_TOKEN[:5]}...{BOT_TOKEN[-5:]} (length: {len(BOT_TOKEN)})")
-    
+
     # Создаем приложение с разными настройками в зависимости от среды
     builder = ApplicationBuilder().token(BOT_TOKEN)
-    
+
     # В Lambda используем другой транспорт
     if os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
         # Для Lambda используем приложение без веб-хуков (они обрабатываются отдельно)
         builder = builder.concurrent_updates(False)
-    
+
     application = builder.build()
-    
+
     # Получаем и отображаем информацию о боте
     try:
         import asyncio
@@ -86,36 +86,36 @@ def create_bot_application() -> Application:
     except Exception as e:
         logger.error(f"Не удалось получить информацию о боте: {e}")
         logger.warning("Продолжаем работу, но некоторые функции могут быть недоступны")
-    
+
     # Add error handler to log exceptions
     async def error_handler(update, context):
         logger.error(f"Exception while handling an update: {context.error}")
         import traceback
         traceback.print_exc()
-    
+
     application.add_error_handler(error_handler)
-    
+
     # Set AWS region for boto3 clients
     import boto3
     boto3.setup_default_session(region_name='eu-north-1')
-    
+
     # Register handlers
     logger.info("Registering handlers...")
-    
+
     # Используем обработчики для DynamoDB
     from dynamo_handlers import get_handlers
-    
+
     for handler in get_handlers():
         application.add_handler(handler)
         logger.info(f"Added handler: {type(handler).__name__}")
-    
+
     return application
 
 def set_bot_commands(application):
     """Set the bot commands for /start, /help, /daily, /history, /complex, /advanced."""
     import threading
     import requests
-    
+
     # Использовать HTTP API Telegram напрямую с текстами из базы данных
     def set_commands_via_api():
         try:
@@ -129,24 +129,24 @@ def set_bot_commands(application):
                 {"command": "complex", "description": "Комплексный расклад с аналитическими вопросами"},
                 {"command": "advanced", "description": "Продвинутые расклады (Три карты, Кельтский крест)"}
             ]
-            
-            # Отправляем запрос к API для установки команд
+
+            # Отправляем запрос к API для установки команд с таймаутом
             url = f"https://api.telegram.org/bot{BOT_TOKEN}/setMyCommands"
-            response = requests.post(url, json={"commands": commands})
+            response = requests.post(url, json={"commands": commands}, timeout=10)  # Добавляем таймаут 10 секунд
             if response.status_code == 200 and response.json().get("ok"):
                 logger.info("Bot commands set successfully via API")
             else:
                 logger.error(f"Failed to set commands via API: {response.text}")
         except Exception as e:
             logger.error(f"Error setting commands via API: {e}")
-    
+
     # Запускаем установку команд в отдельном потоке, чтобы не блокировать основной поток
     threading.Thread(target=set_commands_via_api).start()
 
 def run_bot(force=False):
     """
     Run the bot.
-    
+
     Args:
         force (bool): Если True, игнорирует проверку на другие запущенные экземпляры
                      и запускает бота в любом случае.
@@ -154,9 +154,9 @@ def run_bot(force=False):
     if not BOT_TOKEN:
         logger.error("No bot token provided. Set the TELEGRAM_TOKEN environment variable.")
         return
-        
+
     import time
-    
+
     if os.path.exists(LOCK_FILE) and not force:
         # Проверяем, актуален ли лок-файл (не старше 60 секунд)
         file_age = time.time() - os.path.getmtime(LOCK_FILE)
@@ -169,7 +169,7 @@ def run_bot(force=False):
                 os.remove(LOCK_FILE)
             except Exception as e:
                 logger.error(f"Error removing stale lock file: {e}")
-    
+
     # Создаем лок-файл
     try:
         with open(LOCK_FILE, "w") as f:
@@ -177,31 +177,31 @@ def run_bot(force=False):
     except Exception as e:
         logger.error(f"Error creating lock file: {e}")
         # Продолжаем выполнение, даже если не удалось создать лок-файл
-    
+
     # Настройка для дополнительного вывода отладочных сообщений
     logging.getLogger('httpx').setLevel(logging.WARNING)
     logging.getLogger('telegram').setLevel(logging.DEBUG)
     logging.getLogger('telegram.ext').setLevel(logging.DEBUG)
-    
+
     logger.info("Starting bot...")
-    
+
     # Создаем и запускаем бота
     application = create_bot_application()
-    
+
     # Сначала инициализируем бота
     logger.info("Bot initialization completed")
-    
+
     # Устанавливаем команды бота
     try:
         # Устанавливаем команды бота
         set_bot_commands(application)
     except Exception as e:
         logger.error(f"Error during bot initialization: {e}", exc_info=True)
-    
+
     # Настраиваем обработку сигналов для корректного завершения
     import atexit
     import signal
-    
+
     def cleanup_lock_file():
         """Удаляет лок-файл при остановке бота."""
         try:
@@ -210,21 +210,21 @@ def run_bot(force=False):
                 logger.info(f"Lock file removed: {LOCK_FILE}")
         except Exception as e:
             logger.error(f"Error removing lock file: {e}")
-    
+
     # Регистрируем функцию очистки при выходе
     atexit.register(cleanup_lock_file)
-    
+
     # Обрабатываем сигналы завершения
     def signal_handler(sig, frame):
         logger.info(f"Received signal {sig}, stopping bot...")
         cleanup_lock_file()
         # Выходим с кодом 0 (успешное завершение)
         exit(0)
-    
+
     # Регистрируем обработчики сигналов
     signal.signal(signal.SIGINT, signal_handler)  # Ctrl+C
     signal.signal(signal.SIGTERM, signal_handler)  # kill
-    
+
     logger.info("Starting polling...")
     try:
         # Создаем новый event loop для asyncio
@@ -236,7 +236,7 @@ def run_bot(force=False):
             # Если нет цикла событий, создаем новый
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
-        
+
         # Запускаем бота
         application.run_polling(drop_pending_updates=True, allowed_updates=["message", "callback_query", "inline_query"])
     except Exception as e:

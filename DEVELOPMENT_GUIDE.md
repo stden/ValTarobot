@@ -31,7 +31,7 @@ This document provides essential information for developers working on the ValTa
    # or
    pip install -r requirements-eb.txt      # For Elastic Beanstalk deployment
    # or
-   pip install -r requirements-lightsail.txt  # For Lightsail deployment
+   pip install -r requirements.txt  # For Lightsail deployment
    ```
 
 3. **Database Initialization**:
@@ -86,6 +86,7 @@ The project supports multiple deployment options:
 ### Test Configuration
 
 The project uses pytest for testing. The test configuration is defined in `pytest.ini`, which includes:
+
 - Custom markers like `asyncio` for asynchronous tests
 
 ### Running Tests
@@ -95,9 +96,9 @@ The project uses pytest for testing. The test configuration is defined in `pytes
    python run_tests.py
    ```
    This will:
-   - Run all tests in the `tests/` directory
-   - Generate a coverage report in HTML format
-   - Display a summary of test results
+  - Run all tests in the `tests/` directory
+  - Generate a coverage report in HTML format
+  - Display a summary of test results
 
 2. **Run Specific Tests**:
    ```bash
@@ -114,9 +115,9 @@ The project uses pytest for testing. The test configuration is defined in `pytes
 ### Adding New Tests
 
 1. **Test File Structure**:
-   - Place test files in the `tests/` directory
-   - Name test files with the prefix `test_`
-   - Name test functions with the prefix `test_`
+  - Place test files in the `tests/` directory
+  - Name test files with the prefix `test_`
+  - Name test functions with the prefix `test_`
 
 2. **Test Example**:
    Here's a simple test example:
@@ -154,11 +155,11 @@ The project uses pytest for testing. The test configuration is defined in `pytes
    ```
 
 3. **Using Test Fixtures**:
-   - Common test fixtures are defined in `tests/conftest.py`
-   - Available fixtures include:
-     - `aws_credentials`: Sets up test AWS credentials
-     - `dynamodb`: Creates a mock DynamoDB client
-     - `sql_engine` and `db_session`: For SQLAlchemy compatibility
+  - Common test fixtures are defined in `tests/conftest.py`
+  - Available fixtures include:
+    - `aws_credentials`: Sets up test AWS credentials
+    - `dynamodb`: Creates a mock DynamoDB client
+    - `sql_engine` and `db_session`: For SQLAlchemy compatibility
 
 ## Additional Development Information
 
@@ -180,17 +181,17 @@ The project uses pytest for testing. The test configuration is defined in `pytes
 1. **Python Version**: The project is compatible with Python 3.8+
 
 2. **Error Handling**:
-   - Use try/except blocks for operations that might fail
-   - Log errors with appropriate severity levels
-   - Provide user-friendly error messages
+  - Use try/except blocks for operations that might fail
+  - Log errors with appropriate severity levels
+  - Provide user-friendly error messages
 
 3. **Logging**:
-   - Use the standard Python logging module
-   - Log important events at appropriate levels (INFO, WARNING, ERROR)
+  - Use the standard Python logging module
+  - Log important events at appropriate levels (INFO, WARNING, ERROR)
 
 4. **AWS Integration**:
-   - Use boto3 for AWS services
-   - Use pynamodb for DynamoDB models
+  - Use boto3 for AWS services
+  - Use pynamodb for DynamoDB models
 
 ### Debugging
 
@@ -216,22 +217,22 @@ The project uses pytest for testing. The test configuration is defined in `pytes
    ```
 
 3. **Local Testing**:
-   - Use the `test_lambda_locally.py` script to test Lambda functions locally
-   - Use the `test_telegram_api.py` script to test Telegram API integration
+  - Use the `test_lambda_locally.py` script to test Lambda functions locally
+  - Use the `test_telegram_api.py` script to test Telegram API integration
 
 ### Common Issues and Solutions
 
 1. **DynamoDB Connection Issues**:
-   - Verify AWS credentials and region
-   - Check IAM permissions
-   - Run `python check_dynamodb_connection.py` to test connectivity
+  - Verify AWS credentials and region
+  - Check IAM permissions
+  - Run `python check_dynamodb_connection.py` to test connectivity
 
 2. **Webhook Problems**:
-   - Ensure the domain has a valid SSL certificate
-   - Check webhook info with `python setup_webhook.py --info`
-   - Try deleting and recreating the webhook
+  - Ensure the domain has a valid SSL certificate
+  - Check webhook info with `python setup_webhook.py --info`
+  - Try deleting and recreating the webhook
 
 3. **OpenAI API Issues**:
-   - Verify the API key is valid
-   - Check for rate limiting or quota issues
-   - Test with `python test_gpt_handler.py`
+  - Verify the API key is valid
+  - Check for rate limiting or quota issues
+  - Test with `python test_gpt_handler.py`

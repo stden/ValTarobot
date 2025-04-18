@@ -47,16 +47,16 @@
    ```
 
    Скрипт выполнит следующие действия:
-   - Создаст ключевую пару для SSH-подключения
-   - Создаст инстанс Lightsail
-   - Настроит порты и правила безопасности
-   - Скопирует файлы проекта на инстанс
-   - Запустит приложение с использованием Docker Compose
+  - Создаст ключевую пару для SSH-подключения
+  - Создаст инстанс Lightsail
+  - Настроит порты и правила безопасности
+  - Скопирует файлы проекта на инстанс
+  - Запустит приложение с использованием Docker Compose
 
 3. После успешного деплоя вы получите:
-   - IP-адрес инстанса
-   - Ссылку на административный интерфейс
-   - Инструкции по подключению к инстансу через SSH
+  - IP-адрес инстанса
+  - Ссылку на административный интерфейс
+  - Инструкции по подключению к инстансу через SSH
 
 ### Способ 2: Ручной деплой на существующий сервер
 
@@ -76,7 +76,7 @@
 
    ```bash
    # Создаем архив с файлами проекта
-   zip -r tarot-bot.zip compose.yaml Dockerfile.bot Dockerfile.admin nginx requirements-lightsail.txt .env.example main.py bot.py config.py ...
+   zip -r tarot-bot.zip compose.yaml Dockerfile.bot Dockerfile.admin nginx requirements.txt .env.example main.py bot.py config.py ...
    
    # Копируем архив на сервер
    scp tarot-bot.zip user@your_server:/path/to/destination/
@@ -164,6 +164,7 @@ docker-compose restart tarot-bot
 ### Проблема: Бот не отвечает на сообщения
 
 Проверьте:
+
 - Статус сервисов: `docker-compose ps`
 - Логи бота: `docker-compose logs tarot-bot`
 - Настройку Webhook: `curl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getWebhookInfo"`
@@ -171,6 +172,7 @@ docker-compose restart tarot-bot
 ### Проблема: Административный интерфейс недоступен
 
 Проверьте:
+
 - Статус сервисов: `docker-compose ps`
 - Логи административного интерфейса: `docker-compose logs admin-interface`
 - Конфигурацию Nginx: `docker-compose logs nginx`

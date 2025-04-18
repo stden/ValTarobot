@@ -41,14 +41,14 @@ def parse_args():
         action="store_true",
         help="Get webhook info"
     )
-    
+
     return parser.parse_args()
 
 def get_webhook_info(bot_token):
     """Get current webhook info."""
     url = f"https://api.telegram.org/bot{bot_token}/getWebhookInfo"
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=10)  # Add 10 second timeout
         if response.status_code == 200:
             result = response.json()
             if result.get("ok"):
@@ -68,21 +68,21 @@ def print_webhook_info(info):
     if not info:
         logger.info("No webhook info available.")
         return
-    
+
     logger.info("=== Webhook Info ===")
     logger.info(f"URL: {info.get('url', 'Not set')}")
     logger.info(f"Has custom certificate: {info.get('has_custom_certificate', False)}")
     logger.info(f"Pending update count: {info.get('pending_update_count', 0)}")
     logger.info(f"Max connections: {info.get('max_connections', 40)}")
     logger.info(f"IP address: {info.get('ip_address', 'Not available')}")
-    
+
     last_error_date = info.get('last_error_date')
     last_error_message = info.get('last_error_message')
     if last_error_date and last_error_message:
         import datetime
         error_time = datetime.datetime.fromtimestamp(last_error_date).strftime('%Y-%m-%d %H:%M:%S')
         logger.info(f"Last error: {error_time} - {last_error_message}")
-    
+
     logger.info("===================")
 
 def set_webhook(bot_token, webhook_url):
@@ -93,9 +93,9 @@ def set_webhook(bot_token, webhook_url):
         "max_connections": 40,
         "allowed_updates": ["message", "callback_query", "inline_query"],
     }
-    
+
     try:
-        response = requests.post(url, json=data)
+        response = requests.post(url, json=data, timeout=10)  # Add 10 second timeout
         if response.status_code == 200:
             result = response.json()
             if result.get("ok"):
@@ -115,9 +115,9 @@ def delete_webhook(bot_token):
     """Delete webhook for the bot."""
     url = f"https://api.telegram.org/bot{bot_token}/deleteWebhook"
     data = {"drop_pending_updates": True}
-    
+
     try:
-        response = requests.post(url, json=data)
+        response = requests.post(url, json=data, timeout=10)  # Add 10 second timeout
         if response.status_code == 200:
             result = response.json()
             if result.get("ok"):
@@ -136,37 +136,37 @@ def delete_webhook(bot_token):
 def main():
     """Main function."""
     args = parse_args()
-    
+
     # Get bot token from args or environment
     bot_token = args.bot_token or os.environ.get("TELEGRAM_TOKEN")
     if not bot_token:
         logger.error("No bot token provided. Use --token or set TELEGRAM_TOKEN environment variable.")
         return 1
-    
+
     # Get webhook info
     if args.info:
         info = get_webhook_info(bot_token)
         print_webhook_info(info)
         return 0
-    
+
     # Delete webhook
     if args.delete:
         if delete_webhook(bot_token):
             return 0
         else:
             return 1
-    
+
     # Set webhook
     webhook_url = args.webhook_url
     if not webhook_url:
         logger.error("No webhook URL provided. Use --url option.")
         return 1
-    
+
     # Validate URL
     if not webhook_url.startswith("https://"):
         logger.error("Webhook URL must start with https://")
         return 1
-    
+
     if set_webhook(bot_token, webhook_url):
         # Display the webhook info after setting it
         info = get_webhook_info(bot_token)

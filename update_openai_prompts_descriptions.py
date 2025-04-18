@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-
 """
 Скрипт для обновления описаний промптов OpenAI в таблице DynamoDB.
 Этот скрипт добавляет подробные описания, объясняющие назначение каждого промпта,
 параметры, которые он принимает, и ожидаемый формат ответа.
 """
-
 import logging
-import os
-from typing import Dict, List, Optional
-import datetime
+from typing import Dict
+
 import dotenv
 
 # Загрузка переменных окружения из .env файла

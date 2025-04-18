@@ -27,7 +27,7 @@ def get_prompt_from_db(prompt_id: str) -> Optional[Dict[str, Any]]:
 def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens=None, temperature=None, **kwargs):
     """
     Генерирует ответ с использованием GPT-4o.
-    
+
     Args:
         prompt: Текст запроса
         prompt_id: ID промпта в DynamoDB
@@ -35,14 +35,14 @@ def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens
         max_tokens: Максимальное количество токенов в ответе (если None, берется из промпта)
         temperature: Температура генерации (если None, берется из промпта)
         **kwargs: Дополнительные параметры для форматирования шаблона промпта
-        
+
     Returns:
         str: Текст ответа от GPT
     """
     try:
         # Получаем промпт из DynamoDB
         db_prompt = get_prompt_from_db(prompt_id)
-        
+
         if db_prompt is None:
             # Если промпт не найден, используем стандартные настройки
             logger.warning(f"Промпт '{prompt_id}' не найден в DynamoDB, используем дефолтные настройки")
@@ -58,7 +58,7 @@ def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens
             system_content = db_prompt["system_prompt"]
             prompt_max_tokens = max_tokens or db_prompt["max_tokens"]
             prompt_temperature = temperature or db_prompt["temperature"]
-            
+
             # Если промпт из базы данных имеет шаблон, форматируем его с помощью переданных kwargs
             if kwargs and "{" in db_prompt["user_prompt_template"]:
                 try:
@@ -68,30 +68,38 @@ def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens
                     user_prompt = prompt
             else:
                 user_prompt = prompt
-        
+
         messages = [{
             "role": "system",
             "content": system_content
         }]
-        
+
         # Добавляем системную инструкцию
 
         # Добавляем контекст, если он есть
         if context:
             messages.append({"role": "user", "content": context})
             messages.append({"role": "assistant", "content": "Я поняла ваш вопрос. Сейчас расскажу о картах."})
-        
+
         # Добавляем основной запрос
         messages.append({"role": "user", "content": user_prompt})
-        
+
+        # Добавляем таймаут для запроса к OpenAI
         response = openai.chat.completions.create(
             model="gpt-4o",  # the newest OpenAI model is "gpt-4o" which was released May 13, 2024
             messages=messages,
             max_tokens=prompt_max_tokens,
-            temperature=prompt_temperature
+            temperature=prompt_temperature,
+            timeout=30  # Добавляем таймаут в 30 секунд
         )
-        
+
         return response.choices[0].message.content
+    except openai.APITimeoutError as e:
+        logger.error(f"Таймаут при запросе к OpenAI: {str(e)}")
+        return get_text("openai_timeout_error", default="Извините, запрос занял слишком много времени. Пожалуйста, попробуйте еще раз.")
+    except openai.APIConnectionError as e:
+        logger.error(f"Ошибка соединения с OpenAI: {str(e)}")
+        return get_text("openai_connection_error", default="Извините, возникла проблема с подключением к сервису. Пожалуйста, попробуйте позже.")
     except Exception as e:
         logger.error(f"Ошибка при запросе к OpenAI: {str(e)}")
         # В случае ошибки возвращаем сообщение из базы данных
@@ -100,11 +108,11 @@ def generate_response(prompt, prompt_id="tarot_expert", context=None, max_tokens
 def interpret_tarot_reading(cards_info, question=None):
     """
     Интерпретирует расклад Таро с использованием GPT.
-    
+
     Args:
         cards_info: Список информации о картах в раскладе
         question: Вопрос пользователя (если есть)
-        
+
     Returns:
         str: Интерпретация расклада
     """
@@ -114,10 +122,10 @@ def interpret_tarot_reading(cards_info, question=None):
             f"Карта {i+1}: {card['name']} - {card['position']} - {'перевернута' if card['reversed'] else 'прямая'}"
             for i, card in enumerate(cards_info)
         ])
-        
+
         # Получаем шаблон промпта из DynamoDB
         db_prompt = get_prompt_from_db("interpret_reading")
-        
+
         if db_prompt is None:
             # Если промпт не найден, используем хардкодированный вариант
             prompt = f"Интерпретируй следующий расклад Таро:\n{cards_context}"
@@ -131,7 +139,7 @@ def interpret_tarot_reading(cards_info, question=None):
                 cards_context=cards_context,
                 question_context=question_context
             )
-        
+
         # Запрашиваем интерпретацию
         return generate_response(prompt, prompt_id="interpret_reading")
     except Exception as e:
@@ -141,21 +149,21 @@ def interpret_tarot_reading(cards_info, question=None):
 def enhance_card_meaning(card_name, is_reversed, original_meaning):
     """
     Улучшает описание значения карты с помощью GPT.
-    
+
     Args:
         card_name: Название карты
         is_reversed: Перевернута ли карта
         original_meaning: Оригинальное значение карты
-        
+
     Returns:
         str: Расширенное описание значения карты
     """
     try:
         position = "перевернутом" if is_reversed else "прямом"
-        
+
         # Получаем шаблон промпта из DynamoDB
         db_prompt = get_prompt_from_db("enhance_card_meaning")
-        
+
         if db_prompt is None:
             # Если промпт не найден, используем хардкодированный вариант
             prompt = (
@@ -171,7 +179,7 @@ def enhance_card_meaning(card_name, is_reversed, original_meaning):
                 position=position,
                 original_meaning=original_meaning
             )
-        
+
         # Запрашиваем расширенное толкование
         return generate_response(prompt, prompt_id="enhance_card_meaning")
     except Exception as e:
@@ -181,21 +189,21 @@ def enhance_card_meaning(card_name, is_reversed, original_meaning):
 def interpret_daily_card(card_name, is_reversed, original_meaning):
     """
     Интерпретирует карту дня с использованием GPT.
-    
+
     Args:
         card_name: Название карты
         is_reversed: Перевернута ли карта
         original_meaning: Оригинальное значение карты
-        
+
     Returns:
         str: Интерпретация карты дня
     """
     try:
         position = "перевернутом" if is_reversed else "прямом"
-        
+
         # Получаем шаблон промпта из DynamoDB
         db_prompt = get_prompt_from_db("daily_card_interpretation")
-        
+
         if db_prompt is None:
             # Если промпт не найден, используем шаблон для обычного улучшения карты
             return enhance_card_meaning(card_name, is_reversed, original_meaning)
@@ -206,7 +214,7 @@ def interpret_daily_card(card_name, is_reversed, original_meaning):
                 position=position,
                 original_meaning=original_meaning
             )
-        
+
         # Запрашиваем интерпретацию карты дня
         return generate_response(prompt, prompt_id="daily_card_interpretation")
     except Exception as e:
@@ -216,17 +224,17 @@ def interpret_daily_card(card_name, is_reversed, original_meaning):
 async def get_tarot_reading(prompt):
     """
     Асинхронная функция для получения интерпретации расклада Таро от OpenAI.
-    
+
     Args:
         prompt: Текст запроса для интерпретации расклада
-        
+
     Returns:
         str: Текст интерпретации расклада
     """
     try:
         # Получаем шаблон промпта из DynamoDB
         db_prompt = get_prompt_from_db("advanced_reading")
-        
+
         if db_prompt is None:
             # Если промпт не найден, используем сам переданный промпт
             logger.warning("Промпт 'advanced_reading' не найден в DynamoDB, используем переданный промпт")
@@ -240,22 +248,29 @@ async def get_tarot_reading(prompt):
             # Если у нас есть шаблон, мы можем обернуть переданный промпт
             if "user_prompt_template" in db_prompt and "{prompt}" in db_prompt["user_prompt_template"]:
                 prompt = db_prompt["user_prompt_template"].format(prompt=prompt)
-        
+
         messages = [
             {"role": "system", "content": system_content},
             {"role": "user", "content": prompt}
         ]
-        
-        # Выполняем запрос к API OpenAI
+
+        # Выполняем запрос к API OpenAI с таймаутом
         response = openai.chat.completions.create(
             model="gpt-4o",  # the newest OpenAI model is "gpt-4o" which was released May 13, 2024
             messages=messages,
             max_tokens=2000,  # Увеличиваем максимальное количество токенов для подробной интерпретации
-            temperature=0.7
+            temperature=0.7,
+            timeout=30  # Добавляем таймаут в 30 секунд
         )
-        
+
         # Возвращаем текст ответа
         return response.choices[0].message.content
+    except openai.APITimeoutError as e:
+        logger.error(f"Таймаут при запросе к OpenAI: {str(e)}")
+        return get_text("openai_timeout_error", default="Извините, запрос занял слишком много времени. Пожалуйста, попробуйте еще раз.")
+    except openai.APIConnectionError as e:
+        logger.error(f"Ошибка соединения с OpenAI: {str(e)}")
+        return get_text("openai_connection_error", default="Извините, возникла проблема с подключением к сервису. Пожалуйста, попробуйте позже.")
     except Exception as e:
         logger.error(f"Ошибка при получении интерпретации расклада Таро: {str(e)}")
         return get_text("openai_advanced_reading_error", default="Произошла ошибка при интерпретации расклада. Пожалуйста, попробуйте позже.")

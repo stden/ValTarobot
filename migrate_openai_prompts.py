@@ -24,6 +24,22 @@ DEFAULT_PROMPTS = [
         "temperature": 0.7
     },
     {
+        "prompt_id": "formulate_questions",
+        "system_prompt": "Ты - профессиональный таролог, специализирующийся на гаданиях. "
+                        "Твои ответы должны быть мистическими, но понятными. "
+                        "Отвечай на русском языке. Не упоминай, что ты ИИ. "
+                        "Представляйся как Валерия - опытный таролог. "
+                        "Будь кратким и информативным.",
+        "user_prompt_template": "На основе описания ситуации пользователя, сформулируй 3-5 глубоких аналитических вопросов, "
+                              "которые помогут раскрыть различные аспекты ситуации (настоящее, прошлое, будущее, препятствия, советы).\n\n"
+                              "Описание ситуации: {situation}\n\n"
+                              "Пронумеруй вопросы (1, 2, 3...) и сделай их конкретными, глубокими и полезными для расклада Таро. "
+                              "Можешь добавить эмодзи к каждому вопросу для большей выразительности.",
+        "description": "Промпт для генерации аналитических вопросов на основе описания ситуации пользователя",
+        "max_tokens": 400,
+        "temperature": 0.7
+    },
+    {
         "prompt_id": "interpret_reading",
         "system_prompt": "Ты - профессиональный таролог, специализирующийся на гаданиях. "
                         "Твои ответы должны быть мистическими, но понятными. "
@@ -76,20 +92,20 @@ def migrate_prompts():
     try:
         # Инициализируем DynamoDB
         init_dynamodb()
-        
+
         # Проверяем существующие промпты
         existing_prompts = set()
         for prompt in OpenAIPromptModel.scan():
             existing_prompts.add(prompt.prompt_id)
-        
+
         # Мигрируем промпты
         migrated_count = 0
         for prompt_data in DEFAULT_PROMPTS:
             prompt_id = prompt_data["prompt_id"]
-            
+
             if prompt_id in existing_prompts:
                 logger.info(f"Промпт '{prompt_id}' уже существует, обновляем...")
-                
+
                 # Обновляем существующий промпт
                 success = OpenAIPromptModel.update_prompt(
                     prompt_id=prompt_id,
@@ -99,7 +115,7 @@ def migrate_prompts():
                     max_tokens=prompt_data["max_tokens"],
                     temperature=prompt_data["temperature"]
                 )
-                
+
                 if success:
                     logger.info(f"Промпт '{prompt_id}' успешно обновлен")
                     migrated_count += 1
@@ -107,7 +123,7 @@ def migrate_prompts():
                     logger.error(f"Ошибка при обновлении промпта '{prompt_id}'")
             else:
                 logger.info(f"Создаем новый промпт '{prompt_id}'...")
-                
+
                 # Создаем новый промпт
                 new_prompt = OpenAIPromptModel.create_prompt(
                     prompt_id=prompt_id,
@@ -117,15 +133,15 @@ def migrate_prompts():
                     max_tokens=prompt_data["max_tokens"],
                     temperature=prompt_data["temperature"]
                 )
-                
+
                 if new_prompt:
                     logger.info(f"Промпт '{prompt_id}' успешно создан")
                     migrated_count += 1
                 else:
                     logger.error(f"Ошибка при создании промпта '{prompt_id}'")
-        
+
         logger.info(f"Миграция промптов завершена. Обработано промптов: {migrated_count}")
-        
+
     except Exception as e:
         logger.error(f"Ошибка при миграции промптов: {e}")
 
