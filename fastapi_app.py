@@ -157,6 +157,7 @@ class ButtonUpdate(BaseModel):
     url: Optional[str] = None
     category: Optional[str] = None
     description: Optional[str] = None
+    is_visible: Optional[bool] = None
 
 class ButtonCreate(BaseModel):
     button_id: str
@@ -165,6 +166,7 @@ class ButtonCreate(BaseModel):
     url: Optional[str] = None
     category: str = "default"
     description: Optional[str] = None
+    is_visible: bool = True
 
 # Основные маршруты
 @app.get("/", response_class=HTMLResponse)
@@ -1021,7 +1023,8 @@ async def get_buttons_by_category(category: str):
                 "callback_data": button.callback_data,
                 "url": button.url,
                 "category": button.category,
-                "description": button.description if hasattr(button, 'description') else None
+                "description": button.description if hasattr(button, 'description') else None,
+                "is_visible": button.is_visible
             }
             for button in buttons
         ]
@@ -1040,7 +1043,8 @@ async def get_button(button_id: str):
             "callback_data": button.callback_data,
             "url": button.url,
             "category": button.category,
-            "description": button.description if hasattr(button, 'description') else None
+            "description": button.description if hasattr(button, 'description') else None,
+            "is_visible": button.is_visible
         }
     except ButtonModel.DoesNotExist:
         raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
@@ -1070,7 +1074,8 @@ async def create_button_api(button_data: ButtonCreate):
             callback_data=button_data.callback_data,
             url=button_data.url,
             category=button_data.category,
-            description=button_data.description
+            description=button_data.description,
+            is_visible=button_data.is_visible
         )
 
         if not success:
@@ -1103,6 +1108,8 @@ async def update_button_api(button_id: str, button_data: ButtonUpdate):
             updates["category"] = button_data.category
         if button_data.description is not None:
             updates["description"] = button_data.description
+        if button_data.is_visible is not None:
+            updates["is_visible"] = button_data.is_visible
 
         # Выполняем обновление
         success = update_button(button_id, **updates)

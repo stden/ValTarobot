@@ -9,37 +9,46 @@
         body {
             padding-bottom: 2rem;
         }
+
         .navbar-brand {
             display: flex;
             align-items: center;
         }
+
         .navbar-brand img {
             margin-right: 10px;
         }
+
         .card {
             margin-bottom: 1.5rem;
             transition: transform 0.2s;
         }
+
         .card:hover {
             transform: translateY(-5px);
         }
+
         .tarot-card {
             max-width: 150px;
             display: inline-block;
             margin: 10px;
             text-align: center;
         }
+
         .tarot-card img {
             max-width: 100%;
             border-radius: 10px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
         }
+
         .reversed {
             transform: rotate(180deg);
         }
+
         .tab-content {
             padding-top: 1.5rem;
         }
+
         pre.json {
             background-color: var(--bs-dark);
             color: var(--bs-light);
@@ -47,541 +56,682 @@
             border-radius: 0.5rem;
             overflow-x: auto;
         }
+
         .stats-card {
             text-align: center;
             font-weight: bold;
         }
+
         .stats-card .number {
             font-size: 2rem;
             margin-bottom: 0.5rem;
         }
+
         .loading {
             display: none;
             text-align: center;
             padding: 2rem;
         }
+
         .text-editor {
             min-height: 150px;
         }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-        <div class="container">
-            <a class="navbar-brand" href="#">
-                <img src="/static/tarot-icon.svg" alt="Tarot" width="40" height="40">
-                Tarot Bot Админ
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav" id="myTab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab"
-                                data-bs-target="#dashboard" type="button" role="tab" aria-controls="dashboard"
-                                aria-selected="true">Панель управления TaroBot</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="bot-texts-tab" data-bs-toggle="tab" data-bs-target="#bot-texts" type="button" role="tab" aria-controls="bot-texts" aria-selected="false">Тексты бота</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tarot-cards-tab" data-bs-toggle="tab" data-bs-target="#tarot-cards" type="button" role="tab" aria-controls="tarot-cards" aria-selected="false">Карты Таро</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="openai-prompts-tab" data-bs-toggle="tab" data-bs-target="#openai-prompts" type="button" role="tab" aria-controls="openai-prompts" aria-selected="false">Промпты AI</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="false">Пользователи</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="readings-tab" data-bs-toggle="tab" data-bs-target="#readings" type="button" role="tab" aria-controls="readings" aria-selected="false">Чтения</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="statistics-tab" data-bs-toggle="tab" data-bs-target="#statistics" type="button" role="tab" aria-controls="statistics" aria-selected="false">Статистика</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="api-docs-tab" data-bs-toggle="tab" data-bs-target="#api-docs" type="button" role="tab" aria-controls="api-docs" aria-selected="false">API</button>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/upload-images">Загрузка изображений</a>
-                    </li>
-                </ul>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <img src="/static/tarot-icon.svg" alt="Tarot" width="40" height="40">
+            Tarot Bot Админ
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab"
+                            data-bs-target="#dashboard" type="button" role="tab" aria-controls="dashboard"
+                            aria-selected="true">Панель управления TaroBot
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="bot-texts-tab" data-bs-toggle="tab" data-bs-target="#bot-texts"
+                            type="button" role="tab" aria-controls="bot-texts" aria-selected="false">Тексты бота
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tarot-cards-tab" data-bs-toggle="tab" data-bs-target="#tarot-cards"
+                            type="button" role="tab" aria-controls="tarot-cards" aria-selected="false">Карты Таро
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="openai-prompts-tab" data-bs-toggle="tab"
+                            data-bs-target="#openai-prompts" type="button" role="tab" aria-controls="openai-prompts"
+                            aria-selected="false">Промпты AI
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button"
+                            role="tab" aria-controls="users" aria-selected="false">Пользователи
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="readings-tab" data-bs-toggle="tab" data-bs-target="#readings"
+                            type="button" role="tab" aria-controls="readings" aria-selected="false">Чтения
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="buttons-tab" data-bs-toggle="tab" data-bs-target="#buttons"
+                            type="button" role="tab" aria-controls="buttons" aria-selected="false">Кнопки бота
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="statistics-tab" data-bs-toggle="tab" data-bs-target="#statistics"
+                            type="button" role="tab" aria-controls="statistics" aria-selected="false">Статистика
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="api-docs-tab" data-bs-toggle="tab" data-bs-target="#api-docs"
+                            type="button" role="tab" aria-controls="api-docs" aria-selected="false">API
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/upload-images">Загрузка изображений</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="tab-content" id="myTabContent">
+        <!-- Панель управления Тароботом -->
+        <div class="tab-pane fade show active" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
+            <h2 class="mb-4">Панель управления Тароботом</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Тексты бота</h5>
+                            <p class="card-text">Управление всеми текстами, которые использует бот при общении с
+                                пользователями.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#bot-texts">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Карты Таро</h5>
+                            <p class="card-text">Просмотр и редактирование информации о картах Таро.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#tarot-cards">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Промпты OpenAI</h5>
+                            <p class="card-text">Настройка промптов для генерации текстов с помощью OpenAI.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#openai-prompts">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Пользователи</h5>
+                            <p class="card-text">Просмотр и управление пользователями бота.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#users">
+                                Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Чтения</h5>
+                            <p class="card-text">История чтений Таро, выполненных пользователями.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#readings">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Кнопки бота</h5>
+                            <p class="card-text">Управление кнопками и их видимостью в интерфейсе бота.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#buttons">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Статистика</h5>
+                            <p class="card-text">Просмотр статистики использования бота.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#statistics">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Загрузка изображений</h5>
+                            <p class="card-text">Загрузка и управление изображениями в S3 хранилище.</p>
+                            <a href="/upload-images" class="btn btn-primary">Открыть</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Состояние системы</h5>
+                    <div id="status-loading" class="loading">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Загрузка...</span>
+                        </div>
+                        <p>Получение статуса системы...</p>
+                    </div>
+                    <div id="system-status"></div>
+                </div>
             </div>
         </div>
-    </nav>
 
-    <div class="container">
-        <div class="tab-content" id="myTabContent">
-            <!-- Панель управления Тароботом -->
-            <div class="tab-pane fade show active" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
-                <h2 class="mb-4">Панель управления Тароботом</h2>
-                <div class="row">
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">Тексты бота</h5>
-                                <p class="card-text">Управление всеми текстами, которые использует бот при общении с пользователями.</p>
-                                <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#bot-texts">Открыть</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">Карты Таро</h5>
-                                <p class="card-text">Просмотр и редактирование информации о картах Таро.</p>
-                                <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#tarot-cards">Открыть</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">Промпты OpenAI</h5>
-                                <p class="card-text">Настройка промптов для генерации текстов с помощью OpenAI.</p>
-                                <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#openai-prompts">Открыть</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">Пользователи</h5>
-                                <p class="card-text">Просмотр и управление пользователями бота.</p>
-                                <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#users">Открыть</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">Чтения</h5>
-                                <p class="card-text">История чтений Таро, выполненных пользователями.</p>
-                                <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#readings">Открыть</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">Статистика</h5>
-                                <p class="card-text">Просмотр статистики использования бота.</p>
-                                <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#statistics">Открыть</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">Загрузка изображений</h5>
-                                <p class="card-text">Загрузка и управление изображениями в S3 хранилище.</p>
-                                <a href="/upload-images" class="btn btn-primary">Открыть</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Тексты бота -->
+        <div class="tab-pane fade" id="bot-texts" role="tabpanel" aria-labelledby="bot-texts-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Тексты бота</h2>
+                <button class="btn btn-success" id="new-text-btn">
+                    <i class="bi bi-plus-circle"></i> Добавить текст
+                </button>
+            </div>
 
-                <div class="card mt-4">
-                    <div class="card-body">
-                        <h5 class="card-title">Состояние системы</h5>
-                        <div id="status-loading" class="loading">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Загрузка...</span>
-                            </div>
-                            <p>Получение статуса системы...</p>
-                        </div>
-                        <div id="system-status"></div>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" id="text-search" class="form-control"
+                               placeholder="Поиск по ключу или содержимому...">
+                        <button class="btn btn-primary" type="button" id="search-texts-btn">
+                            <i class="bi bi-search"></i> Поиск
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Тексты бота -->
-            <div class="tab-pane fade" id="bot-texts" role="tabpanel" aria-labelledby="bot-texts-tab">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2>Тексты бота</h2>
-                    <button class="btn btn-success" id="new-text-btn">
-                        <i class="bi bi-plus-circle"></i> Добавить текст
-                    </button>
+            <div id="texts-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
                 </div>
+                <p>Загрузка текстов...</p>
+            </div>
 
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <div class="input-group">
-                            <input type="text" id="text-search" class="form-control" placeholder="Поиск по ключу или содержимому...">
-                            <button class="btn btn-primary" type="button" id="search-texts-btn">
-                                <i class="bi bi-search"></i> Поиск
-                            </button>
+            <div class="row" id="text-list"></div>
+        </div>
+
+        <!-- Карты Таро -->
+        <div class="tab-pane fade" id="tarot-cards" role="tabpanel" aria-labelledby="tarot-cards-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Карты Таро</h2>
+                <button class="btn btn-success" id="new-card-btn">
+                    <i class="bi bi-plus-circle"></i> Добавить карту
+                </button>
+            </div>
+
+            <div id="cards-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка карт...</p>
+            </div>
+
+            <div class="row" id="card-list"></div>
+        </div>
+
+        <!-- Промпты OpenAI -->
+        <div class="tab-pane fade" id="openai-prompts" role="tabpanel" aria-labelledby="openai-prompts-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Промпты OpenAI</h2>
+                <button class="btn btn-success" id="new-prompt-btn">
+                    <i class="bi bi-plus-circle"></i> Добавить промпт
+                </button>
+            </div>
+
+            <div id="prompts-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка промптов...</p>
+            </div>
+
+            <div class="row" id="prompt-list"></div>
+        </div>
+
+        <!-- Пользователи -->
+        <div class="tab-pane fade" id="users" role="tabpanel" aria-labelledby="users-tab">
+            <h2 class="mb-4">Пользователи</h2>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" id="user-search" class="form-control" placeholder="Поиск по имени или ID...">
+                        <button class="btn btn-primary" type="button" id="search-users-btn">
+                            <i class="bi bi-search"></i> Поиск
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="users-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка пользователей...</p>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя пользователя</th>
+                        <th>Имя</th>
+                        <th>Фамилия</th>
+                        <th>Дата регистрации</th>
+                        <th>Последнее чтение</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="user-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Чтения -->
+        <div class="tab-pane fade" id="readings" role="tabpanel" aria-labelledby="readings-tab">
+            <h2 class="mb-4">Чтения</h2>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" id="reading-search" class="form-control"
+                               placeholder="Поиск по ID пользователя...">
+                        <button class="btn btn-primary" type="button" id="search-readings-btn">
+                            <i class="bi bi-search"></i> Поиск
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="readings-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка чтений...</p>
+            </div>
+
+            <div id="reading-list"></div>
+        </div>
+
+        <!-- Кнопки бота -->
+        <div class="tab-pane fade" id="buttons" role="tabpanel" aria-labelledby="buttons-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Кнопки бота</h2>
+                <button class="btn btn-success" id="new-button-btn">
+                    <i class="bi bi-plus-circle"></i> Добавить кнопку
+                </button>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" id="button-search" class="form-control" placeholder="Поиск по тексту или ID...">
+                        <button class="btn btn-primary" type="button" id="search-buttons-btn">
+                            <i class="bi bi-search"></i> Поиск
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="buttons-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка кнопок...</p>
+            </div>
+
+            <div class="row" id="button-list"></div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="tab-pane fade" id="statistics" role="tabpanel" aria-labelledby="statistics-tab">
+            <h2 class="mb-4">Статистика</h2>
+
+            <div id="stats-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка статистики...</p>
+            </div>
+
+            <div class="row mb-4" id="stats-overview"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Статистика по типам раскладов</h5>
+                            <div id="layout-stats-chart" style="height: 300px;"></div>
                         </div>
                     </div>
                 </div>
-
-                <div id="texts-loading" class="loading">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Загрузка...</span>
-                    </div>
-                    <p>Загрузка текстов...</p>
-                </div>
-
-                <div class="row" id="text-list"></div>
-            </div>
-
-            <!-- Карты Таро -->
-            <div class="tab-pane fade" id="tarot-cards" role="tabpanel" aria-labelledby="tarot-cards-tab">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2>Карты Таро</h2>
-                    <button class="btn btn-success" id="new-card-btn">
-                        <i class="bi bi-plus-circle"></i> Добавить карту
-                    </button>
-                </div>
-
-                <div id="cards-loading" class="loading">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Загрузка...</span>
-                    </div>
-                    <p>Загрузка карт...</p>
-                </div>
-
-                <div class="row" id="card-list"></div>
-            </div>
-
-            <!-- Промпты OpenAI -->
-            <div class="tab-pane fade" id="openai-prompts" role="tabpanel" aria-labelledby="openai-prompts-tab">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2>Промпты OpenAI</h2>
-                    <button class="btn btn-success" id="new-prompt-btn">
-                        <i class="bi bi-plus-circle"></i> Добавить промпт
-                    </button>
-                </div>
-
-                <div id="prompts-loading" class="loading">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Загрузка...</span>
-                    </div>
-                    <p>Загрузка промптов...</p>
-                </div>
-
-                <div class="row" id="prompt-list"></div>
-            </div>
-
-            <!-- Пользователи -->
-            <div class="tab-pane fade" id="users" role="tabpanel" aria-labelledby="users-tab">
-                <h2 class="mb-4">Пользователи</h2>
-
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <div class="input-group">
-                            <input type="text" id="user-search" class="form-control" placeholder="Поиск по имени или ID...">
-                            <button class="btn btn-primary" type="button" id="search-users-btn">
-                                <i class="bi bi-search"></i> Поиск
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="users-loading" class="loading">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Загрузка...</span>
-                    </div>
-                    <p>Загрузка пользователей...</p>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Имя пользователя</th>
-                                <th>Имя</th>
-                                <th>Фамилия</th>
-                                <th>Дата регистрации</th>
-                                <th>Последнее чтение</th>
-                                <th>Действия</th>
-                            </tr>
-                        </thead>
-                        <tbody id="user-list"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Чтения -->
-            <div class="tab-pane fade" id="readings" role="tabpanel" aria-labelledby="readings-tab">
-                <h2 class="mb-4">Чтения</h2>
-
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <div class="input-group">
-                            <input type="text" id="reading-search" class="form-control" placeholder="Поиск по ID пользователя...">
-                            <button class="btn btn-primary" type="button" id="search-readings-btn">
-                                <i class="bi bi-search"></i> Поиск
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="readings-loading" class="loading">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Загрузка...</span>
-                    </div>
-                    <p>Загрузка чтений...</p>
-                </div>
-
-                <div id="reading-list"></div>
-            </div>
-
-            <!-- Статистика -->
-            <div class="tab-pane fade" id="statistics" role="tabpanel" aria-labelledby="statistics-tab">
-                <h2 class="mb-4">Статистика</h2>
-
-                <div id="stats-loading" class="loading">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Загрузка...</span>
-                    </div>
-                    <p>Загрузка статистики...</p>
-                </div>
-
-                <div class="row mb-4" id="stats-overview"></div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-4">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Статистика по типам раскладов</h5>
-                                <div id="layout-stats-chart" style="height: 300px;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-4">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Активность за последние 30 дней</h5>
-                                <div id="activity-stats" class="mt-3"></div>
-                            </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Активность за последние 30 дней</h5>
+                            <div id="activity-stats" class="mt-3"></div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- API Документация -->
-            <div class="tab-pane fade" id="api-docs" role="tabpanel" aria-labelledby="api-docs-tab">
-                <h2 class="mb-4">API Документация</h2>
+        <!-- API Документация -->
+        <div class="tab-pane fade" id="api-docs" role="tabpanel" aria-labelledby="api-docs-tab">
+            <h2 class="mb-4">API Документация</h2>
 
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <h5 class="card-title">OpenAPI Документация</h5>
-                        <p class="card-text">Полная документация API доступна в форматах Swagger UI и ReDoc.</p>
-                        <a href="/docs" target="_blank" class="btn btn-primary me-2">Swagger UI</a>
-                        <a href="/redoc" target="_blank" class="btn btn-secondary">ReDoc</a>
-                    </div>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">OpenAPI Документация</h5>
+                    <p class="card-text">Полная документация API доступна в форматах Swagger UI и ReDoc.</p>
+                    <a href="/docs" target="_blank" class="btn btn-primary me-2">Swagger UI</a>
+                    <a href="/redoc" target="_blank" class="btn btn-secondary">ReDoc</a>
                 </div>
+            </div>
 
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Примеры запросов</h5>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Примеры запросов</h5>
 
-                        <h6 class="mt-3">Получение всех текстов бота</h6>
-                        <pre class="json"><code>GET /api/bot-texts</code></pre>
+                    <h6 class="mt-3">Получение всех текстов бота</h6>
+                    <pre class="json"><code>GET /api/bot-texts</code></pre>
 
-                        <h6 class="mt-3">Обновление текста бота</h6>
-                        <pre class="json"><code>PUT /api/bot-text/key/{key}
+                    <h6 class="mt-3">Обновление текста бота</h6>
+                    <pre class="json"><code>PUT /api/bot-text/key/{key}
 
 {
   "text": "Новый текст"
 }</code></pre>
 
-                        <h6 class="mt-3">Получение карты по ID</h6>
-                        <pre class="json"><code>GET /api/card/{card_id}</code></pre>
+                    <h6 class="mt-3">Получение карты по ID</h6>
+                    <pre class="json"><code>GET /api/card/{card_id}</code></pre>
 
-                        <h6 class="mt-3">Получение случайной карты</h6>
-                        <pre class="json"><code>GET /api/card/random</code></pre>
+                    <h6 class="mt-3">Получение случайной карты</h6>
+                    <pre class="json"><code>GET /api/card/random</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal для редактирования текста бота -->
+<div class="modal fade" id="editTextModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editTextModalLabel">Редактирование текста</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editTextForm">
+                    <input type="hidden" id="edit-text-key">
+                    <div class="mb-3">
+                        <label for="edit-text-key-display" class="form-label">Ключ</label>
+                        <input type="text" class="form-control" id="edit-text-key-display" disabled>
                     </div>
-                </div>
+                    <div class="mb-3">
+                        <label for="edit-text-description" class="form-label">Описание</label>
+                        <input type="text" class="form-control" id="edit-text-description" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-text-content" class="form-label">Текст</label>
+                        <textarea class="form-control text-editor" id="edit-text-content" rows="6"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-text-btn">Сохранить</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Modal для редактирования текста бота -->
-    <div class="modal fade" id="editTextModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editTextModalLabel">Редактирование текста</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="editTextForm">
-                        <input type="hidden" id="edit-text-key">
-                        <div class="mb-3">
-                            <label for="edit-text-key-display" class="form-label">Ключ</label>
-                            <input type="text" class="form-control" id="edit-text-key-display" disabled>
+<!-- Modal для редактирования карты Таро -->
+<div class="modal fade" id="editCardModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCardModalLabel">Редактирование карты Таро</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editCardForm">
+                    <input type="hidden" id="edit-card-id">
+                    <div class="mb-3">
+                        <label for="edit-card-name" class="form-label">Название</label>
+                        <input type="text" class="form-control" id="edit-card-name" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-description" class="form-label">Описание</label>
+                        <textarea class="form-control text-editor" id="edit-card-description" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-upright" class="form-label">Значение (прямое)</label>
+                        <textarea class="form-control text-editor" id="edit-card-upright" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-reversed" class="form-label">Значение (перевернутое)</label>
+                        <textarea class="form-control text-editor" id="edit-card-reversed" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3" id="image-preview-container">
+                        <label class="form-label">Изображение карты</label>
+                        <div class="text-center mb-3">
+                            <img id="card-image-preview" src="" alt="Изображение карты" class="img-fluid"
+                                 style="max-height: 200px; display: none;">
+                            <p id="no-image-message" class="text-muted">Нет изображения</p>
                         </div>
-                        <div class="mb-3">
-                            <label for="edit-text-description" class="form-label">Описание</label>
-                            <input type="text" class="form-control" id="edit-text-description" disabled>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" type="button" id="upload-image-btn">
+                                <i class="bi bi-upload"></i> Загрузить изображение для этой карты
+                            </button>
                         </div>
-                        <div class="mb-3">
-                            <label for="edit-text-content" class="form-label">Текст</label>
-                            <textarea class="form-control text-editor" id="edit-text-content" rows="6"></textarea>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="button" class="btn btn-primary" id="save-text-btn">Сохранить</button>
-                </div>
+                        <input type="file" id="card-image-file" class="d-none" accept="image/*">
+                        <small class="form-text text-muted">Изображение будет автоматически привязано к этой карте
+                            Таро</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-image" class="form-label">URL изображения</label>
+                        <input type="text" class="form-control" id="edit-card-image" readonly>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-card-btn">Сохранить</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Modal для редактирования карты Таро -->
-    <div class="modal fade" id="editCardModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editCardModalLabel">Редактирование карты Таро</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="editCardForm">
-                        <input type="hidden" id="edit-card-id">
-                        <div class="mb-3">
-                            <label for="edit-card-name" class="form-label">Название</label>
-                            <input type="text" class="form-control" id="edit-card-name" disabled>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-card-description" class="form-label">Описание</label>
-                            <textarea class="form-control text-editor" id="edit-card-description" rows="4"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-card-upright" class="form-label">Значение (прямое)</label>
-                            <textarea class="form-control text-editor" id="edit-card-upright" rows="4"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-card-reversed" class="form-label">Значение (перевернутое)</label>
-                            <textarea class="form-control text-editor" id="edit-card-reversed" rows="4"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-card-image" class="form-label">URL изображения</label>
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="edit-card-image" readonly>
-                                <button class="btn btn-outline-secondary" type="button" id="upload-image-btn">Загрузить</button>
-                            </div>
-                            <input type="file" id="card-image-file" class="d-none" accept="image/*">
-                            <small class="form-text text-muted">Загрузите новое изображение или используйте существующий URL</small>
-                        </div>
-                        <div class="mb-3" id="image-preview-container">
-                            <label class="form-label">Предпросмотр изображения</label>
-                            <div class="text-center">
-                                <img id="card-image-preview" src="" alt="Предпросмотр карты" class="img-fluid" style="max-height: 200px; display: none;">
-                                <p id="no-image-message" class="text-muted">Нет изображения</p>
+<!-- Modal для редактирования промпта OpenAI -->
+<div class="modal fade" id="editPromptModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPromptModalLabel">Редактирование промпта OpenAI</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editPromptForm">
+                    <input type="hidden" id="edit-prompt-id">
+                    <div class="mb-3">
+                        <label for="edit-prompt-id-display" class="form-label">ID промпта</label>
+                        <input type="text" class="form-control" id="edit-prompt-id-display" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-prompt-description" class="form-label">Описание</label>
+                        <input type="text" class="form-control" id="edit-prompt-description">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-system-prompt" class="form-label">Системный промпт</label>
+                        <textarea class="form-control text-editor" id="edit-system-prompt" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-user-prompt-template" class="form-label">Шаблон пользовательского
+                            промпта</label>
+                        <textarea class="form-control text-editor" id="edit-user-prompt-template" rows="6"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-max-tokens" class="form-label">Максимальное количество токенов</label>
+                                <input type="number" class="form-control" id="edit-max-tokens" min="1" max="4000">
                             </div>
                         </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="button" class="btn btn-primary" id="save-card-btn">Сохранить</button>
-                </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-temperature" class="form-label">Температура</label>
+                                <input type="number" class="form-control" id="edit-temperature" min="0" max="2"
+                                       step="0.1">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-prompt-btn">Сохранить</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Modal для редактирования промпта OpenAI -->
-    <div class="modal fade" id="editPromptModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editPromptModalLabel">Редактирование промпта OpenAI</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="editPromptForm">
-                        <input type="hidden" id="edit-prompt-id">
-                        <div class="mb-3">
-                            <label for="edit-prompt-id-display" class="form-label">ID промпта</label>
-                            <input type="text" class="form-control" id="edit-prompt-id-display" disabled>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-prompt-description" class="form-label">Описание</label>
-                            <input type="text" class="form-control" id="edit-prompt-description">
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-system-prompt" class="form-label">Системный промпт</label>
-                            <textarea class="form-control text-editor" id="edit-system-prompt" rows="4"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit-user-prompt-template" class="form-label">Шаблон пользовательского промпта</label>
-                            <textarea class="form-control text-editor" id="edit-user-prompt-template" rows="6"></textarea>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="edit-max-tokens" class="form-label">Максимальное количество токенов</label>
-                                    <input type="number" class="form-control" id="edit-max-tokens" min="1" max="4000">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="edit-temperature" class="form-label">Температура</label>
-                                    <input type="number" class="form-control" id="edit-temperature" min="0" max="2" step="0.1">
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="button" class="btn btn-primary" id="save-prompt-btn">Сохранить</button>
-                </div>
+<!-- Modal для редактирования кнопки бота -->
+<div class="modal fade" id="editButtonModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editButtonModalLabel">Редактирование кнопки бота</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editButtonForm">
+                    <input type="hidden" id="edit-button-id">
+                    <div class="mb-3">
+                        <label for="edit-button-id-display" class="form-label">ID кнопки</label>
+                        <input type="text" class="form-control" id="edit-button-id-display" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-text" class="form-label">Текст кнопки</label>
+                        <input type="text" class="form-control" id="edit-button-text">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-callback" class="form-label">Callback данные</label>
+                        <input type="text" class="form-control" id="edit-button-callback">
+                        <small class="form-text text-muted">Данные, которые будут отправлены при нажатии на кнопку</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-url" class="form-label">URL (опционально)</label>
+                        <input type="text" class="form-control" id="edit-button-url">
+                        <small class="form-text text-muted">Если указан, кнопка будет открывать ссылку вместо отправки callback</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-category" class="form-label">Категория</label>
+                        <input type="text" class="form-control" id="edit-button-category">
+                        <small class="form-text text-muted">Категория для группировки кнопок</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-description" class="form-label">Описание</label>
+                        <textarea class="form-control" id="edit-button-description" rows="2"></textarea>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="edit-button-visible" checked>
+                        <label class="form-check-label" for="edit-button-visible">Отображать кнопку в интерфейсе бота</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-button-btn">Сохранить</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Javascript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Вкладки Bootstrap
-            const triggerTabList = [].slice.call(document.querySelectorAll('#myTab button'))
-            triggerTabList.forEach(function (triggerEl) {
-                const tabTrigger = new bootstrap.Tab(triggerEl)
+<!-- Javascript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Вкладки Bootstrap
+        const triggerTabList = [].slice.call(document.querySelectorAll('#myTab button'))
+        triggerTabList.forEach(function (triggerEl) {
+            const tabTrigger = new bootstrap.Tab(triggerEl)
 
-                triggerEl.addEventListener('click', function (event) {
-                    event.preventDefault()
-                    tabTrigger.show()
-                })
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault()
+                tabTrigger.show()
             })
+        })
 
-            // Кнопки на панели управления
-            document.querySelectorAll('.show-tab-btn').forEach(button => {
-                button.addEventListener('click', function(event) {
-                    event.preventDefault()
-                    const tabTarget = this.getAttribute('data-bs-target')
-                    const tabEl = document.querySelector(`#myTab button[data-bs-target="${tabTarget}"]`)
-                    const tab = new bootstrap.Tab(tabEl)
-                    tab.show()
+        // Кнопки на панели управления
+        document.querySelectorAll('.show-tab-btn').forEach(button => {
+            button.addEventListener('click', function (event) {
+                event.preventDefault()
+                const tabTarget = this.getAttribute('data-bs-target')
+                const tabEl = document.querySelector(`#myTab button[data-bs-target="${tabTarget}"]`)
+                const tab = new bootstrap.Tab(tabEl)
+                tab.show()
 
-                    // Загрузка данных при переключении вкладки
-                    const targetId = tabTarget.substring(1) // убираем #
-                    if (targetId === 'bot-texts') {
-                        loadBotTexts()
-                    }
-                })
+                // Загрузка данных при переключении вкладки
+                const targetId = tabTarget.substring(1) // убираем #
+                if (targetId === 'bot-texts') {
+                    loadBotTexts()
+                } else if (targetId === 'buttons') {
+                    loadButtons()
+                }
             })
+        })
 
-            // Загрузка статуса системы
-            function loadSystemStatus() {
-                document.getElementById('status-loading').style.display = 'block';
-                fetch('/health')
-                    .then(response => response.json())
-                    .then(data => {
-                        const statusElement = document.getElementById('system-status');
-                        const statusClass = data.status === 'ok' ? 'text-success' : 'text-danger';
-                        const statusText = data.status === 'ok' ? 'Работает' : 'Проблемы';
-                        const dbStatusClass = data.database === 'connected' ? 'text-success' : 'text-danger';
-                        const dbStatusText = data.database === 'connected' ? 'Подключена' : 'Отключена';
+        // Загрузка статуса системы
+        function loadSystemStatus() {
+            document.getElementById('status-loading').style.display = 'block';
+            fetch('/health')
+                .then(response => response.json())
+                .then(data => {
+                    const statusElement = document.getElementById('system-status');
+                    const statusClass = data.status === 'ok' ? 'text-success' : 'text-danger';
+                    const statusText = data.status === 'ok' ? 'Работает' : 'Проблемы';
+                    const dbStatusClass = data.database === 'connected' ? 'text-success' : 'text-danger';
+                    const dbStatusText = data.database === 'connected' ? 'Подключена' : 'Отключена';
 
-                        statusElement.innerHTML = `
+                    statusElement.innerHTML = `
                             <div class="row">
                                 <div class="col-md-4">
                                     <strong>Статус API:</strong> <span class="${statusClass}">${statusText}</span>
@@ -597,116 +747,116 @@
                                 <strong>Сообщение:</strong> ${data.message}
                             </div>
                         `;
-                    })
-                    .catch(error => {
-                        document.getElementById('system-status').innerHTML = `
+                })
+                .catch(error => {
+                    document.getElementById('system-status').innerHTML = `
                             <div class="alert alert-danger">
                                 Ошибка при получении статуса системы: ${error.message}
                             </div>
                         `;
-                    })
-                    .finally(() => {
-                        document.getElementById('status-loading').style.display = 'none';
-                    });
-            }
+                })
+                .finally(() => {
+                    document.getElementById('status-loading').style.display = 'none';
+                });
+        }
 
-            // Загрузка текстов бота
-            function loadBotTexts() {
-                document.getElementById('texts-loading').style.display = 'block';
-                fetch('/api/bot-texts')
-                    .then(response => response.json())
-                    .then(data => {
-                        const textList = document.getElementById('text-list');
-                        textList.innerHTML = '';
+        // Загрузка текстов бота
+        function loadBotTexts() {
+            document.getElementById('texts-loading').style.display = 'block';
+            fetch('/api/bot-texts')
+                .then(response => response.json())
+                .then(data => {
+                    const textList = document.getElementById('text-list');
+                    textList.innerHTML = '';
 
-                        if (data.length === 0) {
-                            textList.innerHTML = `
+                    if (data.length === 0) {
+                        textList.innerHTML = `
                                 <div class="col-12">
                                     <div class="alert alert-info">
                                         Тексты бота не найдены. Добавьте первый текст с помощью кнопки "Добавить текст".
                                     </div>
                                 </div>
                             `;
-                            return;
-                        }
+                        return;
+                    }
 
-                        data.forEach(text => {
-                            const card = document.createElement('div');
-                            card.className = 'col-md-4 mb-4';
-                            card.innerHTML = `
+                    data.forEach(text => {
+                        const card = document.createElement('div');
+                        card.className = 'col-md-4 mb-4';
+                        card.innerHTML = `
                                 <div class="card h-100">
+                                    <div class="card-header">
+                                        <button class="btn btn-primary btn-sm edit-text-btn" data-key="${text.key}">
+                                            Редактировать
+                                        </button>
+                                    </div>
                                     <div class="card-body">
                                         <h5 class="card-title">${text.key}</h5>
                                         <p class="card-text text-muted">${text.description || 'Нет описания'}</p>
                                         <p class="card-text" style="white-space: pre-wrap;">${text.text}</p>
                                     </div>
-                                    <div class="card-footer">
-                                        <button class="btn btn-primary btn-sm edit-text-btn" data-key="${text.key}">
-                                            Редактировать
-                                        </button>
-                                    </div>
                                 </div>
                             `;
-                            textList.appendChild(card);
-                        });
+                        textList.appendChild(card);
+                    });
 
-                        // Добавляем обработчики событий для кнопок редактирования
-                        document.querySelectorAll('.edit-text-btn').forEach(button => {
-                            button.addEventListener('click', function() {
-                                const key = this.dataset.key;
-                                openEditTextModal(key);
-                            });
+                    // Добавляем обработчики событий для кнопок редактирования
+                    document.querySelectorAll('.edit-text-btn').forEach(button => {
+                        button.addEventListener('click', function () {
+                            const key = this.dataset.key;
+                            openEditTextModal(key);
                         });
-                    })
-                    .catch(error => {
-                        document.getElementById('text-list').innerHTML = `
+                    });
+                })
+                .catch(error => {
+                    document.getElementById('text-list').innerHTML = `
                             <div class="col-12">
                                 <div class="alert alert-danger">
                                     Ошибка при загрузке текстов: ${error.message}
                                 </div>
                             </div>
                         `;
-                    })
-                    .finally(() => {
-                        document.getElementById('texts-loading').style.display = 'none';
-                    });
-            }
-
-            // Открытие модального окна для редактирования текста
-            function openEditTextModal(key) {
-                fetch(`/api/bot-text/key/${key}`, {
-                        headers: {
-                            'X-API-Key': 'dev_api_key'
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        document.getElementById('edit-text-key').value = data.key;
-                        document.getElementById('edit-text-key-display').value = data.key;
-                        document.getElementById('edit-text-description').value = data.description || '';
-                        document.getElementById('edit-text-content').value = data.text;
-
-                        const modal = new bootstrap.Modal(document.getElementById('editTextModal'));
-                        modal.show();
-                    })
-                    .catch(error => {
-                        alert(`Ошибка при загрузке текста: ${error.message}`);
-                    });
-            }
-
-            // Сохранение отредактированного текста
-            document.getElementById('save-text-btn').addEventListener('click', function() {
-                const key = document.getElementById('edit-text-key').value;
-                const text = document.getElementById('edit-text-content').value;
-
-                fetch(`/api/bot-text/key/${key}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-API-Key': 'dev_api_key'
-                    },
-                    body: JSON.stringify({ text })
                 })
+                .finally(() => {
+                    document.getElementById('texts-loading').style.display = 'none';
+                });
+        }
+
+        // Открытие модального окна для редактирования текста
+        function openEditTextModal(key) {
+            fetch(`/api/bot-text/key/${key}`, {
+                headers: {
+                    'X-API-Key': 'dev_api_key'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('edit-text-key').value = data.key;
+                    document.getElementById('edit-text-key-display').value = data.key;
+                    document.getElementById('edit-text-description').value = data.description || '';
+                    document.getElementById('edit-text-content').value = data.text;
+
+                    const modal = new bootstrap.Modal(document.getElementById('editTextModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    alert(`Ошибка при загрузке текста: ${error.message}`);
+                });
+        }
+
+        // Сохранение отредактированного текста
+        document.getElementById('save-text-btn').addEventListener('click', function () {
+            const key = document.getElementById('edit-text-key').value;
+            const text = document.getElementById('edit-text-content').value;
+
+            fetch(`/api/bot-text/key/${key}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': 'dev_api_key'
+                },
+                body: JSON.stringify({text})
+            })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -720,42 +870,42 @@
                 .catch(error => {
                     alert(`Ошибка при сохранении текста: ${error.message}`);
                 });
-            });
+        });
 
-            // Добавление нового текста
-            document.getElementById('new-text-btn').addEventListener('click', function() {
-                alert('Функция добавления текста будет реализована в следующей версии.');
-            });
+        // Добавление нового текста
+        document.getElementById('new-text-btn').addEventListener('click', function () {
+            alert('Функция добавления текста будет реализована в следующей версии.');
+        });
 
-            // Добавление карты Таро
-            document.getElementById('new-card-btn').addEventListener('click', function() {
-                alert('Функция добавления карты будет реализована в следующей версии.');
-            });
+        // Добавление карты Таро
+        document.getElementById('new-card-btn').addEventListener('click', function () {
+            alert('Функция добавления карты будет реализована в следующей версии.');
+        });
 
-            // Загрузка промптов OpenAI
-            function loadOpenAIPrompts() {
-                document.getElementById('prompts-loading').style.display = 'block';
-                fetch('/api/openai-prompts')
-                    .then(response => response.json())
-                    .then(data => {
-                        const promptList = document.getElementById('prompt-list');
-                        promptList.innerHTML = '';
+        // Загрузка промптов OpenAI
+        function loadOpenAIPrompts() {
+            document.getElementById('prompts-loading').style.display = 'block';
+            fetch('/api/openai-prompts')
+                .then(response => response.json())
+                .then(data => {
+                    const promptList = document.getElementById('prompt-list');
+                    promptList.innerHTML = '';
 
-                        if (data.length === 0) {
-                            promptList.innerHTML = `
+                    if (data.length === 0) {
+                        promptList.innerHTML = `
                                 <div class="col-12">
                                     <div class="alert alert-info">
                                         Промпты OpenAI не найдены. Добавьте первый промпт с помощью кнопки "Добавить промпт".
                                     </div>
                                 </div>
                             `;
-                            return;
-                        }
+                        return;
+                    }
 
-                        data.forEach(prompt => {
-                            const card = document.createElement('div');
-                            card.className = 'col-md-6 mb-4';
-                            card.innerHTML = `
+                    data.forEach(prompt => {
+                        const card = document.createElement('div');
+                        card.className = 'col-md-6 mb-4';
+                        card.innerHTML = `
                                 <div class="card h-100">
                                     <div class="card-header">
                                         <h5 class="card-title">${prompt.prompt_id}</h5>
@@ -782,81 +932,81 @@
                                     </div>
                                 </div>
                             `;
-                            promptList.appendChild(card);
-                        });
+                        promptList.appendChild(card);
+                    });
 
-                        // Добавляем обработчики событий для кнопок редактирования
-                        document.querySelectorAll('.edit-prompt-btn').forEach(button => {
-                            button.addEventListener('click', function() {
-                                const promptId = this.dataset.id;
-                                openEditPromptModal(promptId);
-                            });
+                    // Добавляем обработчики событий для кнопок редактирования
+                    document.querySelectorAll('.edit-prompt-btn').forEach(button => {
+                        button.addEventListener('click', function () {
+                            const promptId = this.dataset.id;
+                            openEditPromptModal(promptId);
                         });
-                    })
-                    .catch(error => {
-                        document.getElementById('prompt-list').innerHTML = `
+                    });
+                })
+                .catch(error => {
+                    document.getElementById('prompt-list').innerHTML = `
                             <div class="col-12">
                                 <div class="alert alert-danger">
                                     Ошибка при загрузке промптов: ${error.message}
                                 </div>
                             </div>
                         `;
-                    })
-                    .finally(() => {
-                        document.getElementById('prompts-loading').style.display = 'none';
-                    });
-            }
-
-            // Открытие модального окна для редактирования промпта
-            function openEditPromptModal(promptId) {
-                fetch(`/api/openai-prompt/${promptId}`, {
-                        headers: {
-                            'X-API-Key': 'dev_api_key'
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        document.getElementById('edit-prompt-id').value = data.prompt_id;
-                        document.getElementById('edit-prompt-id-display').value = data.prompt_id;
-                        document.getElementById('edit-prompt-description').value = data.description || '';
-                        document.getElementById('edit-system-prompt').value = data.system_prompt || '';
-                        document.getElementById('edit-user-prompt-template').value = data.user_prompt_template;
-                        document.getElementById('edit-max-tokens').value = data.max_tokens;
-                        document.getElementById('edit-temperature').value = data.temperature;
-
-                        const modal = new bootstrap.Modal(document.getElementById('editPromptModal'));
-                        modal.show();
-                    })
-                    .catch(error => {
-                        alert(`Ошибка при загрузке промпта: ${error.message}`);
-                    });
-            }
-
-            // Сохранение отредактированного промпта
-            document.getElementById('save-prompt-btn').addEventListener('click', function() {
-                const promptId = document.getElementById('edit-prompt-id').value;
-                const description = document.getElementById('edit-prompt-description').value;
-                const systemPrompt = document.getElementById('edit-system-prompt').value;
-                const userPromptTemplate = document.getElementById('edit-user-prompt-template').value;
-                const maxTokens = parseInt(document.getElementById('edit-max-tokens').value);
-                const temperature = parseFloat(document.getElementById('edit-temperature').value);
-
-                // Проверяем, заполнены ли обязательные поля
-                if (!promptId) {
-                    alert('ID промпта обязателен');
-                    return;
-                }
-                if (!userPromptTemplate) {
-                    alert('Шаблон пользовательского промпта обязателен');
-                    return;
-                }
-
-                // Проверяем, существует ли промпт с таким ID
-                fetch(`/api/openai-prompt/${promptId}`, {
-                    headers: {
-                        'X-API-Key': 'dev_api_key'
-                    }
                 })
+                .finally(() => {
+                    document.getElementById('prompts-loading').style.display = 'none';
+                });
+        }
+
+        // Открытие модального окна для редактирования промпта
+        function openEditPromptModal(promptId) {
+            fetch(`/api/openai-prompt/${promptId}`, {
+                headers: {
+                    'X-API-Key': 'dev_api_key'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('edit-prompt-id').value = data.prompt_id;
+                    document.getElementById('edit-prompt-id-display').value = data.prompt_id;
+                    document.getElementById('edit-prompt-description').value = data.description || '';
+                    document.getElementById('edit-system-prompt').value = data.system_prompt || '';
+                    document.getElementById('edit-user-prompt-template').value = data.user_prompt_template;
+                    document.getElementById('edit-max-tokens').value = data.max_tokens;
+                    document.getElementById('edit-temperature').value = data.temperature;
+
+                    const modal = new bootstrap.Modal(document.getElementById('editPromptModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    alert(`Ошибка при загрузке промпта: ${error.message}`);
+                });
+        }
+
+        // Сохранение отредактированного промпта
+        document.getElementById('save-prompt-btn').addEventListener('click', function () {
+            const promptId = document.getElementById('edit-prompt-id').value;
+            const description = document.getElementById('edit-prompt-description').value;
+            const systemPrompt = document.getElementById('edit-system-prompt').value;
+            const userPromptTemplate = document.getElementById('edit-user-prompt-template').value;
+            const maxTokens = parseInt(document.getElementById('edit-max-tokens').value);
+            const temperature = parseFloat(document.getElementById('edit-temperature').value);
+
+            // Проверяем, заполнены ли обязательные поля
+            if (!promptId) {
+                alert('ID промпта обязателен');
+                return;
+            }
+            if (!userPromptTemplate) {
+                alert('Шаблон пользовательского промпта обязателен');
+                return;
+            }
+
+            // Проверяем, существует ли промпт с таким ID
+            fetch(`/api/openai-prompt/${promptId}`, {
+                headers: {
+                    'X-API-Key': 'dev_api_key'
+                }
+            })
                 .then(response => {
                     const isNewPrompt = response.status === 404;
 
@@ -901,72 +1051,72 @@
                 .catch(error => {
                     alert(`Ошибка при сохранении промпта: ${error.message}`);
                 });
-            });
+        });
 
-            // Добавление нового промпта
-            document.getElementById('new-prompt-btn').addEventListener('click', function() {
-                // Очищаем форму
-                document.getElementById('edit-prompt-id').value = '';
-                document.getElementById('edit-prompt-id-display').value = '';
-                document.getElementById('edit-prompt-description').value = '';
-                document.getElementById('edit-system-prompt').value = '';
-                document.getElementById('edit-user-prompt-template').value = '';
-                document.getElementById('edit-max-tokens').value = '500';
-                document.getElementById('edit-temperature').value = '0.7';
+        // Добавление нового промпта
+        document.getElementById('new-prompt-btn').addEventListener('click', function () {
+            // Очищаем форму
+            document.getElementById('edit-prompt-id').value = '';
+            document.getElementById('edit-prompt-id-display').value = '';
+            document.getElementById('edit-prompt-description').value = '';
+            document.getElementById('edit-system-prompt').value = '';
+            document.getElementById('edit-user-prompt-template').value = '';
+            document.getElementById('edit-max-tokens').value = '500';
+            document.getElementById('edit-temperature').value = '0.7';
 
-                // Показываем модальное окно
-                const modal = new bootstrap.Modal(document.getElementById('editPromptModal'));
-                modal.show();
+            // Показываем модальное окно
+            const modal = new bootstrap.Modal(document.getElementById('editPromptModal'));
+            modal.show();
 
-                // Запрашиваем ID нового промпта
-                setTimeout(() => {
-                    const promptId = prompt('Введите ID нового промпта (уникальный идентификатор):');
-                    if (promptId) {
-                        document.getElementById('edit-prompt-id').value = promptId;
-                        document.getElementById('edit-prompt-id-display').value = promptId;
-                    } else {
-                        modal.hide();
-                    }
-                }, 500);
-            });
-
-            // Поиск текстов
-            document.getElementById('search-texts-btn').addEventListener('click', function() {
-                const searchQuery = document.getElementById('text-search').value.trim().toLowerCase();
-                if (searchQuery === '') {
-                    loadBotTexts();
-                    return;
+            // Запрашиваем ID нового промпта
+            setTimeout(() => {
+                const promptId = prompt('Введите ID нового промпта (уникальный идентификатор):');
+                if (promptId) {
+                    document.getElementById('edit-prompt-id').value = promptId;
+                    document.getElementById('edit-prompt-id-display').value = promptId;
+                } else {
+                    modal.hide();
                 }
+            }, 500);
+        });
 
-                document.getElementById('texts-loading').style.display = 'block';
+        // Поиск текстов
+        document.getElementById('search-texts-btn').addEventListener('click', function () {
+            const searchQuery = document.getElementById('text-search').value.trim().toLowerCase();
+            if (searchQuery === '') {
+                loadBotTexts();
+                return;
+            }
 
-                fetch('/api/bot-texts')
-                    .then(response => response.json())
-                    .then(data => {
-                        const filteredTexts = data.filter(text => 
-                            text.key.toLowerCase().includes(searchQuery) || 
-                            text.text.toLowerCase().includes(searchQuery) ||
-                            (text.description && text.description.toLowerCase().includes(searchQuery))
-                        );
+            document.getElementById('texts-loading').style.display = 'block';
 
-                        const textList = document.getElementById('text-list');
-                        textList.innerHTML = '';
+            fetch('/api/bot-texts')
+                .then(response => response.json())
+                .then(data => {
+                    const filteredTexts = data.filter(text =>
+                        text.key.toLowerCase().includes(searchQuery) ||
+                        text.text.toLowerCase().includes(searchQuery) ||
+                        (text.description && text.description.toLowerCase().includes(searchQuery))
+                    );
 
-                        if (filteredTexts.length === 0) {
-                            textList.innerHTML = `
+                    const textList = document.getElementById('text-list');
+                    textList.innerHTML = '';
+
+                    if (filteredTexts.length === 0) {
+                        textList.innerHTML = `
                                 <div class="col-12">
                                     <div class="alert alert-info">
                                         По запросу "${searchQuery}" ничего не найдено.
                                     </div>
                                 </div>
                             `;
-                            return;
-                        }
+                        return;
+                    }
 
-                        filteredTexts.forEach(text => {
-                            const card = document.createElement('div');
-                            card.className = 'col-md-4 mb-4';
-                            card.innerHTML = `
+                    filteredTexts.forEach(text => {
+                        const card = document.createElement('div');
+                        card.className = 'col-md-4 mb-4';
+                        card.innerHTML = `
                                 <div class="card h-100">
                                     <div class="card-body">
                                         <h5 class="card-title">${text.key}</h5>
@@ -980,62 +1130,62 @@
                                     </div>
                                 </div>
                             `;
-                            textList.appendChild(card);
-                        });
+                        textList.appendChild(card);
+                    });
 
-                        // Добавляем обработчики событий для кнопок редактирования
-                        document.querySelectorAll('.edit-text-btn').forEach(button => {
-                            button.addEventListener('click', function() {
-                                const key = this.dataset.key;
-                                openEditTextModal(key);
-                            });
+                    // Добавляем обработчики событий для кнопок редактирования
+                    document.querySelectorAll('.edit-text-btn').forEach(button => {
+                        button.addEventListener('click', function () {
+                            const key = this.dataset.key;
+                            openEditTextModal(key);
                         });
-                    })
-                    .catch(error => {
-                        document.getElementById('text-list').innerHTML = `
+                    });
+                })
+                .catch(error => {
+                    document.getElementById('text-list').innerHTML = `
                             <div class="col-12">
                                 <div class="alert alert-danger">
                                     Ошибка при поиске текстов: ${error.message}
                                 </div>
                             </div>
                         `;
-                    })
-                    .finally(() => {
-                        document.getElementById('texts-loading').style.display = 'none';
-                    });
-            });
+                })
+                .finally(() => {
+                    document.getElementById('texts-loading').style.display = 'none';
+                });
+        });
 
-            // Обработка нажатия Enter в поле поиска
-            document.getElementById('text-search').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    document.getElementById('search-texts-btn').click();
-                }
-            });
+        // Обработка нажатия Enter в поле поиска
+        document.getElementById('text-search').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                document.getElementById('search-texts-btn').click();
+            }
+        });
 
-            // Загрузка карт Таро
-            function loadTarotCards() {
-                document.getElementById('cards-loading').style.display = 'block';
-                fetch('/api/cards')
-                    .then(response => response.json())
-                    .then(data => {
-                        const cardList = document.getElementById('card-list');
-                        cardList.innerHTML = '';
+        // Загрузка карт Таро
+        function loadTarotCards() {
+            document.getElementById('cards-loading').style.display = 'block';
+            fetch('/api/cards')
+                .then(response => response.json())
+                .then(data => {
+                    const cardList = document.getElementById('card-list');
+                    cardList.innerHTML = '';
 
-                        if (data.length === 0) {
-                            cardList.innerHTML = `
+                    if (data.length === 0) {
+                        cardList.innerHTML = `
                                 <div class="col-12">
                                     <div class="alert alert-info">
                                         Карты Таро не найдены.
                                     </div>
                                 </div>
                             `;
-                            return;
-                        }
+                        return;
+                    }
 
-                        // Создаем таблицу для отображения карт
-                        const tableContainer = document.createElement('div');
-                        tableContainer.className = 'col-12';
-                        tableContainer.innerHTML = `
+                    // Создаем таблицу для отображения карт
+                    const tableContainer = document.createElement('div');
+                    tableContainer.className = 'col-12';
+                    tableContainer.innerHTML = `
                             <div class="table-responsive">
                                 <table class="table table-striped table-hover">
                                     <thead>
@@ -1053,17 +1203,17 @@
                                 </table>
                             </div>
                         `;
-                        cardList.appendChild(tableContainer);
+                    cardList.appendChild(tableContainer);
 
-                        const tableBody = document.getElementById('tarot-cards-table-body');
+                    const tableBody = document.getElementById('tarot-cards-table-body');
 
-                        // Сортируем карты по ID
-                        data.sort((a, b) => a.id - b.id);
+                    // Сортируем карты по ID
+                    data.sort((a, b) => a.id - b.id);
 
-                        // Добавляем строки в таблицу
-                        data.forEach(card => {
-                            const row = document.createElement('tr');
-                            row.innerHTML = `
+                    // Добавляем строки в таблицу
+                    data.forEach(card => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
                                 <td>${card.id}</td>
                                 <td>${card.name}</td>
                                 <td>${card.description.substring(0, 100)}${card.description.length > 100 ? '...' : ''}</td>
@@ -1076,157 +1226,474 @@
                                     </button>
                                 </td>
                             `;
-                            tableBody.appendChild(row);
-                        });
-                    })
-                    .catch(error => {
-                        document.getElementById('card-list').innerHTML = `
+                        tableBody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    document.getElementById('card-list').innerHTML = `
                             <div class="col-12">
                                 <div class="alert alert-danger">
                                     Ошибка при загрузке карт Таро: ${error.message}
                                 </div>
                             </div>
                         `;
-                    })
-                    .finally(() => {
-                        document.getElementById('cards-loading').style.display = 'none';
-                    });
-            }
-
-            // Загрузка начальных данных
-            loadSystemStatus();
-
-            // При клике на вкладки загружаем соответствующие данные
-            document.querySelector('#bot-texts-tab').addEventListener('shown.bs.tab', function(e) {
-                loadBotTexts();
-            });
-
-            document.querySelector('#openai-prompts-tab').addEventListener('shown.bs.tab', function(e) {
-                loadOpenAIPrompts();
-            });
-
-            // Открытие модального окна для редактирования карты Таро
-            function openEditCardModal(cardId) {
-                fetch(`/api/card/${cardId}`, {
-                        headers: {
-                            'X-API-Key': 'dev_api_key'
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        document.getElementById('edit-card-id').value = data.id;
-                        document.getElementById('edit-card-name').value = data.name;
-                        document.getElementById('edit-card-description').value = data.description;
-                        document.getElementById('edit-card-upright').value = data.upright_meaning;
-                        document.getElementById('edit-card-reversed').value = data.reversed_meaning;
-                        document.getElementById('edit-card-image').value = data.image_url || '';
-
-                        // Обновляем предпросмотр изображения
-                        updateImagePreview(data.image_url);
-
-                        const modal = new bootstrap.Modal(document.getElementById('editCardModal'));
-                        modal.show();
-                    })
-                    .catch(error => {
-                        alert(`Ошибка при загрузке карты: ${error.message}`);
-                    });
-            }
-
-            // Функция для обновления предпросмотра изображения
-            function updateImagePreview(imageUrl) {
-                const previewImg = document.getElementById('card-image-preview');
-                const noImageMsg = document.getElementById('no-image-message');
-
-                if (imageUrl) {
-                    previewImg.src = imageUrl;
-                    previewImg.style.display = 'block';
-                    noImageMsg.style.display = 'none';
-                } else {
-                    previewImg.style.display = 'none';
-                    noImageMsg.style.display = 'block';
-                }
-            }
-
-            // Обработчик для кнопки загрузки изображения
-            document.getElementById('upload-image-btn').addEventListener('click', function() {
-                document.getElementById('card-image-file').click();
-            });
-
-            // Обработчик для выбора файла
-            document.getElementById('card-image-file').addEventListener('change', function(event) {
-                if (event.target.files.length === 0) return;
-
-                const file = event.target.files[0];
-                const cardId = document.getElementById('edit-card-id').value;
-
-                // Создаем FormData для отправки файла
-                const formData = new FormData();
-                formData.append('file', file);
-                if (cardId) {
-                    formData.append('card_id', cardId);
-                }
-
-                // Показываем индикатор загрузки
-                const uploadBtn = document.getElementById('upload-image-btn');
-                const originalBtnText = uploadBtn.textContent;
-                uploadBtn.disabled = true;
-                uploadBtn.textContent = 'Загрузка...';
-
-                // Отправляем запрос на загрузку
-                fetch('/api/upload-card-image', {
-                    method: 'POST',
-                    headers: {
-                        'X-API-Key': 'dev_api_key'
-                    },
-                    body: formData
                 })
+                .finally(() => {
+                    document.getElementById('cards-loading').style.display = 'none';
+                });
+        }
+
+        // Загрузка кнопок бота
+        function loadButtons() {
+            document.getElementById('buttons-loading').style.display = 'block';
+            fetch('/api/buttons')
+                .then(response => response.json())
+                .then(data => {
+                    const buttonList = document.getElementById('button-list');
+                    buttonList.innerHTML = '';
+
+                    if (data.length === 0) {
+                        buttonList.innerHTML = `
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    Кнопки бота не найдены. Добавьте первую кнопку с помощью кнопки "Добавить кнопку".
+                                </div>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // Создаем таблицу для отображения кнопок
+                    const tableContainer = document.createElement('div');
+                    tableContainer.className = 'col-12';
+                    tableContainer.innerHTML = `
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Текст</th>
+                                        <th>Callback данные</th>
+                                        <th>URL</th>
+                                        <th>Категория</th>
+                                        <th>Видимость</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="buttons-table-body"></tbody>
+                            </table>
+                        </div>
+                    `;
+                    buttonList.appendChild(tableContainer);
+
+                    const tableBody = document.getElementById('buttons-table-body');
+
+                    // Сортируем кнопки по категории и ID
+                    data.sort((a, b) => {
+                        if (a.category === b.category) {
+                            return a.button_id.localeCompare(b.button_id);
+                        }
+                        return a.category.localeCompare(b.category);
+                    });
+
+                    // Добавляем строки в таблицу
+                    data.forEach(button => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${button.button_id}</td>
+                            <td>${button.text}</td>
+                            <td>${button.callback_data || '-'}</td>
+                            <td>${button.url ? `<a href="${button.url}" target="_blank">${button.url}</a>` : '-'}</td>
+                            <td>${button.category}</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input toggle-button-visibility" type="checkbox" 
+                                           data-id="${button.button_id}" ${button.is_visible ? 'checked' : ''}>
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-primary btn-sm edit-button-btn" data-id="${button.button_id}">
+                                    Редактировать
+                                </button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+
+                    // Добавляем обработчики событий для кнопок редактирования
+                    document.querySelectorAll('.edit-button-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const buttonId = this.dataset.id;
+                            openEditButtonModal(buttonId);
+                        });
+                    });
+
+                    // Добавляем обработчики событий для переключателей видимости
+                    document.querySelectorAll('.toggle-button-visibility').forEach(toggle => {
+                        toggle.addEventListener('change', function() {
+                            const buttonId = this.dataset.id;
+                            const isVisible = this.checked;
+                            toggleButtonVisibility(buttonId, isVisible);
+                        });
+                    });
+                })
+                .catch(error => {
+                    document.getElementById('button-list').innerHTML = `
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                Ошибка при загрузке кнопок: ${error.message}
+                            </div>
+                        </div>
+                    `;
+                })
+                .finally(() => {
+                    document.getElementById('buttons-loading').style.display = 'none';
+                });
+        }
+
+        // Открытие модального окна для редактирования кнопки
+        function openEditButtonModal(buttonId) {
+            fetch(`/api/button/${buttonId}`, {
+                headers: {
+                    'X-API-Key': 'dev_api_key'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('edit-button-id').value = data.button_id;
+                    document.getElementById('edit-button-id-display').value = data.button_id;
+                    document.getElementById('edit-button-text').value = data.text;
+                    document.getElementById('edit-button-callback').value = data.callback_data || '';
+                    document.getElementById('edit-button-url').value = data.url || '';
+                    document.getElementById('edit-button-category').value = data.category;
+                    document.getElementById('edit-button-description').value = data.description || '';
+                    document.getElementById('edit-button-visible').checked = data.is_visible;
+
+                    const modal = new bootstrap.Modal(document.getElementById('editButtonModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    alert(`Ошибка при загрузке кнопки: ${error.message}`);
+                });
+        }
+
+        // Переключение видимости кнопки
+        function toggleButtonVisibility(buttonId, isVisible) {
+            fetch(`/api/button/${buttonId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': 'dev_api_key'
+                },
+                body: JSON.stringify({ 
+                    text: document.querySelector(`tr:has([data-id="${buttonId}"]) td:nth-child(2)`).textContent,
+                    is_visible: isVisible 
+                })
+            })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
+                        // Показываем уведомление об успешном обновлении
+                        const alertDiv = document.createElement('div');
+                        alertDiv.className = 'alert alert-success alert-dismissible fade show';
+                        alertDiv.innerHTML = `
+                            Видимость кнопки "${buttonId}" ${isVisible ? 'включена' : 'отключена'}.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        `;
+                        document.getElementById('button-list').prepend(alertDiv);
+
+                        // Автоматически скрываем уведомление через 3 секунды
+                        setTimeout(() => {
+                            const bsAlert = new bootstrap.Alert(alertDiv);
+                            bsAlert.close();
+                        }, 3000);
+                    } else {
+                        alert(`Ошибка при обновлении видимости кнопки: ${data.detail || 'Неизвестная ошибка'}`);
+                        // Возвращаем переключатель в исходное состояние
+                        document.querySelector(`.toggle-button-visibility[data-id="${buttonId}"]`).checked = !isVisible;
+                    }
+                })
+                .catch(error => {
+                    alert(`Ошибка при обновлении видимости кнопки: ${error.message}`);
+                    // Возвращаем переключатель в исходное состояние
+                    document.querySelector(`.toggle-button-visibility[data-id="${buttonId}"]`).checked = !isVisible;
+                });
+        }
+
+        // Загрузка начальных данных
+        loadSystemStatus();
+
+        // При клике на вкладки загружаем соответствующие данные
+        document.querySelector('#bot-texts-tab').addEventListener('shown.bs.tab', function (e) {
+            loadBotTexts();
+        });
+
+        document.querySelector('#buttons-tab').addEventListener('shown.bs.tab', function (e) {
+            loadButtons();
+        });
+
+        document.querySelector('#openai-prompts-tab').addEventListener('shown.bs.tab', function (e) {
+            loadOpenAIPrompts();
+        });
+
+        // Открытие модального окна для редактирования карты Таро
+        function openEditCardModal(cardId) {
+            fetch(`/api/card/${cardId}`, {
+                headers: {
+                    'X-API-Key': 'dev_api_key'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('edit-card-id').value = data.id;
+                    document.getElementById('edit-card-name').value = data.name;
+                    document.getElementById('edit-card-description').value = data.description;
+                    document.getElementById('edit-card-upright').value = data.upright_meaning;
+                    document.getElementById('edit-card-reversed').value = data.reversed_meaning;
+                    document.getElementById('edit-card-image').value = data.image_url || '';
+
+                    // Обновляем предпросмотр изображения
+                    updateImagePreview(data.image_url);
+
+                    const modal = new bootstrap.Modal(document.getElementById('editCardModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    alert(`Ошибка при загрузке карты: ${error.message}`);
+                });
+        }
+
+        // Функция для обновления предпросмотра изображения
+        function updateImagePreview(imageUrl) {
+            const previewImg = document.getElementById('card-image-preview');
+            const noImageMsg = document.getElementById('no-image-message');
+
+            if (imageUrl) {
+                previewImg.src = imageUrl;
+                previewImg.style.display = 'block';
+                noImageMsg.style.display = 'none';
+            } else {
+                previewImg.style.display = 'none';
+                noImageMsg.style.display = 'block';
+            }
+        }
+
+        // Обработчик для кнопки загрузки изображения
+        document.getElementById('upload-image-btn').addEventListener('click', function () {
+            document.getElementById('card-image-file').click();
+        });
+
+        // Обработчик для кнопки добавления новой кнопки
+        document.getElementById('new-button-btn').addEventListener('click', function() {
+            // Очищаем форму
+            document.getElementById('edit-button-id').value = '';
+            document.getElementById('edit-button-id-display').value = '';
+            document.getElementById('edit-button-text').value = '';
+            document.getElementById('edit-button-callback').value = '';
+            document.getElementById('edit-button-url').value = '';
+            document.getElementById('edit-button-category').value = 'default';
+            document.getElementById('edit-button-description').value = '';
+            document.getElementById('edit-button-visible').checked = true;
+
+            // Меняем заголовок модального окна
+            document.getElementById('editButtonModalLabel').textContent = 'Добавление новой кнопки';
+
+            // Разблокируем поле ID кнопки
+            document.getElementById('edit-button-id-display').disabled = false;
+
+            // Показываем модальное окно
+            const modal = new bootstrap.Modal(document.getElementById('editButtonModal'));
+            modal.show();
+        });
+
+        // Обработчик для кнопки сохранения кнопки
+        document.getElementById('save-button-btn').addEventListener('click', function() {
+            const isNewButton = document.getElementById('edit-button-id').value === '';
+            const buttonId = isNewButton ? document.getElementById('edit-button-id-display').value : document.getElementById('edit-button-id').value;
+            const text = document.getElementById('edit-button-text').value;
+            const callbackData = document.getElementById('edit-button-callback').value;
+            const url = document.getElementById('edit-button-url').value;
+            const category = document.getElementById('edit-button-category').value;
+            const description = document.getElementById('edit-button-description').value;
+            const isVisible = document.getElementById('edit-button-visible').checked;
+
+            // Проверяем обязательные поля
+            if (!buttonId) {
+                alert('Пожалуйста, укажите ID кнопки');
+                return;
+            }
+
+            if (!text) {
+                alert('Пожалуйста, укажите текст кнопки');
+                return;
+            }
+
+            // Создаем объект с данными кнопки
+            const buttonData = {
+                text: text,
+                callback_data: callbackData || null,
+                url: url || null,
+                category: category || 'default',
+                description: description || null,
+                is_visible: isVisible
+            };
+
+            // Если это новая кнопка, добавляем ID
+            if (isNewButton) {
+                buttonData.button_id = buttonId;
+            }
+
+            // Отправляем запрос на сервер
+            fetch(isNewButton ? '/api/button' : `/api/button/${buttonId}`, {
+                method: isNewButton ? 'POST' : 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': 'dev_api_key'
+                },
+                body: JSON.stringify(buttonData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Закрываем модальное окно
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('editButtonModal'));
+                        modal.hide();
+
+                        // Перезагружаем список кнопок
+                        loadButtons();
+
+                        // Показываем уведомление об успешном сохранении
+                        const alertDiv = document.createElement('div');
+                        alertDiv.className = 'alert alert-success alert-dismissible fade show';
+                        alertDiv.innerHTML = `
+                            Кнопка "${buttonId}" успешно ${isNewButton ? 'создана' : 'обновлена'}.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        `;
+                        document.getElementById('button-list').prepend(alertDiv);
+
+                        // Автоматически скрываем уведомление через 3 секунды
+                        setTimeout(() => {
+                            const bsAlert = new bootstrap.Alert(alertDiv);
+                            bsAlert.close();
+                        }, 3000);
+                    } else {
+                        alert(`Ошибка при ${isNewButton ? 'создании' : 'обновлении'} кнопки: ${data.detail || 'Неизвестная ошибка'}`);
+                    }
+                })
+                .catch(error => {
+                    alert(`Ошибка при ${isNewButton ? 'создании' : 'обновлении'} кнопки: ${error.message}`);
+                });
+        });
+
+        // Обработчик для выбора файла
+        document.getElementById('card-image-file').addEventListener('change', function (event) {
+            if (event.target.files.length === 0) return;
+
+            const file = event.target.files[0];
+            const cardId = document.getElementById('edit-card-id').value;
+
+            if (!cardId) {
+                alert('Ошибка: ID карты не найден. Пожалуйста, попробуйте снова.');
+                return;
+            }
+
+            // Создаем FormData для отправки файла
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('card_id', cardId);
+
+            // Показываем индикатор загрузки
+            const uploadBtn = document.getElementById('upload-image-btn');
+            const originalBtnText = uploadBtn.innerHTML;
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Загрузка...';
+
+            // Отображаем сообщение о загрузке в контейнере предпросмотра
+            const previewContainer = document.getElementById('image-preview-container');
+            const loadingMsg = document.createElement('div');
+            loadingMsg.id = 'image-loading-message';
+            loadingMsg.className = 'alert alert-info mt-2';
+            loadingMsg.innerHTML = 'Загрузка изображения и привязка к карте...';
+            previewContainer.appendChild(loadingMsg);
+
+            // Отправляем запрос на загрузку
+            fetch('/api/upload-card-image', {
+                method: 'POST',
+                headers: {
+                    'X-API-Key': 'dev_api_key'
+                },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Удаляем сообщение о загрузке
+                        const loadingMsg = document.getElementById('image-loading-message');
+                        if (loadingMsg) loadingMsg.remove();
+
+                        // Добавляем сообщение об успехе
+                        const successMsg = document.createElement('div');
+                        successMsg.className = 'alert alert-success mt-2';
+                        successMsg.innerHTML = 'Изображение успешно загружено и привязано к карте!';
+                        previewContainer.appendChild(successMsg);
+
+                        // Через 3 секунды удаляем сообщение об успехе
+                        setTimeout(() => {
+                            successMsg.remove();
+                        }, 3000);
+
                         // Обновляем URL изображения и предпросмотр
                         document.getElementById('edit-card-image').value = data.image_url;
                         updateImagePreview(data.image_url);
                     } else {
+                        // Удаляем сообщение о загрузке
+                        const loadingMsg = document.getElementById('image-loading-message');
+                        if (loadingMsg) loadingMsg.remove();
+
                         alert(`Ошибка при загрузке изображения: ${data.detail || 'Неизвестная ошибка'}`);
                     }
                 })
                 .catch(error => {
+                    // Удаляем сообщение о загрузке
+                    const loadingMsg = document.getElementById('image-loading-message');
+                    if (loadingMsg) loadingMsg.remove();
+
                     alert(`Ошибка при загрузке изображения: ${error.message}`);
                 })
                 .finally(() => {
                     // Восстанавливаем кнопку
                     uploadBtn.disabled = false;
-                    uploadBtn.textContent = originalBtnText;
+                    uploadBtn.innerHTML = originalBtnText;
 
                     // Сбрасываем выбор файла
                     event.target.value = '';
                 });
-            });
+        });
 
-            // Сохранение отредактированной карты
-            document.getElementById('save-card-btn').addEventListener('click', function() {
-                const cardId = document.getElementById('edit-card-id').value;
-                const name = document.getElementById('edit-card-name').value;
-                const description = document.getElementById('edit-card-description').value;
-                const upright_meaning = document.getElementById('edit-card-upright').value;
-                const reversed_meaning = document.getElementById('edit-card-reversed').value;
-                const image_url = document.getElementById('edit-card-image').value;
+        // Сохранение отредактированной карты
+        document.getElementById('save-card-btn').addEventListener('click', function () {
+            const cardId = document.getElementById('edit-card-id').value;
+            const name = document.getElementById('edit-card-name').value;
+            const description = document.getElementById('edit-card-description').value;
+            const upright_meaning = document.getElementById('edit-card-upright').value;
+            const reversed_meaning = document.getElementById('edit-card-reversed').value;
+            const image_url = document.getElementById('edit-card-image').value;
 
-                fetch(`/api/card/${cardId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-API-Key': 'dev_api_key'
-                    },
-                    body: JSON.stringify({ 
-                        id: parseInt(cardId),
-                        name: name,
-                        description: description,
-                        upright_meaning: upright_meaning,
-                        reversed_meaning: reversed_meaning,
-                        image_url: image_url
-                    })
+            fetch(`/api/card/${cardId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': 'dev_api_key'
+                },
+                body: JSON.stringify({
+                    id: parseInt(cardId),
+                    name: name,
+                    description: description,
+                    upright_meaning: upright_meaning,
+                    reversed_meaning: reversed_meaning,
+                    image_url: image_url
                 })
+            })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -1240,25 +1707,26 @@
                 .catch(error => {
                     alert(`Ошибка при сохранении карты: ${error.message}`);
                 });
-            });
-
-            // Добавляем обработчики событий для кнопок редактирования карт
-            document.querySelector('#tarot-cards-tab').addEventListener('shown.bs.tab', function(e) {
-                loadTarotCards();
-
-                // Добавляем делегирование событий для кнопок редактирования карт
-                document.getElementById('card-list').addEventListener('click', function(e) {
-                    if (e.target.classList.contains('edit-card-btn')) {
-                        const cardId = e.target.dataset.id;
-                        openEditCardModal(cardId);
-                    }
-                });
-            });
-
-            window.loadBotTexts = loadBotTexts;
-            window.loadTarotCards = loadTarotCards;
-            window.openEditCardModal = openEditCardModal;
         });
-    </script>
+
+        // Добавляем обработчики событий для кнопок редактирования карт
+        document.querySelector('#tarot-cards-tab').addEventListener('shown.bs.tab', function (e) {
+            loadTarotCards();
+
+            // Добавляем делегирование событий для кнопок редактирования карт
+            document.getElementById('card-list').addEventListener('click', function (e) {
+                if (e.target.classList.contains('edit-card-btn')) {
+                    const cardId = e.target.dataset.id;
+                    openEditCardModal(cardId);
+                }
+            });
+        });
+
+        window.loadBotTexts = loadBotTexts;
+        window.loadTarotCards = loadTarotCards;
+        window.loadButtons = loadButtons;
+        window.openEditCardModal = openEditCardModal;
+    });
+</script>
 </body>
 </html>
