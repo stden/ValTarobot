@@ -32,8 +32,9 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.debug(f"User in database: {db_user.id} ({db_user.username})")
         
         keyboard = [
-            [InlineKeyboardButton(get_text(session, "btn_daily"), callback_data="daily")],
-            [InlineKeyboardButton(get_text(session, "btn_custom"), callback_data="custom")]
+            [InlineKeyboardButton(get_text(session, "btn_ask_question"), callback_data="ask_question")],
+            [InlineKeyboardButton(get_text(session, "btn_history"), callback_data="history")],
+            [InlineKeyboardButton(get_text(session, "btn_subscription"), callback_data="subscription")]
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
         
@@ -142,7 +143,48 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     message = ""
     with get_db_session() as session:
-        if query.data == "daily":
+        if query.data == "ask_question":
+            # Prompt user to ask a question
+            await query.edit_message_text(get_text(session, "openai_question_prompt"))
+            return
+        
+        elif query.data == "history":
+            # Simulate /history command
+            user = update.effective_user
+            db_user = get_or_create_user(session, user)
+            readings = get_user_history(session, db_user)
+            
+            if not readings:
+                await query.edit_message_text(
+                    get_text(session, "history_empty")
+                )
+                return
+            
+            message = get_text(session, "history_header")
+            
+            for i, reading in enumerate(readings, 1):
+                layout_key = f"layout_{reading.layout_type}"
+                layout_name = get_text(session, layout_key)
+                date_str = reading.timestamp.strftime("%Y-%m-%d %H:%M")
+                
+                entry_text = get_text(session, "history_entry_format", num=i, layout=layout_name, date=date_str)
+                message += entry_text
+                
+                if i >= 10:  # Limit to 10 readings
+                    break
+            
+            await query.edit_message_text(
+                message,
+                parse_mode="Markdown"
+            )
+            return
+        
+        elif query.data == "subscription":
+            # Handle subscription logic
+            await query.edit_message_text("Функция оплаты и подписок находится в разработке.")
+            return
+        
+        elif query.data == "daily":
             # Simulate /daily command
             context.user_data["simulate_command"] = "daily"
             await query.edit_message_text(get_text(session, "getting_daily"))
