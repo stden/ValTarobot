@@ -24,6 +24,13 @@ from config import AWS_REGION, ENVIRONMENT, DYNAMODB_HOST, TABLE_PREFIX
 # Импортируем менеджер базы данных
 from db import DynamoDBManager
 
+# Настраиваем подключение к DynamoDB
+if ENVIRONMENT != 'test':
+    from config import AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+    os.environ['AWS_ACCESS_KEY_ID'] = AWS_ACCESS_KEY_ID
+    os.environ['AWS_SECRET_ACCESS_KEY'] = AWS_SECRET_ACCESS_KEY
+    os.environ['AWS_DEFAULT_REGION'] = AWS_REGION
+
 # Настройки подключения к DynamoDB
 REGION = AWS_REGION  # Северная Европа (Стокгольм)
 ENVIRONMENT = ENVIRONMENT
