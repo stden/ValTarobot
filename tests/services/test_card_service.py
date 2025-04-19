@@ -33,6 +33,7 @@ def mock_user_model():
     user.telegram_id = 123456789
     user.last_reading_date = None
     user.can_read_daily = True
+    user.save = MagicMock()
     return user
 
 
@@ -111,16 +112,16 @@ def test_get_daily_card_already_read(mock_user_model):
     # Set up the mock user to have already read today
     mock_user_model.can_read_daily = False
 
-    # Mock the UserModel.get method
-    with patch('services.card_service.UserModel.get') as mock_get_user:
-        # Set up the mock to return the sample user
-        mock_get_user.return_value = mock_user_model
-
+    # Mock the UserModel.get static method - need to patch the class
+    with patch('services.card_service.UserModel') as MockUserModelClass:
+        # Create a mock for the get method
+        MockUserModelClass.get = MagicMock(return_value=mock_user_model)
+        
         # Call the function
         result = get_daily_card(123456789)
 
         # Check that the mock was called
-        mock_get_user.assert_called_once_with(123456789)
+        MockUserModelClass.get.assert_called_once_with(123456789)
 
         # Check that None was returned
         assert result is None
@@ -128,16 +129,16 @@ def test_get_daily_card_already_read(mock_user_model):
 
 def test_check_daily_card_availability_available(mock_user_model):
     """Test the check_daily_card_availability function when a card is available."""
-    # Mock the UserModel.get method
-    with patch('services.card_service.UserModel.get') as mock_get_user:
-        # Set up the mock to return a sample user with no last_reading_date
-        mock_get_user.return_value = mock_user_model
+    # Mock the UserModel.get static method - need to patch the class
+    with patch('services.card_service.UserModel') as MockUserModelClass:
+        # Create a mock for the get method
+        MockUserModelClass.get = MagicMock(return_value=mock_user_model)
 
         # Call the function
         can_read, time_until = check_daily_card_availability(123456789)
 
         # Check that the mock was called
-        mock_get_user.assert_called_once_with(123456789)
+        MockUserModelClass.get.assert_called_once_with(123456789)
 
         # Check the returned values
         assert can_read is True
@@ -150,16 +151,16 @@ def test_check_daily_card_availability_unavailable(mock_user_model):
     now = datetime.now(timezone.utc)
     mock_user_model.last_reading_date = now - timedelta(hours=12)  # 12 hours ago
 
-    # Mock the UserModel.get method
-    with patch('services.card_service.UserModel.get') as mock_get_user:
-        # Set up the mock to return the sample user
-        mock_get_user.return_value = mock_user_model
+    # Mock the UserModel.get static method - need to patch the class
+    with patch('services.card_service.UserModel') as MockUserModelClass:
+        # Create a mock for the get method
+        MockUserModelClass.get = MagicMock(return_value=mock_user_model)
 
         # Call the function
         can_read, time_until = check_daily_card_availability(123456789)
 
         # Check that the mock was called
-        mock_get_user.assert_called_once_with(123456789)
+        MockUserModelClass.get.assert_called_once_with(123456789)
 
         # Check the returned values
         assert can_read is False

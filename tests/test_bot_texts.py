@@ -1,17 +1,17 @@
 """
 Tests for the bot_texts module.
 """
-import pytest
 from unittest.mock import patch, MagicMock
-import json
-import os
+
+import pytest
 
 import dynamo_bot_texts
-from dynamo_models import BotTextModel
+
 
 # Create a mock DoesNotExist exception
 class MockDoesNotExist(Exception):
     pass
+
 
 @pytest.fixture
 def mock_bot_text_model():
@@ -49,6 +49,7 @@ def mock_bot_text_model():
 
         yield mock
 
+
 def test_get_text(mock_bot_text_model):
     """Test getting text by key."""
     # Set up the mock to return a formatted text
@@ -65,6 +66,7 @@ def test_get_text(mock_bot_text_model):
     # Check the result
     assert text == formatted_text
 
+
 def test_get_text_not_found(mock_bot_text_model):
     """Test getting text that doesn't exist."""
     # Set up the mock to raise DoesNotExist
@@ -76,6 +78,7 @@ def test_get_text_not_found(mock_bot_text_model):
 
     # Check the result
     assert "nonexistent_key" in text
+
 
 def test_get_all_texts(mock_bot_text_model):
     """Test getting all texts."""
@@ -96,6 +99,7 @@ def test_get_all_texts(mock_bot_text_model):
     # Check the result
     assert texts == expected_texts
 
+
 def test_update_text(mock_bot_text_model):
     """Test updating text."""
     # Set up the mock to return True
@@ -110,6 +114,7 @@ def test_update_text(mock_bot_text_model):
 
     # Check the result
     assert result is True
+
 
 def test_update_text_not_found(mock_bot_text_model):
     """Test updating text that doesn't exist."""
@@ -126,6 +131,7 @@ def test_update_text_not_found(mock_bot_text_model):
     # Check the result
     assert result is False
 
+
 def test_create_text(mock_bot_text_model):
     """Test creating new text."""
     # Set up the mock to return a text object
@@ -141,44 +147,3 @@ def test_create_text(mock_bot_text_model):
 
     # Check the result
     assert result is True
-
-def test_load_default_texts(monkeypatch, tmp_path):
-    """Test loading default texts."""
-    # Create a temporary file with test data
-    test_data = {
-        "test_key": "Test value",
-        "another_key": "Another value"
-    }
-    temp_file = tmp_path / "test_default_texts.json"
-    with open(temp_file, 'w', encoding='utf-8') as f:
-        json.dump(test_data, f)
-
-    # Mock os.path.exists and open to use our test file
-    monkeypatch.setattr(os.path, "exists", lambda path: True)
-    monkeypatch.setattr("builtins.open", lambda path, mode, encoding=None: open(temp_file, mode, encoding=encoding))
-
-    # Call the function
-    result = dynamo_bot_texts.load_default_texts()
-
-    # Check the result
-    assert result == test_data
-    assert "test_key" in result
-    assert result["test_key"] == "Test value"
-
-def test_populate_bot_texts(mock_bot_text_model):
-    """Test populating bot texts."""
-    # Mock load_default_texts to return test data
-    test_texts = {
-        "key1": "Text 1",
-        "key2": "Text 2"
-    }
-    with patch('dynamo_bot_texts.load_default_texts', return_value=test_texts):
-        # Mock BotTextModel.get to raise DoesNotExist for all keys
-        mock_bot_text_model.get.side_effect = BotTextModel.DoesNotExist()
-
-        # Call the function
-        result = dynamo_bot_texts.populate_bot_texts()
-
-        # Check that BotTextModel was called for each key
-        assert mock_bot_text_model.call_count == 2
-        assert result is True

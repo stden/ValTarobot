@@ -54,10 +54,19 @@ def generate_reading_interpretation(
     """
     try:
         # Import here to avoid circular imports
-        from gpt_handler import generate_reading_interpretation as gpt_generate_reading_interpretation
+        from gpt_handler import interpret_tarot_reading
+        
+        # Convert card data to the format expected by interpret_tarot_reading
+        cards_info = []
+        for card in cards:
+            cards_info.append({
+                'name': card.get('name', 'Unknown card'),
+                'position': card.get('position', 'Unknown position'),
+                'reversed': card.get('is_reversed', False)
+            })
         
         # Get the interpretation from OpenAI
-        interpretation = gpt_generate_reading_interpretation(cards, layout_type, question)
+        interpretation = interpret_tarot_reading(cards_info, question)
         
         return interpretation
     except Exception as e:

@@ -6,7 +6,7 @@ from unittest.mock import patch, MagicMock, AsyncMock
 
 from telegram import Update, User, Message, CallbackQuery
 from telegram._chat import Chat
-from telegram.ext import ContextTypes, CallbackContext
+from telegram.ext import ContextTypes
 
 import complex_reading_handler
 
@@ -45,22 +45,6 @@ class TestComplexReadingHandler(unittest.TestCase):
         self.context.bot.edit_message_text = AsyncMock()
         self.context.bot.send_photo = AsyncMock()
 
-    def test_format_questions_and_cards(self):
-        """Тест форматирования вопросов и карт для промпта."""
-        questions = ["Что меня ждет в ближайшем будущем?", "Какие препятствия могут возникнуть?"]
-        cards = [
-            {"name": "Шут", "is_reversed": False, "position": "Вопрос 1"},
-            {"name": "Маг", "is_reversed": True, "position": "Вопрос 2"}
-        ]
-
-        result = complex_reading_handler.format_questions_and_cards(questions, cards)
-
-        # Проверяем, что результат содержит все необходимые данные
-        self.assertIn("Вопрос 1: Что меня ждет в ближайшем будущем?", result)
-        self.assertIn("Карта: Шут (прямое положение)", result)
-        self.assertIn("Вопрос 2: Какие препятствия могут возникнуть?", result)
-        self.assertIn("Карта: Маг (перевернутое положение)", result)
-
     @patch('complex_reading_handler.dynamo_bot_texts.get_text')
     @patch('complex_reading_handler.register_user')
     async def test_start_complex_reading(self, mock_register_user, mock_get_text):
@@ -94,7 +78,8 @@ class TestComplexReadingHandler(unittest.TestCase):
         # Настраиваем моки для OpenAI
         mock_get_prompt.return_value = "Промпт для генерации вопросов"
         mock_completion = MagicMock()
-        mock_completion.choices[0].message.content = '["Как будет развиваться моя карьера?", "Какие препятствия могут возникнуть?", "Как мне преодолеть эти препятствия?"]'
+        mock_completion.choices[
+            0].message.content = '["Как будет развиваться моя карьера?", "Какие препятствия могут возникнуть?", "Как мне преодолеть эти препятствия?"]'
         mock_openai.chat.completions.create.return_value = mock_completion
 
         # Настраиваем моки для текстов

@@ -51,7 +51,7 @@ SAMPLE_CARDS = [
 def test_enhance_card_meaning():
     """Test the enhance_card_meaning function."""
     # Mock the gpt_handler.enhance_card_meaning function
-    with patch('services.openai_service.gpt_enhance_card_meaning') as mock_enhance:
+    with patch('gpt_handler.enhance_card_meaning') as mock_enhance:
         # Set up the mock to return an enhanced meaning
         enhanced_meaning = "This is an enhanced meaning for The Fool card."
         mock_enhance.return_value = enhanced_meaning
@@ -76,7 +76,7 @@ def test_enhance_card_meaning():
 def test_enhance_card_meaning_error():
     """Test the enhance_card_meaning function when an error occurs."""
     # Mock the gpt_handler.enhance_card_meaning function to raise an exception
-    with patch('services.openai_service.gpt_enhance_card_meaning') as mock_enhance:
+    with patch('gpt_handler.enhance_card_meaning') as mock_enhance:
         mock_enhance.side_effect = Exception("OpenAI API error")
         
         # Call the function
@@ -98,11 +98,11 @@ def test_enhance_card_meaning_error():
 
 def test_generate_reading_interpretation():
     """Test the generate_reading_interpretation function."""
-    # Mock the gpt_handler.generate_reading_interpretation function
-    with patch('services.openai_service.gpt_generate_reading_interpretation') as mock_generate:
+    # Mock the gpt_handler.interpret_tarot_reading function
+    with patch('gpt_handler.interpret_tarot_reading') as mock_interpret:
         # Set up the mock to return an interpretation
         interpretation = "This is an interpretation of the reading."
-        mock_generate.return_value = interpretation
+        mock_interpret.return_value = interpretation
         
         # Call the function
         result = generate_reading_interpretation(
@@ -111,21 +111,22 @@ def test_generate_reading_interpretation():
             question="What does my future hold?"
         )
         
-        # Check that the mock was called with the correct arguments
-        mock_generate.assert_called_once_with(
-            SAMPLE_CARDS,
-            "three",
-            "What does my future hold?"
-        )
+        # Check that the mock was called with the converted card data
+        expected_cards_info = [
+            {'name': 'The Fool', 'position': 'past', 'reversed': False},
+            {'name': 'The Magician', 'position': 'present', 'reversed': True},
+            {'name': 'The High Priestess', 'position': 'future', 'reversed': False}
+        ]
+        mock_interpret.assert_called_once_with(expected_cards_info, "What does my future hold?")
         
         # Check the returned value
         assert result == interpretation
 
 def test_generate_reading_interpretation_error():
     """Test the generate_reading_interpretation function when an error occurs."""
-    # Mock the gpt_handler.generate_reading_interpretation function to raise an exception
-    with patch('services.openai_service.gpt_generate_reading_interpretation') as mock_generate:
-        mock_generate.side_effect = Exception("OpenAI API error")
+    # Mock the gpt_handler.interpret_tarot_reading function to raise an exception
+    with patch('gpt_handler.interpret_tarot_reading') as mock_interpret:
+        mock_interpret.side_effect = Exception("OpenAI API error")
         
         # Mock the generate_simple_interpretation function
         with patch('services.openai_service.generate_simple_interpretation') as mock_simple:
@@ -140,12 +141,8 @@ def test_generate_reading_interpretation_error():
                 question="What does my future hold?"
             )
             
-            # Check that the mocks were called with the correct arguments
-            mock_generate.assert_called_once_with(
-                SAMPLE_CARDS,
-                "three",
-                "What does my future hold?"
-            )
+            # Check that the mocks were called
+            mock_interpret.assert_called_once()
             mock_simple.assert_called_once_with(SAMPLE_CARDS, "three")
             
             # Check the returned value
