@@ -97,6 +97,10 @@ def setup_mock_aws():
         mock_moto = MagicMock()
         sys.modules['moto'] = mock_moto
         sys.modules['moto.dynamodb'] = MagicMock()
+    
+    # Mock для stripe
+    mock_stripe = MagicMock()
+    sys.modules['stripe'] = mock_stripe
 
 # Автоматически настраиваем mock при импорте
 setup_mock_aws()
