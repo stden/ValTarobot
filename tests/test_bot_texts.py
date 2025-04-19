@@ -1,195 +1,184 @@
 """
-Тесты для модуля bot_texts, отвечающего за работу с текстами бота.
+Tests for the bot_texts module.
 """
+import pytest
+from unittest.mock import patch, MagicMock
 import json
 import os
-import unittest
-from unittest.mock import patch, MagicMock, mock_open
 
-import bot_texts
-from models import BotText
+import dynamo_bot_texts
+from dynamo_models import BotTextModel
 
+# Create a mock DoesNotExist exception
+class MockDoesNotExist(Exception):
+    pass
 
-class TestBotTexts(unittest.TestCase):
-    """Тесты для функций модуля bot_texts."""
+@pytest.fixture
+def mock_bot_text_model():
+    """Mock for BotTextModel."""
+    with patch('dynamo_models.BotTextModel') as mock:
+        # Set up DoesNotExist as a class attribute
+        mock.DoesNotExist = MockDoesNotExist
 
-    def setUp(self):
-        """Подготовка окружения для тестов."""
-        # Мокируем сессию базы данных
-        self.session_mock = MagicMock()
+        # Mock exists method
+        mock.exists.return_value = True
 
-        # Мокируем DEFAULT_BOT_TEXTS_FILE
-        self.default_texts_file_patcher = patch('bot_texts.DEFAULT_BOT_TEXTS_FILE', 'test_default_texts.json')
-        self.default_texts_file_patcher.start()
+        # Create a mock text object
+        text_obj = MagicMock()
+        text_obj.key = "test_key"
+        text_obj.text = "Test text {param}"
+        text_obj.description = "Test description"
 
-        # Мокируем logger
-        self.logger_patcher = patch('bot_texts.logger')
-        self.mock_logger = self.logger_patcher.start()
+        # Mock get method to return the text object
+        mock.get.return_value = text_obj
 
-    def tearDown(self):
-        """Очистка после тестов."""
-        self.default_texts_file_patcher.stop()
-        self.logger_patcher.stop()
+        # Mock get_text method
+        mock.get_text.return_value = "Test text value"
 
-    def test_load_default_texts(self):
-        """Тест загрузки текстов по умолчанию."""
-        # Подготавливаем тестовые данные
-        test_texts = {
-            "start_command": "Привет! Я бот для таро.",
-            "help_command": "Вот как я могу помочь."
-        }
-
-        # Мокируем проверку существования файла - файл существует
-        with patch('os.path.exists', return_value=True):
-            # Патчим константу с путем к файлу
-            with patch.object(bot_texts, 'DEFAULT_BOT_TEXTS_FILE', 'test_default_texts.json'):
-                # Мокируем открытие файла с тестовыми данными
-                with patch('builtins.open', mock_open(read_data=json.dumps(test_texts))) as mock_file:
-                    result = bot_texts.load_default_texts()
-
-                    # Проверяем результат
-                    self.assertEqual(result, test_texts)
-                    mock_file.assert_called_with('test_default_texts.json', 'r', encoding='utf-8')
-
-    def test_load_default_texts_file_not_exists(self):
-        """Тест создания файла с текстами, если он не существует."""
-        # Мокируем проверку существования файла - файл не существует
-        with patch('os.path.exists', return_value=False):
-            # Патчим константу с путем к файлу
-            with patch.object(bot_texts, 'DEFAULT_BOT_TEXTS_FILE', 'test_default_texts.json'):
-                # Мокируем открытие файла для записи
-                with patch('builtins.open', mock_open()) as mock_file:
-                    # Также подменим функцию json.dump
-                    with patch('json.dump') as mock_json_dump:
-                        result = bot_texts.load_default_texts()
-
-                        # Проверяем, что файл был открыт для записи
-                        mock_file.assert_called_with('test_default_texts.json', 'w', encoding='utf-8')
-                        # Проверяем, что json.dump был вызван
-                        mock_json_dump.assert_called_once()
-                        # В этой реализации всегда возвращаются default_texts 
-                        self.assertIsInstance(result, dict)
-
-    def test_populate_bot_texts(self):
-        """Тест заполнения базы данных текстами бота."""
-        # Подготавливаем тестовые данные
-        test_texts = {
-            "start_command": "Привет! Я бот для таро.",
-            "help_command": "Вот как я могу помочь."
-        }
-
-        # Мокируем загрузку текстов по умолчанию
-        with patch('bot_texts.load_default_texts', return_value=test_texts):
-            # Мокируем запрос к базе данных
-            self.session_mock.query.return_value.filter_by.return_value.first.return_value = None
-
-            # Вызываем тестируемую функцию
-            bot_texts.populate_bot_texts(self.session_mock)
-
-            # Проверяем, что тексты были добавлены в базу данных
-            self.assertEqual(self.session_mock.add.call_count, 2)
-            self.session_mock.commit.assert_called_once()
-
-    def test_populate_bot_texts_existing(self):
-        """Тест случая, когда тексты уже существуют в базе данных."""
-        # Подготавливаем тестовые данные
-        test_texts = {
-            "start_command": "Привет! Я бот для таро.",
-            "help_command": "Вот как я могу помочь."
-        }
-
-        # Мокируем загрузку текстов по умолчанию
-        with patch('bot_texts.load_default_texts', return_value=test_texts):
-            # Мокируем запрос к базе данных - тексты уже существуют
-            self.session_mock.query.return_value.filter_by.return_value.first.return_value = MagicMock()
-
-            # Вызываем тестируемую функцию
-            bot_texts.populate_bot_texts(self.session_mock)
-
-            # Проверяем, что тексты не были добавлены в базу данных
-            # В новой реализации session.commit() всегда вызывается в конце функции
-            self.session_mock.add.assert_not_called()
-
-    def test_get_text(self):
-        """Тест получения текста из базы данных."""
-        # Мокируем запрос к базе данных
-        mock_text = MagicMock()
-        mock_text.text = "Привет, {username}!"
-        self.session_mock.query.return_value.filter_by.return_value.first.return_value = mock_text
-
-        # Вызываем тестируемую функцию
-        result = bot_texts.get_text(self.session_mock, "greeting", username="Пользователь")
-
-        # Проверяем результат
-        self.assertEqual(result, "Привет, Пользователь!")
-        self.session_mock.query.assert_called_once_with(BotText)
-        self.session_mock.query.return_value.filter_by.assert_called_once_with(key="greeting")
-
-    def test_get_text_not_found(self):
-        """Тест случая, когда текст не найден в базе данных."""
-        # Мокируем запрос к базе данных - текст не найден
-        self.session_mock.query.return_value.filter_by.return_value.first.return_value = None
-
-        # Вызываем тестируемую функцию
-        result = bot_texts.get_text(self.session_mock, "nonexistent_key")
-
-        # Проверяем результат - должен быть возвращен сообщение об отсутствии текста
-        self.assertEqual(result, "[текст не найден: nonexistent_key]")
-
-    def test_get_all_texts(self):
-        """Тест получения всех текстов из базы данных."""
-        # Создаем мок-объекты для текстов
-        mock_text1 = MagicMock()
-        mock_text1.key = "key1"
-        mock_text1.text = "Text 1"
-
-        mock_text2 = MagicMock()
-        mock_text2.key = "key2"
-        mock_text2.text = "Text 2"
-
-        # Мокируем запрос к базе данных
-        self.session_mock.query.return_value.all.return_value = [mock_text1, mock_text2]
-
-        # Вызываем тестируемую функцию
-        result = bot_texts.get_all_texts(self.session_mock)
-
-        # Проверяем результат
-        expected = {
+        # Mock get_all_texts method
+        mock.get_all_texts.return_value = {
             "key1": "Text 1",
             "key2": "Text 2"
         }
-        self.assertEqual(result, expected)
-        self.session_mock.query.assert_called_once_with(BotText)
 
-    def test_update_text(self):
-        """Тест обновления текста в базе данных."""
-        # Создаем мок-объект для текста
-        mock_text = MagicMock()
-        mock_text.text = "Старый текст"
+        # Mock update_text method
+        mock.update_text.return_value = True
 
-        # Мокируем запрос к базе данных
-        self.session_mock.query.return_value.filter_by.return_value.first.return_value = mock_text
+        # Mock create_text method
+        mock.create_text.return_value = text_obj
 
-        # Вызываем тестируемую функцию
-        result = bot_texts.update_text(self.session_mock, "test_key", "Новый текст")
+        yield mock
 
-        # Проверяем результат
-        self.assertTrue(result)
-        self.assertEqual(mock_text.text, "Новый текст")
-        self.session_mock.commit.assert_called_once()
+def test_get_text(mock_bot_text_model):
+    """Test getting text by key."""
+    # Set up the mock to return a formatted text
+    formatted_text = "Test text value with param"
+    mock_bot_text_model.get_text.return_value = formatted_text
 
-    def test_update_text_not_found(self):
-        """Тест случая, когда обновляемый текст не найден в базе данных."""
-        # Мокируем запрос к базе данных - текст не найден
-        self.session_mock.query.return_value.filter_by.return_value.first.return_value = None
+    # Call the function
+    with patch('dynamo_bot_texts.BotTextModel', mock_bot_text_model):
+        text = dynamo_bot_texts.get_text("test_key", param="value")
 
-        # Вызываем тестируемую функцию
-        result = bot_texts.update_text(self.session_mock, "nonexistent_key", "Новый текст")
+    # Check that the mock was called correctly
+    mock_bot_text_model.get_text.assert_called_once_with("test_key", param="value")
 
-        # Проверяем результат
-        self.assertFalse(result)
-        self.session_mock.commit.assert_not_called()
+    # Check the result
+    assert text == formatted_text
 
+def test_get_text_not_found(mock_bot_text_model):
+    """Test getting text that doesn't exist."""
+    # Set up the mock to raise DoesNotExist
+    mock_bot_text_model.get_text.side_effect = MockDoesNotExist("Text not found")
 
-if __name__ == '__main__':
-    unittest.main()
+    # Call the function
+    with patch('dynamo_bot_texts.BotTextModel', mock_bot_text_model):
+        text = dynamo_bot_texts.get_text("nonexistent_key")
+
+    # Check the result
+    assert "nonexistent_key" in text
+
+def test_get_all_texts(mock_bot_text_model):
+    """Test getting all texts."""
+    # Set up the mock to return a dictionary of texts
+    expected_texts = {
+        "key1": "Text 1",
+        "key2": "Text 2"
+    }
+    mock_bot_text_model.get_all_texts.return_value = expected_texts
+
+    # Call the function
+    with patch('dynamo_bot_texts.BotTextModel', mock_bot_text_model):
+        texts = dynamo_bot_texts.get_all_texts()
+
+    # Check that the mock was called
+    mock_bot_text_model.get_all_texts.assert_called_once()
+
+    # Check the result
+    assert texts == expected_texts
+
+def test_update_text(mock_bot_text_model):
+    """Test updating text."""
+    # Set up the mock to return True
+    mock_bot_text_model.update_text.return_value = True
+
+    # Call the function
+    with patch('dynamo_bot_texts.BotTextModel', mock_bot_text_model):
+        result = dynamo_bot_texts.update_text("test_key", "New text")
+
+    # Check that the mock was called correctly
+    mock_bot_text_model.update_text.assert_called_once_with("test_key", "New text")
+
+    # Check the result
+    assert result is True
+
+def test_update_text_not_found(mock_bot_text_model):
+    """Test updating text that doesn't exist."""
+    # Set up the mock to return False
+    mock_bot_text_model.update_text.return_value = False
+
+    # Call the function
+    with patch('dynamo_bot_texts.BotTextModel', mock_bot_text_model):
+        result = dynamo_bot_texts.update_text("nonexistent_key", "New text")
+
+    # Check that the mock was called correctly
+    mock_bot_text_model.update_text.assert_called_once_with("nonexistent_key", "New text")
+
+    # Check the result
+    assert result is False
+
+def test_create_text(mock_bot_text_model):
+    """Test creating new text."""
+    # Set up the mock to return a text object
+    text_obj = MagicMock()
+    mock_bot_text_model.create_text.return_value = text_obj
+
+    # Call the function
+    with patch('dynamo_bot_texts.BotTextModel', mock_bot_text_model):
+        result = dynamo_bot_texts.create_text("new_key", "New text", "Description")
+
+    # Check that the mock was called correctly
+    mock_bot_text_model.create_text.assert_called_once_with("new_key", "New text", "Description")
+
+    # Check the result
+    assert result is True
+
+def test_load_default_texts(monkeypatch, tmp_path):
+    """Test loading default texts."""
+    # Create a temporary file with test data
+    test_data = {
+        "test_key": "Test value",
+        "another_key": "Another value"
+    }
+    temp_file = tmp_path / "test_default_texts.json"
+    with open(temp_file, 'w', encoding='utf-8') as f:
+        json.dump(test_data, f)
+
+    # Mock os.path.exists and open to use our test file
+    monkeypatch.setattr(os.path, "exists", lambda path: True)
+    monkeypatch.setattr("builtins.open", lambda path, mode, encoding=None: open(temp_file, mode, encoding=encoding))
+
+    # Call the function
+    result = dynamo_bot_texts.load_default_texts()
+
+    # Check the result
+    assert result == test_data
+    assert "test_key" in result
+    assert result["test_key"] == "Test value"
+
+def test_populate_bot_texts(mock_bot_text_model):
+    """Test populating bot texts."""
+    # Mock load_default_texts to return test data
+    test_texts = {
+        "key1": "Text 1",
+        "key2": "Text 2"
+    }
+    with patch('dynamo_bot_texts.load_default_texts', return_value=test_texts):
+        # Mock BotTextModel.get to raise DoesNotExist for all keys
+        mock_bot_text_model.get.side_effect = BotTextModel.DoesNotExist()
+
+        # Call the function
+        result = dynamo_bot_texts.populate_bot_texts()
+
+        # Check that BotTextModel was called for each key
+        assert mock_bot_text_model.call_count == 2
+        assert result is True
