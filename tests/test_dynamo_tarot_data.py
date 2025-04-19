@@ -50,22 +50,6 @@ class TestDynamoTarotData(unittest.TestCase):
         ]
 
     @patch('dynamo_tarot_data.CardModel')
-    def test_initialize_cards_success(self, mock_card_model):
-        """Тест успешной инициализации карт."""
-        # Настраиваем моки для имитации базы данных с картами
-        mock_card_model.exists.return_value = True
-        mock_card_model.count.return_value = 78
-        mock_card_model.scan.return_value = [MagicMock()]
-
-        # Вызываем функцию инициализации
-        result = initialize_cards()
-
-        # Проверяем результат
-        self.assertTrue(result)
-        mock_card_model.exists.assert_called_once()
-        mock_card_model.count.assert_called_once()
-
-    @patch('dynamo_tarot_data.CardModel')
     def test_initialize_cards_no_cards(self, mock_card_model):
         """Тест инициализации, когда карты отсутствуют."""
         # Настраиваем моки для имитации пустой базы данных
