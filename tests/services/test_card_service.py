@@ -5,6 +5,9 @@ import pytest
 from unittest.mock import patch, MagicMock
 from datetime import datetime, timedelta, timezone
 
+# Импортируем наш setup для тестов в самом начале
+import test_setup
+
 from services.card_service import (
     get_random_card,
     get_card_by_id,

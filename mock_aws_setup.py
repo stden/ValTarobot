@@ -9,6 +9,34 @@ from unittest.mock import MagicMock
 def setup_mock_aws():
     """Настраивает mock-объекты для AWS сервисов."""
     
+    # Mock для pynamodb.models
+    mock_model = MagicMock()
+    mock_model.Model = MagicMock
+    sys.modules['pynamodb.models'] = mock_model
+    
+    # Mock для pynamodb.attributes
+    mock_attrs = MagicMock()
+    sys.modules['pynamodb.attributes'] = mock_attrs
+    
+    # Mock для pynamodb
+    mock_pynamodb = MagicMock()
+    sys.modules['pynamodb'] = mock_pynamodb
+    sys.modules['pynamodb.connection'] = MagicMock()
+    sys.modules['pynamodb.connection.base'] = MagicMock()
+    sys.modules['pynamodb.constants'] = MagicMock()
+    sys.modules['pynamodb.indexes'] = MagicMock()
+    sys.modules['pynamodb.exceptions'] = MagicMock()
+    
+    # Mock для botocore
+    mock_botocore = MagicMock()
+    mock_botocore.exceptions = MagicMock()
+    mock_botocore.exceptions.ClientError = Exception
+    sys.modules['botocore'] = mock_botocore
+    sys.modules['botocore.client'] = MagicMock()
+    sys.modules['botocore.config'] = MagicMock()
+    sys.modules['botocore.session'] = MagicMock()
+    sys.modules['botocore.exceptions'] = mock_botocore.exceptions
+    
     # Mock для boto3
     mock_boto3 = MagicMock()
     
@@ -60,11 +88,6 @@ def setup_mock_aws():
     mock_type_serializer = MagicMock()
     sys.modules['boto3.dynamodb.types'].TypeDeserializer = mock_type_deserializer
     sys.modules['boto3.dynamodb.types'].TypeSerializer = mock_type_serializer
-    
-    # Mock botocore
-    sys.modules['botocore'] = MagicMock()
-    sys.modules['botocore.exceptions'] = MagicMock()
-    sys.modules['botocore.exceptions'].ClientError = Exception
     
     # Mock moto для тестов, которые его используют
     try:
