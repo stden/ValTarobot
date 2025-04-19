@@ -1,19 +1,17 @@
 """
 Конфигурация pytest для тестирования бота.
+Настраивает mock для AWS перед всеми тестами.
 """
 
 import os
 import sys
 import pytest
+from unittest.mock import MagicMock, AsyncMock
 
 # Добавляем директорию проекта в sys.path
 project_root = os.path.dirname(os.path.abspath(__file__))
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
-
-# Настраиваем mock для AWS перед импортом модулей
-from mock_aws_setup import setup_mock_aws
-setup_mock_aws()
 
 # Устанавливаем переменные окружения для тестов
 os.environ['ENVIRONMENT'] = 'test'
@@ -21,6 +19,9 @@ os.environ['AWS_REGION'] = 'eu-north-1'
 os.environ['AWS_ACCESS_KEY_ID'] = 'test'
 os.environ['AWS_SECRET_ACCESS_KEY'] = 'test'
 os.environ['TABLE_PREFIX'] = 'Test-'
+
+# Применяем mock AWS перед импортом других модулей
+import mock_aws_setup  # Импортируем напрямую - он автоматически применяет mock
 
 # Импортируем legacy интерфейсы
 from legacy_interfaces import Base, get_db_session, init_db
@@ -41,8 +42,6 @@ def init_test_db():
 @pytest.fixture
 def mock_telegram_update(monkeypatch):
     """Mock для Telegram update объекта."""
-    from unittest.mock import MagicMock, AsyncMock
-    
     update = MagicMock()
     update.effective_user = MagicMock()
     update.effective_user.id = 12345
@@ -59,8 +58,6 @@ def mock_telegram_update(monkeypatch):
 @pytest.fixture
 def mock_telegram_context(monkeypatch):
     """Mock для Telegram context объекта."""
-    from unittest.mock import MagicMock, AsyncMock
-    
     context = MagicMock()
     context.bot = MagicMock()
     context.bot.send_message = AsyncMock()
