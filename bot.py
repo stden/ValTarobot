@@ -3,6 +3,7 @@ import os
 from telegram.ext import ApplicationBuilder, Application
 from config import BOT_TOKEN
 from dynamo_models import init_dynamodb
+from db import DynamoDBManager
 from dynamo_tarot_data import initialize_cards
 from dynamo_bot_texts import populate_bot_texts, get_text
 
@@ -20,8 +21,15 @@ LOCK_FILE = "tarot_bot.lock"
 def initialize_database():
     """Initialize database with cards and texts."""
     try:
-        # Initialize DynamoDB
-        init_dynamodb()
+        # Инициализируем DynamoDB через централизованный менеджер
+        DynamoDBManager.init_db()
+        
+        # Создаем таблицы, если они не существуют
+        tables_created = DynamoDBManager.create_tables()
+        
+        # Загружаем первоначальные данные, если созданы новые таблицы
+        if tables_created > 0:
+            DynamoDBManager.populate_default_data()
 
         # Загружаем карты Таро
         cards_ready = initialize_cards()

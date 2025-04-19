@@ -3,11 +3,12 @@
 Скрипт для экспорта всех таблиц DynamoDB в JSON-файлы.
 Используйте этот скрипт для создания резервных копий данных DynamoDB.
 """
-import os
 import json
 import logging
-import boto3
+import os
 from datetime import datetime
+
+import boto3
 
 # Настройка логирования
 logging.basicConfig(
@@ -26,6 +27,7 @@ DYNAMODB_TABLE_PREFIX = os.environ.get('DYNAMODB_TABLE_PREFIX', 'Tarot-')
 # Директория для хранения дампов
 DUMP_DIR = 'dynamodb_dumps'
 
+
 def get_dynamodb_client():
     """
     Создает и возвращает клиент DynamoDB.
@@ -36,18 +38,14 @@ def get_dynamodb_client():
     kwargs = {}
     if AWS_DYNAMODB_ENDPOINT:
         kwargs['endpoint_url'] = AWS_DYNAMODB_ENDPOINT
-    
-    if AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY:
-        return boto3.client(
-            'dynamodb',
-            aws_access_key_id=AWS_ACCESS_KEY_ID,
-            aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
-            region_name=AWS_REGION,
-            **kwargs
-        )
-    else:
-        # Использовать настройки по умолчанию или из профиля
-        return boto3.client('dynamodb', region_name=AWS_REGION, **kwargs)
+    return boto3.client(
+        'dynamodb',
+        aws_access_key_id=AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+        region_name=AWS_REGION,
+        **kwargs
+    )
+
 
 def get_dynamodb_resource():
     """
@@ -59,7 +57,7 @@ def get_dynamodb_resource():
     kwargs = {}
     if AWS_DYNAMODB_ENDPOINT:
         kwargs['endpoint_url'] = AWS_DYNAMODB_ENDPOINT
-    
+
     if AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY:
         return boto3.resource(
             'dynamodb',
@@ -71,6 +69,7 @@ def get_dynamodb_resource():
     else:
         # Использовать настройки по умолчанию или из профиля
         return boto3.resource('dynamodb', region_name=AWS_REGION, **kwargs)
+
 
 def get_all_tables(dynamodb_client):
     """
@@ -84,20 +83,21 @@ def get_all_tables(dynamodb_client):
     """
     response = dynamodb_client.list_tables()
     tables = response.get('TableNames', [])
-    
+
     # Если список неполный (есть маркер пагинации), продолжаем запрашивать таблицы
     while 'LastEvaluatedTableName' in response:
         response = dynamodb_client.list_tables(
             ExclusiveStartTableName=response['LastEvaluatedTableName']
         )
         tables.extend(response.get('TableNames', []))
-    
+
     # Фильтруем таблицы по префиксу, если указан
     if DYNAMODB_TABLE_PREFIX:
         tables = [table for table in tables if table.startswith(DYNAMODB_TABLE_PREFIX)]
-    
+
     logger.info(f"Найдено {len(tables)} таблиц: {', '.join(tables)}")
     return tables
+
 
 def convert_dynamodb_item_to_python(item):
     """
@@ -136,8 +136,9 @@ def convert_dynamodb_item_to_python(item):
                 result[key] = [float(n) for n in value['NS']]
         elif 'BS' in value:  # Binary Set
             result[key] = value['BS']
-    
+
     return result
+
 
 def dump_table_to_json(table_name, dynamodb_client):
     """
@@ -151,12 +152,12 @@ def dump_table_to_json(table_name, dynamodb_client):
         str: Путь к созданному файлу
     """
     logger.info(f"Экспорт таблицы: {table_name}")
-    
+
     # Получаем все элементы таблицы
     items = []
     response = dynamodb_client.scan(TableName=table_name)
     items.extend(response.get('Items', []))
-    
+
     # Если список неполный (есть маркер пагинации), продолжаем сканирование
     while 'LastEvaluatedKey' in response:
         response = dynamodb_client.scan(
@@ -164,22 +165,23 @@ def dump_table_to_json(table_name, dynamodb_client):
             ExclusiveStartKey=response['LastEvaluatedKey']
         )
         items.extend(response.get('Items', []))
-    
+
     # Преобразуем элементы DynamoDB в обычные Python-объекты
     python_items = [convert_dynamodb_item_to_python(item) for item in items]
-    
+
     # Создаем директорию для дампов, если она не существует
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     dump_dir = f"{DUMP_DIR}/{timestamp}"
     os.makedirs(dump_dir, exist_ok=True)
-    
+
     # Записываем данные в JSON-файл
     filename = f"{dump_dir}/{table_name}.json"
     with open(filename, 'w', encoding='utf-8') as f:
         json.dump(python_items, f, ensure_ascii=False, indent=2)
-    
+
     logger.info(f"Экспортировано {len(python_items)} элементов в файл: {filename}")
     return filename
+
 
 def get_table_schema(table_name, dynamodb_client):
     """
@@ -195,6 +197,7 @@ def get_table_schema(table_name, dynamodb_client):
     response = dynamodb_client.describe_table(TableName=table_name)
     return response.get('Table', {})
 
+
 def export_table_schema(table_name, dynamodb_client, timestamp):
     """
     Экспортирует схему таблицы DynamoDB в JSON-файл.
@@ -208,21 +211,22 @@ def export_table_schema(table_name, dynamodb_client, timestamp):
         str: Путь к созданному файлу
     """
     logger.info(f"Экспорт схемы таблицы: {table_name}")
-    
+
     # Получаем схему таблицы
     schema = get_table_schema(table_name, dynamodb_client)
-    
+
     # Создаем директорию для схем, если она не существует
     schema_dir = f"{DUMP_DIR}/{timestamp}/schemas"
     os.makedirs(schema_dir, exist_ok=True)
-    
+
     # Записываем схему в JSON-файл
     filename = f"{schema_dir}/{table_name}_schema.json"
     with open(filename, 'w', encoding='utf-8') as f:
         json.dump(schema, f, ensure_ascii=False, indent=2)
-    
+
     logger.info(f"Схема таблицы экспортирована в файл: {filename}")
     return filename
+
 
 def dump_all_tables():
     """
@@ -232,28 +236,28 @@ def dump_all_tables():
         list: Список путей к созданным файлам
     """
     logger.info("Начало экспорта таблиц DynamoDB")
-    
+
     # Создаем клиент DynamoDB
     try:
         dynamodb_client = get_dynamodb_client()
     except Exception as e:
         logger.error(f"Ошибка при создании клиента DynamoDB: {e}")
         return []
-    
+
     # Получаем список всех таблиц
     try:
         tables = get_all_tables(dynamodb_client)
     except Exception as e:
         logger.error(f"Ошибка при получении списка таблиц: {e}")
         return []
-    
+
     if not tables:
         logger.warning("Таблицы не найдены")
         return []
-    
+
     # Создаем временную метку для имени директории
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    
+
     # Экспортируем каждую таблицу
     dump_files = []
     for table_name in tables:
@@ -261,13 +265,13 @@ def dump_all_tables():
             # Экспортируем данные таблицы
             dump_file = dump_table_to_json(table_name, dynamodb_client)
             dump_files.append(dump_file)
-            
+
             # Экспортируем схему таблицы
             schema_file = export_table_schema(table_name, dynamodb_client, timestamp)
             dump_files.append(schema_file)
         except Exception as e:
             logger.error(f"Ошибка при экспорте таблицы {table_name}: {e}")
-    
+
     # Создаем информационный файл о дампе
     info_file = f"{DUMP_DIR}/{timestamp}/dump_info.json"
     with open(info_file, 'w', encoding='utf-8') as f:
@@ -278,11 +282,12 @@ def dump_all_tables():
             'table_prefix': DYNAMODB_TABLE_PREFIX,
         }
         json.dump(info, f, ensure_ascii=False, indent=2)
-    
+
     dump_files.append(info_file)
-    
+
     logger.info(f"Экспорт завершен. Создано {len(dump_files)} файлов.")
     return dump_files
+
 
 def main():
     """Основная функция скрипта."""
@@ -297,6 +302,7 @@ def main():
     except Exception as e:
         logger.error(f"Необработанная ошибка: {e}", exc_info=True)
         print(f"Произошла ошибка: {e}")
+
 
 if __name__ == '__main__':
     main()
