@@ -11,10 +11,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-# Используем существующие модели и базу данных
-from models import BotText
-from db import get_db_session, init_db
-from bot_texts import get_all_texts, update_text
+# Используем DynamoDB модели и функции
+from dynamo_models import BotTextModel, init_dynamodb
+from dynamo_bot_texts import get_all_texts, update_text, get_text
 
 # Настройка логирования
 logging.basicConfig(level=logging.INFO)
@@ -35,8 +34,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # Инициализируем базу данных при старте
 @app.on_event("startup")
 async def startup_db_client():
-    init_db()
-    logger.info("База данных инициализирована")
+    init_dynamodb()
+    logger.info("База данных DynamoDB инициализирована")
 
 # Модель для обновления текста бота
 class BotTextUpdate(BaseModel):
@@ -50,77 +49,120 @@ async def index(request: Request):
 @app.get("/api/bot-texts")
 async def get_bot_texts():
     """API для получения всех текстов бота."""
-    with get_db_session() as session:
+    try:
+        # Получаем все тексты из DynamoDB
+        texts_dict = get_all_texts()
+
         # Формируем список для JSON ответа
-        result = [
-            {"id": text.id, "key": text.key, "text": text.text, "description": text.description}
-            for text in session.query(BotText).all()
-        ]
-        
+        result = []
+        for key, text in texts_dict.items():
+            try:
+                # Получаем полную информацию о тексте
+                text_obj = BotTextModel.get(key)
+                result.append({
+                    "id": key,  # В DynamoDB используем key как id
+                    "key": key,
+                    "text": text,
+                    "description": text_obj.description if hasattr(text_obj, 'description') else None
+                })
+            except Exception as e:
+                logger.error(f"Ошибка при получении текста {key}: {e}")
+                result.append({
+                    "id": key,
+                    "key": key,
+                    "text": text,
+                    "description": None
+                })
+
         return result
+    except Exception as e:
+        logger.error(f"Ошибка при получении всех текстов: {e}")
+        return []
 
 @app.get("/api/bot-text/{text_id}")
-async def get_bot_text(text_id: int):
+async def get_bot_text(text_id: str):
     """API для получения конкретного текста бота по ID."""
-    with get_db_session() as session:
-        text = session.query(BotText).filter_by(id=text_id).first()
-        if not text:
-            return JSONResponse(
-                status_code=404,
-                content={"detail": "Текст не найден"}
-            )
+    try:
+        # В DynamoDB id и key - это одно и то же
+        text_obj = BotTextModel.get(text_id)
         return {
-            "id": text.id, 
-            "key": text.key, 
-            "text": text.text,
-            "description": text.description
+            "id": text_id,
+            "key": text_id,
+            "text": text_obj.text,
+            "description": text_obj.description if hasattr(text_obj, 'description') else None
         }
+    except BotTextModel.DoesNotExist:
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "Текст не найден"}
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при получении текста {text_id}: {e}")
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Ошибка при получении текста: {str(e)}"}
+        )
 
 @app.get("/api/bot-text/key/{key}")
 async def get_bot_text_by_key(key: str):
     """API для получения конкретного текста бота по ключу."""
-    with get_db_session() as session:
-        text = session.query(BotText).filter_by(key=key).first()
-        if not text:
-            return JSONResponse(
-                status_code=404,
-                content={"detail": f"Текст с ключом '{key}' не найден"}
-            )
+    try:
+        # Получаем текст по ключу
+        text_obj = BotTextModel.get(key)
         return {
-            "id": text.id, 
-            "key": text.key, 
-            "text": text.text,
-            "description": text.description
+            "id": key,  # В DynamoDB id и key - это одно и то же
+            "key": key,
+            "text": text_obj.text,
+            "description": text_obj.description if hasattr(text_obj, 'description') else None
         }
+    except BotTextModel.DoesNotExist:
+        return JSONResponse(
+            status_code=404,
+            content={"detail": f"Текст с ключом '{key}' не найден"}
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при получении текста по ключу {key}: {e}")
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Ошибка при получении текста: {str(e)}"}
+        )
 
 @app.put("/api/bot-text/{text_id}")
-async def update_bot_text(text_id: int, text_update: BotTextUpdate):
+async def update_bot_text(text_id: str, text_update: BotTextUpdate):
     """API для обновления текста бота по ID."""
-    with get_db_session() as session:
-        text = session.query(BotText).filter_by(id=text_id).first()
-        if not text:
-            return JSONResponse(
-                status_code=404,
-                content={"detail": "Текст не найден"}
-            )
-        
-        # Используем функцию из bot_texts.py для обновления текста
-        success = update_text(session, text.key, text_update.text)
-        
+    try:
+        # Проверяем, существует ли текст
+        text_obj = BotTextModel.get(text_id)
+
+        # Используем функцию из dynamo_bot_texts.py для обновления текста
+        success = update_text(text_id, text_update.text)
+
         if success:
-            return {"success": True, "message": f"Текст для ключа '{text.key}' успешно обновлен"}
+            return {"success": True, "message": f"Текст для ключа '{text_id}' успешно обновлен"}
         else:
             return JSONResponse(
                 status_code=500,
                 content={"detail": "Ошибка при обновлении текста"}
             )
+    except BotTextModel.DoesNotExist:
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "Текст не найден"}
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при обновлении текста {text_id}: {e}")
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Ошибка при обновлении текста: {str(e)}"}
+        )
 
 @app.put("/api/bot-text/key/{key}")
 async def update_bot_text_by_key(key: str, text_update: BotTextUpdate):
     """API для обновления текста бота по ключу."""
-    with get_db_session() as session:
-        success = update_text(session, key, text_update.text)
-        
+    try:
+        # Используем функцию из dynamo_bot_texts.py для обновления текста
+        success = update_text(key, text_update.text)
+
         if success:
             return {"success": True, "message": f"Текст для ключа '{key}' успешно обновлен"}
         else:
@@ -128,6 +170,12 @@ async def update_bot_text_by_key(key: str, text_update: BotTextUpdate):
                 status_code=404,
                 content={"detail": f"Текст с ключом '{key}' не найден или произошла ошибка при обновлении"}
             )
+    except Exception as e:
+        logger.error(f"Ошибка при обновлении текста по ключу {key}: {e}")
+        return JSONResponse(
+            status_code=500,
+            content={"detail": f"Ошибка при обновлении текста: {str(e)}"}
+        )
 
 if __name__ == "__main__":
     import uvicorn

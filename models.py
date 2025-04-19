@@ -5,11 +5,19 @@
 
 from db import Base
 from datetime import datetime
+from sqlalchemy import Column, Integer, String
 
 
 class Card(Base):
     """Tarot card model (adapter for tests)."""
     __tablename__ = "cards"
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String, nullable=False)
+    description = Column(String)
+    upright_meaning = Column(String)
+    reversed_meaning = Column(String)
+    image_url = Column(String)
 
     def __init__(self, id=None, name=None, description=None, 
                  upright_meaning=None, reversed_meaning=None, image_url=None):
@@ -28,6 +36,13 @@ class Card(Base):
 class User(Base):
     """User model (adapter for tests)."""
     __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True)
+    telegram_id = Column(Integer, unique=True, nullable=False)
+    username = Column(String)
+    first_name = Column(String)
+    last_name = Column(String)
+    created_at = Column(String)
 
     def __init__(self, id=None, telegram_id=None, username=None, 
                  first_name=None, last_name=None, created_at=None):
@@ -48,6 +63,12 @@ class Reading(Base):
     """Tarot reading model (adapter for tests)."""
     __tablename__ = "readings"
 
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False)
+    layout_type = Column(String, nullable=False)
+    timestamp = Column(String)
+    question = Column(String)
+
     def __init__(self, id=None, user_id=None, layout_type=None, 
                  timestamp=None, question=None):
         self.id = id
@@ -65,6 +86,12 @@ class Reading(Base):
 class ReadingCard(Base):
     """Card in a reading with position (adapter for tests)."""
     __tablename__ = "reading_cards"
+
+    id = Column(Integer, primary_key=True)
+    reading_id = Column(Integer, nullable=False)
+    card_id = Column(Integer, nullable=False)
+    position = Column(String)
+    is_reversed = Column(Integer, default=0)
 
     def __init__(self, id=None, reading_id=None, card_id=None, 
                  position=None, is_reversed=False):
@@ -85,6 +112,9 @@ class DailyReading(Base):
     """Daily reading tracker for users (adapter for tests)."""
     __tablename__ = "daily_readings"
 
+    user_id = Column(Integer, primary_key=True)
+    last_reading = Column(String)
+
     def __init__(self, user_id=None, last_reading=None):
         self.user_id = user_id
         self.last_reading = last_reading or datetime.now()
@@ -102,12 +132,17 @@ class DailyReading(Base):
 class BotText(Base):
     """Model for storing bot text messages (adapter for tests)."""
     __tablename__ = "bot_texts"
-    
+
+    id = Column(Integer, primary_key=True)
+    key = Column(String, unique=True, nullable=False)
+    text = Column(String, nullable=False)
+    description = Column(String)
+
     def __init__(self, id=None, key=None, text=None, description=None):
         self.id = id
         self.key = key
         self.text = text
         self.description = description
-    
+
     def __repr__(self):
         return f"<BotText {self.key}>"
