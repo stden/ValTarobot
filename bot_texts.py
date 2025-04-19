@@ -51,6 +51,7 @@ def load_default_texts():
         # Кнопки меню
         "btn_daily": "🔮 Ежедневное гадание",
         "btn_custom": "🃏 Индивидуальное гадание",
+        "btn_ask_question": "❓ Задать вопрос",
         "btn_one_card": "Одна карта",
         "btn_three_cards": "Три карты (Прошлое-Настоящее-Будущее)",
         "btn_celtic_cross": "Кельтский крест (10 карт)",
