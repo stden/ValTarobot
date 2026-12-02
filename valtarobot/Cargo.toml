@@ -1,0 +1,44 @@
+[package]
+name = "valtarobot"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+# Workspace dependencies
+tokio.workspace = true
+tokio-util.workspace = true
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+teloxide.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+dotenvy.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+tera.workspace = true
+aws-config.workspace = true
+aws-sdk-s3.workspace = true
+once_cell.workspace = true
+
+# Additional dependencies
+bytes = "1.12"
+futures = "0.3"
+rand = "0.8"
+async-openai.workspace = true
+
+[lib]
+name = "valtarobot"
+path = "src/lib.rs"
+
+[[bin]]
+name = "valtarobot"
+path = "src/main.rs"

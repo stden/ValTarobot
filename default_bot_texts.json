@@ -1,0 +1,14 @@
+{
+    "start_greeting": "Привет! Я бот для гадания на Таро. Нажми /help для получения справки.",
+    "help_message": "Доступные команды:\n/start - Начать работу с ботом\n/help - Показать эту справку\n/daily - Получить ежедневное гадание\n/history - Просмотреть историю гаданий",
+    "card_description": "Карта: {name}\n\n{description}",
+    "card_upright": "Прямое положение: {meaning}",
+    "card_reversed": "Перевернутое положение: {meaning}",
+    "daily_intro": "Ваша карта дня:",
+    "daily_already_done": "Вы уже получили карту дня. Пожалуйста, попробуйте завтра.",
+    "daily_result": "Ваша карта дня: {card_name}\n\n{meaning}",
+    "reading_history_intro": "Ваша история гаданий:",
+    "reading_history_empty": "У вас пока нет истории гаданий.",
+    "reading_history_item": "Дата: {date}\nТип: {layout_type}\nКарты: {cards}",
+    "error_message": "Произошла ошибка: {error}"
+}

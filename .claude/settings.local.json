@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk '{print $5}')",
+      "Bash(tree -L 2 -I '__pycache__|*.pyc|.venv|node_modules|.mypy_cache' /srv/ValTarobot)",
+      "Read(//srv/**)",
+      "Bash(cargo build)",
+      "Bash(cat /srv/ValTarobot/rust-bot/src/bot/handlers/daily.rs)",
+      "Bash(cargo test:*)",
+      "Bash(awk:*)",
+      "Bash(cargo clippy:*)",
+      "Bash(cargo fmt:*)",
+      "Bash(cargo build:*)",
+      "Bash(chmod:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push)",
+      "Bash(test:*)",
+      "Bash(./rust-bot/target/release/valtarobot)",
+      "Bash(.env)",
+      "Bash(sudo systemctl stop:*)",
+      "Bash(sudo cp:*)",
+      "Bash(sudo systemctl daemon-reload:*)",
+      "Bash(sudo systemctl start:*)",
+      "Bash(sudo systemctl status:*)",
+      "Bash(sudo journalctl:*)",
+      "Bash(sudo systemctl:*)",
+      "Bash(PGPASSWORD=BC3dEDw1JQKXycaU84YD psql:*)",
+      "Bash(timeout 15 sudo journalctl:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

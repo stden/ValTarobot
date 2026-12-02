@@ -1,0 +1,4646 @@
+[
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745687210",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T17:06:50.718733+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745446049",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T22:07:29.773756+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745561464",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T06:11:04.542230+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745604610",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T18:10:10.936856+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745514448",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T17:07:28.310646+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745233633",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T11:07:13.183213+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745077962",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T15:52:42.790313+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070288",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:44:48.093771+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745323978",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T12:12:58.779756+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745417304",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T14:08:24.800994+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745442445",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T21:07:25.671249+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745158016",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T14:06:56.115502+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745150104",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T11:55:04.767588+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070440",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:47:20.881186+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992712",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:11:52.450863+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933363",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:43.865835+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745143641",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T10:07:21.052437+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933365",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:45.921234+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745372171",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T01:36:11.406987+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679424",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:04.514517+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745259002",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T18:10:02.493005+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745136561",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T08:09:21.275088+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745298517",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T05:08:37.963925+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745079697",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-19T16:21:37.582390+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745687419",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T17:10:19.055885+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745665606",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T11:06:46.549181+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745500529",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T13:15:29.332779+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933861",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:51:01.379454+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745269646",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T21:07:26.878433+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745079616",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-19T16:20:16.221689+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933913",
+    "message_text": "celtic_cross_layout",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:51:53.135733+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933042",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:37:22.151109+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745176004",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T19:06:44.508261+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745406444",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T11:07:24.139404+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745226538",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T09:08:58.925205+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745417306",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T14:08:26.692981+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745572116",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T09:08:36.215814+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745410493",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T12:14:53.872259+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745618845",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T22:07:25.759059+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745082409",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T17:06:49.522433+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745082407",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T17:06:47.227041+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745521606",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T19:06:46.890584+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069480",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:31:20.850024+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745119376",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T03:22:56.901117+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069491",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:31:31.471158+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992486",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:08:06.017000+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745186817",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T22:06:57.579130+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745683674",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T16:07:54.928183+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745002175",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T18:49:35.244072+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745212143",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T05:09:03.195212+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745454823",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T00:33:43.952640+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745458565",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T01:36:05.951319+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745615236",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T21:07:16.098817+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745205905",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T03:25:05.378721+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679398",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:56:38.962956+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745341643",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T17:07:23.665983+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745067602",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:00:02.184835+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745273679",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T22:14:39.652710+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065522",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:25:22.862017+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745292139",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T03:22:19.444899+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745077854",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T15:50:54.573395+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745195760",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T00:36:00.631669+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745282057",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T00:34:17.918535+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745255230",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T17:07:10.188746+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745248092",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T15:08:12.674731+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745372169",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T01:36:09.197101+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745676411",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T14:06:51.958524+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744993957",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:32:37.071834+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745215875",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T06:11:15.407549+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745266123",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T20:08:43.556260+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745395870",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T08:11:10.896497+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745586854",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T13:14:14.826220+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745352517",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T20:08:37.641225+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745172540",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T18:09:00.264039+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745687424",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T17:10:24.905512+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745420913",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T15:08:33.452315+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745590073",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T14:07:53.468638+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745273273",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T22:07:53.191552+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745223060",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T08:11:00.314801+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745503637",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T14:07:17.345590+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745458568",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T01:36:08.383504+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745518178",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T18:09:38.148072+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745462169",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T02:36:09.955794+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745600842",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T17:07:22.550484+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745230130",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T10:08:50.066169+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745363270",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T23:07:50.876262+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745241205",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T13:13:25.224510+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745651230",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T07:07:10.507365+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992751",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:12:31.310570+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745129395",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T06:09:55.391064+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933362",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:42.826100+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745172537",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T18:08:57.913478+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065523",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:25:23.401131+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745428058",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T17:07:38.433397+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745251735",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T16:08:55.773501+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745230192",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-21T10:09:52.081121+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745223058",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T08:10:58.061898+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069556",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:32:36.743624+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069561",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:32:41.533748+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679432",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:12.879091+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745074004",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:46:44.890639+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745475075",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T06:11:15.829023+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933375",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:55.524873+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745077877",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T15:51:17.098492+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745086115",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T18:08:35.696085+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745658436",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T09:07:16.317980+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745634819",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T02:33:39.208214+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745068225",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:10:25.690198+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745179668",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T20:07:48.436251+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745528841",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T21:07:21.907741+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745611700",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T20:08:20.791359+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745251738",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T16:08:58.015362+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745122137",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T04:08:57.307349+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745683672",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T16:07:52.935031+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745100429",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T22:07:09.930304+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745544967",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T01:36:07.733422+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745449683",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T23:08:03.894742+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745658433",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T09:07:13.612548+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745302253",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T06:10:53.315583+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745503634",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T14:07:14.866320+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745583177",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T12:12:57.752493+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745285779",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T01:36:19.027300+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745388660",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T06:11:00.460049+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745330902",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T14:08:22.740519+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069554",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:32:34.964175+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745471336",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T05:08:56.588275+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745634821",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T02:33:41.590371+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992714",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:11:54.260351+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933512",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:45:12.681476+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992686",
+    "message_text": "three_card_layout",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:11:26.851538+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745402919",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-23T10:08:39.761063+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745402950",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-23T10:09:10.730172+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744932542",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:29:02.794714+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745402949",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T10:09:09.455933+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745615233",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T21:07:13.670384+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933366",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:46.986318+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745229903",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-21T10:05:03.135186+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745687096",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T17:04:56.316672+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745375722",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T02:35:22.286726+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992553",
+    "message_text": "refine_questions",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:09:13.900090+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745510978",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T16:09:38.688749+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745230132",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T10:08:52.947169+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744932517",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:28:37.671990+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992674",
+    "message_text": "celtic_cross_layout",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:11:14.396824+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745338167",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T16:09:27.971111+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745212145",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T05:09:05.300181+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745510980",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T16:09:40.828794+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745345403",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T18:10:03.351195+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745168839",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T17:07:19.572255+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745140041",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T09:07:21.816326+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745080771",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T16:39:31.179974+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745151088",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T12:11:28.835099+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745618842",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T22:07:22.929508+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745410469",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T12:14:29.028383+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744994094",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:34:54.440947+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745078876",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T16:07:56.017195+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745482253",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T08:10:53.121834+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745608013",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T19:06:53.808944+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745647779",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T06:09:39.068371+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745327679",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T13:14:39.591385+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745593681",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T15:08:01.807971+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745176006",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T19:06:46.944354+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745305710",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T07:08:30.901826+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745622442",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T23:07:22.015314+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745086118",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T18:08:38.621311+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992699",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:11:39.326244+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745579233",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T11:07:13.549957+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745183208",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T21:06:48.404388+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745402923",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-23T10:08:43.289999+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745255227",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T17:07:07.845038+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745334564",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T15:09:24.749692+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745028600",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T02:10:00.848127+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745564906",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T07:08:26.987226+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745309457",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T08:10:57.763513+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745637574",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T03:19:34.288471+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745119379",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T03:22:59.178905+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679434",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:14.702092+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745640529",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T04:08:49.702848+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933360",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:40.596874+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992496",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:08:16.358486+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745622440",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T23:07:20.149883+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745262421",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T19:07:01.670780+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745168842",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T17:07:22.038875+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745190437",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T23:07:17.026831+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745669492",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T12:11:32.564877+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745414113",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T13:15:13.435797+0000"
+  },
+  {
+    "chat_id": 7106924558,
+    "is_bot_message": false,
+    "message_id": "user_7106924558_1745517287",
+    "message_text": "add_question",
+    "message_type": "callback",
+    "telegram_id": 7106924558,
+    "timestamp": "2025-04-24T17:54:47.387408+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745237562",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T12:12:42.208635+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745289310",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T02:35:10.374183+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745080769",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T16:39:29.596021+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069934",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:38:54.126880+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745611698",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T20:08:18.940200+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745080776",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T16:39:36.359174+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745233635",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T11:07:15.333457+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745381393",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T04:09:53.146967+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745438945",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T20:09:05.943766+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745080902",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-19T16:41:42.540147+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745388662",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T06:11:02.520951+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992514",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:08:34.445057+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745074040",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:47:20.143420+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745507319",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T15:08:39.035422+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745359643",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T22:07:23.655303+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745406146",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-23T11:02:26.691858+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745122140",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T04:09:00.049728+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745449681",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T23:08:01.647560+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070207",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:43:27.776791+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745536069",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T23:07:49.056354+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745644070",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T05:07:50.366102+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745680017",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T15:06:57.887286+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745273676",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T22:14:36.611548+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745294987",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T04:09:47.022201+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745410562",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T12:16:02.793393+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745399365",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T09:09:25.745139+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745028579",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T02:09:39.432379+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745305713",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T07:08:33.652983+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992561",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:09:21.993718+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745230189",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-21T10:09:49.519538+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745140043",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T09:07:23.767571+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070289",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:44:49.312656+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745109422",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T00:37:02.418232+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745475078",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T06:11:18.277414+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745093285",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T20:08:05.563953+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679426",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:06.799903+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745356039",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T21:07:19.217156+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745471334",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T05:08:54.225208+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745183210",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T21:06:50.855409+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745597353",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T16:09:13.416027+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745316513",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T10:08:33.706746+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745485744",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T09:09:04.193036+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745575719",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T10:08:39.091324+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745554188",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T04:09:48.224245+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745089622",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T19:07:02.654628+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745077961",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T15:52:41.165420+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745492835",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T11:07:15.797382+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745248090",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T15:08:10.770852+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745669494",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T12:11:34.727882+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745465003",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T03:23:23.490883+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745359641",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T22:07:21.069708+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745071611",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:06:51.693435+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745627595",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T00:33:15.720929+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745205908",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T03:25:08.162815+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745431839",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T18:10:39.776574+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745431837",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T18:10:37.556284+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745496797",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T12:13:17.325995+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745158014",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T14:06:54.167173+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992498",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:08:18.276220+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745662040",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T10:07:20.367084+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070190",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:43:10.796119+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679406",
+    "message_text": "layout_single",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:56:46.136471+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745662038",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T10:07:18.316893+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745179671",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T20:07:51.223202+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745199405",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T01:36:45.101232+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745532449",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T22:07:29.487697+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745237565",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T12:12:45.366124+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745482250",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T08:10:50.859142+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745395868",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T08:11:08.071078+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745363273",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T23:07:53.663486+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933053",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:37:33.865899+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745154690",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T13:11:30.639472+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679433",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:13.910398+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069970",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:39:30.202164+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933361",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:41.954881+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745604613",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T18:10:13.295063+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745080774",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T16:39:34.140107+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745608011",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T19:06:51.465920+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745074648",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:57:28.068028+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745356041",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T21:07:21.122573+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745053226",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T09:00:26.673547+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745199402",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T01:36:42.857350+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745078878",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T16:07:58.319283+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745112946",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T01:35:46.024229+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679438",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:18.811545+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745096812",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T21:06:52.060401+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745002197",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T18:49:57.940956+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745136558",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T08:09:18.670669+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745514450",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T17:07:30.697450+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933358",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:38.892007+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745687208",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T17:06:48.454055+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745067595",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:59:55.104922+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933860",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:51:00.611901+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745462167",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T02:36:07.123541+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745348813",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T19:06:53.502840+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745557717",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T05:08:37.501581+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745467790",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T04:09:50.831654+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745143642",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T10:07:22.972685+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745230194",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-21T10:09:54.226370+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745568657",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T08:10:57.826544+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745150106",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T11:55:06.095482+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745320038",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T11:07:18.062995+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745627593",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T00:33:13.917179+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992509",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:08:29.829583+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679404",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:56:44.417157+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745548563",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T02:36:03.074644+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933897",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:51:37.006272+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745489373",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T10:09:33.880861+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745161614",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T15:06:54.063072+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745050754",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T08:19:14.820895+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745071089",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:58:09.058295+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745334562",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T15:09:22.430982+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745186819",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T22:06:59.922981+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745323980",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T12:13:00.685341+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745402921",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-23T10:08:41.311154+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745116594",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T02:36:34.383684+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745583175",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T12:12:55.087440+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745208602",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T04:10:02.969435+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745644068",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T05:07:48.229527+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745631324",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T01:35:24.907295+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745557714",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T05:08:34.954179+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745384920",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T05:08:40.249797+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745147207",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T11:06:47.389201+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745002227",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T18:50:27.515812+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745327677",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T13:14:37.404868+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745496799",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T12:13:19.203044+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745312913",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T09:08:33.916388+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745273691",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T22:14:51.113457+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745352519",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T20:08:39.874894+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745229913",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-21T10:05:13.361086+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745489371",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T10:09:31.919230+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069585",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:33:05.785584+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745289312",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T02:35:12.227931+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745492837",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T11:07:17.954853+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745266120",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T20:08:40.646260+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745381395",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T04:09:55.554581+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745435218",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T19:06:58.796737+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070536",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:48:56.814527+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745593683",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T15:08:03.521187+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745478524",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T07:08:44.452876+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992503",
+    "message_text": "layout_single",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:08:23.094340+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992469",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:07:49.360073+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745687785",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T17:16:25.396722+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745544965",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T01:36:05.606437+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745368424",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T00:33:44.942982+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745673064",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T13:11:04.670437+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745074650",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:57:30.470320+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745312911",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T09:08:31.939011+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745551397",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T03:23:17.951903+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745341645",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T17:07:25.979020+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745680020",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T15:07:00.698634+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745442443",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T21:07:23.800220+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745125665",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T05:07:45.221728+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745518175",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T18:09:35.333512+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745330905",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T14:08:25.236517+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065810",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:30:10.158802+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745226540",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T09:09:00.870421+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992708",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:11:48.623712+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745348815",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T19:06:55.758818+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745541262",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T00:34:22.113216+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745165288",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T16:08:08.987198+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069579",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:32:59.606789+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745276848",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T23:07:28.423759+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745273678",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T22:14:38.782458+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933369",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:49.725103+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933371",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:51.696201+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745561466",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T06:11:06.461456+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745485746",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T09:09:06.032231+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070309",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:45:09.371428+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745219330",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T07:08:50.448909+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065376",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:22:56.261997+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745073913",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:45:13.802592+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744994097",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:34:57.240343+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745424580",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T16:09:40.941716+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745074645",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:57:25.299154+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745294984",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T04:09:44.935057+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745292136",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T03:22:16.789364+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745208600",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T04:10:00.874466+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745525319",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T20:08:39.413361+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745399363",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T09:09:23.587288+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745219327",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T07:08:47.858934+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745406148",
+    "message_text": "celtic_cross_layout",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-23T11:02:28.297413+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745384917",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T05:08:37.934286+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745066639",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:43:59.924453+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745654948",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T08:09:08.920098+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745071091",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:58:11.669976+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745338879",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-22T16:21:19.937782+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745654951",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T08:09:11.384309+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992474",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:07:54.712490+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992471",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:07:51.397431+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745525317",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T20:08:37.601390+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069568",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:32:48.397466+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745075212",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T15:06:52.817288+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745551396",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T03:23:16.003486+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992477",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:07:57.283118+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069940",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:39:00.973756+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745446052",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T22:07:32.141819+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745402951",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T10:09:11.150491+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744932535",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:28:55.593446+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745203025",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T02:37:05.499145+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065811",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:30:11.117027+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745320035",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T11:07:15.754509+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069889",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:38:09.620941+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065530",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:25:30.367002+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933475",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:44:35.818441+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745052958",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T08:55:58.822046+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745378568",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T03:22:48.665921+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745414115",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T13:15:15.579840+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745687427",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T17:10:27.157888+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745151091",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T12:11:31.170007+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069487",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:31:27.686691+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745586856",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T13:14:16.920931+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745368423",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T00:33:43.065343+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745378570",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T03:22:50.808428+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745230187",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-21T10:09:47.599455+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745080136",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T16:28:56.953760+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745132890",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T07:08:10.226520+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745259000",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T18:10:00.588135+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745375720",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T02:35:20.011198+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070282",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:44:42.502469+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745125667",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T05:07:47.485229+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745637576",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T03:19:36.525915+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745316511",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T10:08:31.415783+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745215872",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T06:11:12.960885+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745282055",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T00:34:15.644205+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745079755",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-19T16:22:35.581898+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745050750",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T08:19:10.209041+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745575716",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T10:08:36.745592+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992555",
+    "message_text": "confirm_questions",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:09:15.635694+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745597351",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T16:09:11.487226+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745112948",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T01:35:48.620500+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745309455",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T08:10:55.004789+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745071614",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T14:06:54.612479+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745438948",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T20:09:08.787794+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745269649",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T21:07:29.362473+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745050747",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T08:19:07.043689+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745532451",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T22:07:31.900403+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745002253",
+    "message_text": "cancel_layout",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T18:50:53.082536+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070438",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:47:18.920955+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745075214",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T15:06:54.928739+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745285781",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T01:36:21.779273+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745132887",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T07:08:07.984346+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744993958",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:32:38.785778+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745089620",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T19:07:00.313357+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065204",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:20:04.379144+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744992492",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T16:08:12.098568+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065543",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:25:43.243089+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933368",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:48.842849+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745564909",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T07:08:29.220802+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745345405",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T18:10:05.299864+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745521609",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T19:06:49.287526+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745069942",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:39:02.095094+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745536070",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T23:07:50.946899+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745410389",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T12:13:09.532860+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745528839",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T21:07:19.601822+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745435216",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T19:06:56.436052+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745541260",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T00:34:20.313771+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745673067",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T13:11:07.190183+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745590075",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T14:07:55.419448+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679421",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:01.983404+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745424582",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T16:09:42.904730+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745600839",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T17:07:19.835476+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745428060",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T17:07:40.312517+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745147209",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T11:06:49.761576+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745687421",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T17:10:21.069065+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745647780",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T06:09:40.957579+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745165286",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T16:08:06.352210+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745104053",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T23:07:33.435502+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745116596",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T02:36:36.790716+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745109420",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T00:37:00.531316+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745080138",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T16:28:58.208482+0000"
+  },
+  {
+    "chat_id": 7106924558,
+    "is_bot_message": false,
+    "message_id": "user_7106924558_1745517285",
+    "message_text": "edit_question_1",
+    "message_type": "callback",
+    "telegram_id": 7106924558,
+    "timestamp": "2025-04-24T17:54:45.915443+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745190439",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T23:07:19.983986+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745579235",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T11:07:15.715370+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745154693",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T13:11:33.047718+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745467793",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T04:09:53.516062+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745096814",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T21:06:54.458156+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745507316",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T15:08:36.933312+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745568654",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T08:10:54.723725+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745338170",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T16:09:30.519445+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745002198",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T18:49:58.283057+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745302255",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T06:10:55.627748+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745080772",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T16:39:32.149914+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745651228",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T07:07:08.196153+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745572119",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T09:08:39.337506+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745500527",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T13:15:27.161549+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745465005",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T03:23:25.173053+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745100431",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T22:07:11.901459+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065625",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:27:05.412401+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745093283",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T20:08:03.203460+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745104050",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T23:07:30.681723+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745298520",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-22T05:08:40.792961+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745687099",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T17:04:59.723108+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745203027",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T02:37:07.308295+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745229891",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-21T10:04:51.047051+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745068227",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:10:27.038369+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745554190",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T04:09:50.132991+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933357",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:37.590304+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992692",
+    "message_text": "cancel_layout",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:11:32.815228+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745129397",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T06:09:57.536761+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745478522",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T07:08:42.598199+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745454822",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-24T00:33:42.069967+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745241207",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T13:13:27.372093+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745548564",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-25T02:36:04.931416+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745161612",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-20T15:06:52.228433+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1745080851",
+    "message_text": "/daily",
+    "message_type": "command",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-19T16:40:51.546089+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745406149",
+    "message_text": "three_card_layout",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-23T11:02:29.023799+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745262419",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T19:06:59.300456+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1745679430",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-26T14:57:10.676634+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745244492",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T14:08:12.783076+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745640532",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T04:08:52.106757+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745665604",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T11:06:44.370784+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745631323",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T01:35:23.069191+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065228",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:20:28.416850+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745066641",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:44:01.021939+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933370",
+    "message_text": "custom",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:42:50.167616+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065626",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:27:06.544509+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745273270",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T22:07:50.887783+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745676410",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-26T14:06:50.006767+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745406441",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T11:07:21.973753+0000"
+  },
+  {
+    "chat_id": 7098803,
+    "is_bot_message": false,
+    "message_id": "user_7098803_1744933046",
+    "message_text": "daily",
+    "message_type": "callback",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:37:26.549171+0000"
+  },
+  {
+    "chat_id": 5551302260,
+    "is_bot_message": false,
+    "message_id": "user_5551302260_1744992541",
+    "message_text": "confirm_questions",
+    "message_type": "callback",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:09:01.480052+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745420915",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T15:08:35.373253+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745065164",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:19:24.587503+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745244495",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T14:08:15.092032+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745410387",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-23T12:13:07.439041+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745276850",
+    "message_text": "/help",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T23:07:30.367033+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745195758",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-21T00:35:58.803571+0000"
+  },
+  {
+    "chat_id": 6106966696,
+    "is_bot_message": false,
+    "message_id": "user_6106966696_1745070275",
+    "message_text": "/start",
+    "message_type": "command",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T13:44:35.766401+0000"
+  }
+]

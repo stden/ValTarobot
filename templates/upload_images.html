@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузка изображений - Tarot Bot</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-bottom: 2rem;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+        }
+        .navbar-brand img {
+            margin-right: 10px;
+        }
+        .card {
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            margin-top: 10px;
+        }
+        .image-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        .dropzone {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .dropzone:hover {
+            border-color: #007bff;
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/static/icon.png" alt="Tarot" width="40" height="40">
+                Tarot Bot
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/upload-images">Загрузка изображений</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="mb-4">Загрузка изображений</h1>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Загрузить новое изображение</h5>
+                
+                <div class="dropzone" id="dropzone">
+                    <p>Перетащите файлы сюда или нажмите для выбора</p>
+                    <input type="file" id="file-input" class="d-none" accept="image/*" multiple>
+                </div>
+                
+                <div class="progress mb-3 d-none" id="upload-progress">
+                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+                
+                <button class="btn btn-primary" id="upload-btn">Загрузить</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Загруженные изображения</h5>
+                
+                <div id="images-loading" class="loading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                    <p>Загрузка изображений...</p>
+                </div>
+                
+                <div class="row" id="image-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Javascript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('file-input');
+            const uploadBtn = document.getElementById('upload-btn');
+            const uploadProgress = document.getElementById('upload-progress');
+            const progressBar = uploadProgress.querySelector('.progress-bar');
+            const imageList = document.getElementById('image-list');
+            const imagesLoading = document.getElementById('images-loading');
+            
+            // Загрузка списка изображений при загрузке страницы
+            loadImages();
+            
+            // Обработчики для drag and drop
+            dropzone.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            dropzone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                dropzone.classList.add('border-primary');
+            });
+            
+            dropzone.addEventListener('dragleave', function() {
+                dropzone.classList.remove('border-primary');
+            });
+            
+            dropzone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                dropzone.classList.remove('border-primary');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    fileInput.files = e.dataTransfer.files;
+                    updateDropzoneText();
+                }
+            });
+            
+            // Обработчик выбора файлов
+            fileInput.addEventListener('change', function() {
+                updateDropzoneText();
+            });
+            
+            // Обновление текста в dropzone
+            function updateDropzoneText() {
+                if (fileInput.files.length > 0) {
+                    const fileCount = fileInput.files.length;
+                    dropzone.querySelector('p').textContent = `Выбрано файлов: ${fileCount}`;
+                } else {
+                    dropzone.querySelector('p').textContent = 'Перетащите файлы сюда или нажмите для выбора';
+                }
+            }
+            
+            // Обработчик кнопки загрузки
+            uploadBtn.addEventListener('click', function() {
+                if (fileInput.files.length === 0) {
+                    alert('Пожалуйста, выберите файлы для загрузки');
+                    return;
+                }
+                
+                uploadImages(fileInput.files);
+            });
+            
+            // Функция загрузки изображений
+            function uploadImages(files) {
+                // Показываем прогресс
+                uploadProgress.classList.remove('d-none');
+                progressBar.style.width = '0%';
+                uploadBtn.disabled = true;
+                
+                // Создаем массив промисов для загрузки каждого файла
+                const uploadPromises = [];
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    
+                    const promise = fetch('/api/upload-image', {
+                        method: 'POST',
+                        headers: {
+                            'X-API-Key': 'dev_api_key'
+                        },
+                        body: formData
+                    }).then(response => response.json());
+                    
+                    uploadPromises.push(promise);
+                }
+                
+                // Обновляем прогресс
+                let completed = 0;
+                const updateProgress = () => {
+                    completed++;
+                    const percent = (completed / files.length) * 100;
+                    progressBar.style.width = `${percent}%`;
+                    progressBar.textContent = `${Math.round(percent)}%`;
+                };
+                
+                // Обрабатываем все загрузки
+                Promise.all(uploadPromises.map(p => p.catch(e => e)))
+                    .then(results => {
+                        // Проверяем результаты
+                        const successful = results.filter(r => r.success).length;
+                        const failed = results.length - successful;
+                        
+                        if (failed > 0) {
+                            alert(`Загружено ${successful} из ${results.length} изображений. ${failed} не удалось загрузить.`);
+                        } else {
+                            alert(`Успешно загружено ${successful} изображений!`);
+                        }
+                        
+                        // Сбрасываем форму
+                        fileInput.value = '';
+                        updateDropzoneText();
+                        
+                        // Обновляем список изображений
+                        loadImages();
+                    })
+                    .catch(error => {
+                        alert(`Ошибка при загрузке изображений: ${error.message}`);
+                    })
+                    .finally(() => {
+                        // Скрываем прогресс
+                        uploadProgress.classList.add('d-none');
+                        uploadBtn.disabled = false;
+                    });
+                
+                // Отслеживаем прогресс
+                uploadPromises.forEach(p => p.then(updateProgress, updateProgress));
+            }
+            
+            // Функция загрузки списка изображений
+            function loadImages() {
+                imagesLoading.style.display = 'block';
+                imageList.innerHTML = '';
+                
+                fetch('/api/images', {
+                    headers: {
+                        'X-API-Key': 'dev_api_key'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    imagesLoading.style.display = 'none';
+                    
+                    if (data.length === 0) {
+                        imageList.innerHTML = '<div class="col-12"><p class="text-center text-muted">Нет загруженных изображений</p></div>';
+                        return;
+                    }
+                    
+                    data.forEach(image => {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-4 col-sm-6';
+                        
+                        const imageItem = document.createElement('div');
+                        imageItem.className = 'image-item';
+                        
+                        const img = document.createElement('img');
+                        img.src = image.url;
+                        img.alt = 'Загруженное изображение';
+                        img.className = 'image-preview';
+                        
+                        const urlInput = document.createElement('div');
+                        urlInput.className = 'input-group mt-2';
+                        urlInput.innerHTML = `
+                            <input type="text" class="form-control" value="${image.url}" readonly>
+                            <button class="btn btn-outline-secondary copy-btn" type="button" data-url="${image.url}">
+                                Копировать
+                            </button>
+                        `;
+                        
+                        const info = document.createElement('p');
+                        info.className = 'text-muted small mt-2';
+                        info.textContent = `Загружено: ${new Date(image.last_modified).toLocaleString()}`;
+                        
+                        imageItem.appendChild(img);
+                        imageItem.appendChild(urlInput);
+                        imageItem.appendChild(info);
+                        col.appendChild(imageItem);
+                        imageList.appendChild(col);
+                    });
+                    
+                    // Добавляем обработчики для кнопок копирования
+                    document.querySelectorAll('.copy-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const url = this.dataset.url;
+                            navigator.clipboard.writeText(url)
+                                .then(() => {
+                                    const originalText = this.textContent;
+                                    this.textContent = 'Скопировано!';
+                                    setTimeout(() => {
+                                        this.textContent = originalText;
+                                    }, 2000);
+                                })
+                                .catch(err => {
+                                    alert('Не удалось скопировать URL: ' + err);
+                                });
+                        });
+                    });
+                })
+                .catch(error => {
+                    imagesLoading.style.display = 'none';
+                    imageList.innerHTML = `<div class="col-12"><p class="text-center text-danger">Ошибка при загрузке изображений: ${error.message}</p></div>`;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

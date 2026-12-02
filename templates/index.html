@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarot Bot - Административный интерфейс</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="/static/css/admin-panel.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <img src="/static/icon.png" alt="Tarot" width="40" height="40">
+            Tarot Bot Админ
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab"
+                            data-bs-target="#dashboard" type="button" role="tab" aria-controls="dashboard"
+                            aria-selected="true">Панель управления TaroBot
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="bot-texts-tab" data-bs-toggle="tab" data-bs-target="#bot-texts"
+                            type="button" role="tab" aria-controls="bot-texts" aria-selected="false">Тексты бота
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tarot-cards-tab" data-bs-toggle="tab" data-bs-target="#tarot-cards"
+                            type="button" role="tab" aria-controls="tarot-cards" aria-selected="false">Карты Таро
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="openai-prompts-tab" data-bs-toggle="tab"
+                            data-bs-target="#openai-prompts" type="button" role="tab" aria-controls="openai-prompts"
+                            aria-selected="false">Промпты AI
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button"
+                            role="tab" aria-controls="users" aria-selected="false">Пользователи
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="readings-tab" data-bs-toggle="tab" data-bs-target="#readings"
+                            type="button" role="tab" aria-controls="readings" aria-selected="false">Чтения
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="buttons-tab" data-bs-toggle="tab" data-bs-target="#buttons"
+                            type="button" role="tab" aria-controls="buttons" aria-selected="false">Кнопки бота
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="statistics-tab" data-bs-toggle="tab" data-bs-target="#statistics"
+                            type="button" role="tab" aria-controls="statistics" aria-selected="false">Статистика
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="api-docs-tab" data-bs-toggle="tab" data-bs-target="#api-docs"
+                            type="button" role="tab" aria-controls="api-docs" aria-selected="false">API
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/upload-images">Загрузка изображений</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="tab-content" id="myTabContent">
+        <!-- Панель управления Тароботом -->
+        <div class="tab-pane fade show active" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
+            <h2 class="mb-4">Панель управления Тароботом</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Тексты бота</h5>
+                            <p class="card-text">Управление всеми текстами, которые использует бот при общении с
+                                пользователями.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#bot-texts">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Карты Таро</h5>
+                            <p class="card-text">Просмотр и редактирование информации о картах Таро.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#tarot-cards">Открыть!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Промпты OpenAI</h5>
+                            <p class="card-text">Настройка промптов для генерации текстов с помощью OpenAI.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#openai-prompts">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Пользователи</h5>
+                            <p class="card-text">Просмотр и управление пользователями бота.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab" data-bs-target="#users">
+                                Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Чтения</h5>
+                            <p class="card-text">История чтений Таро, выполненных пользователями.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#readings">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Кнопки бота</h5>
+                            <p class="card-text">Управление кнопками и их видимостью в интерфейсе бота.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#buttons">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Статистика</h5>
+                            <p class="card-text">Просмотр статистики использования бота.</p>
+                            <button class="btn btn-primary show-tab-btn" data-bs-toggle="tab"
+                                    data-bs-target="#statistics">Открыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Загрузка изображений</h5>
+                            <p class="card-text">Загрузка и управление изображениями в S3 хранилище.</p>
+                            <a href="/upload-images" class="btn btn-primary">Открыть</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Состояние системы</h5>
+                    <div id="status-loading" class="loading">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Загрузка...</span>
+                        </div>
+                        <p>Получение статуса системы...</p>
+                    </div>
+                    <div id="system-status"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Тексты бота -->
+        <div class="tab-pane fade" id="bot-texts" role="tabpanel" aria-labelledby="bot-texts-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Тексты бота</h2>
+                <button class="btn btn-success" id="new-text-btn">
+                    <i class="bi bi-plus-circle"></i> Добавить текст
+                </button>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" id="text-search" class="form-control"
+                               placeholder="Поиск по ключу или содержимому...">
+                        <button class="btn btn-primary" type="button" id="search-texts-btn">
+                            <i class="bi bi-search"></i> Поиск
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="texts-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка текстов...</p>
+            </div>
+
+            <div class="row" id="text-list"></div>
+        </div>
+
+        <!-- Карты Таро -->
+        <div class="tab-pane fade" id="tarot-cards" role="tabpanel" aria-labelledby="tarot-cards-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Карты Таро</h2>
+            </div>
+            <div id="cards-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка карт...</p>
+            </div>
+            <div class="row" id="card-list"></div>
+        </div>
+
+        <!-- Промпты AI -->
+        <div class="tab-pane fade" id="openai-prompts" role="tabpanel" aria-labelledby="openai-prompts-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Промпты AI</h2>
+            </div>
+            <div id="prompts-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка промптов...</p>
+            </div>
+            <div class="row" id="prompt-list"></div>
+        </div>
+
+        <!-- Пользователи -->
+        <div class="tab-pane fade" id="users" role="tabpanel" aria-labelledby="users-tab">
+            <h2 class="mb-4">Пользователи</h2>
+            <div id="users-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка пользователей...</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                    <tr>
+                        <th>Telegram ID</th>
+                        <th>Имя пользователя</th>
+                        <th>Имя</th>
+                        <th>Фамилия</th>
+                        <th>Дата регистрации</th>
+                        <th>Последнее чтение</th>
+                    </tr>
+                    </thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Чтения -->
+        <div class="tab-pane fade" id="readings" role="tabpanel" aria-labelledby="readings-tab">
+            <h2 class="mb-4">Чтения</h2>
+            <div id="readings-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка чтений...</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Telegram ID</th>
+                        <th>Тип расклада</th>
+                        <th>Дата</th>
+                        <th>Вопрос</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody id="readings-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Кнопки бота -->
+        <div class="tab-pane fade" id="buttons" role="tabpanel" aria-labelledby="buttons-tab">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Кнопки бота</h2>
+            </div>
+            <div id="buttons-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка кнопок...</p>
+            </div>
+            <div class="row" id="button-list"></div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="tab-pane fade" id="statistics" role="tabpanel" aria-labelledby="statistics-tab">
+            <h2 class="mb-4">Статистика</h2>
+            <div id="statistics-loading" class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p>Загрузка статистики...</p>
+            </div>
+            <div class="row" id="statistics-content"></div>
+        </div>
+
+        <!-- API Docs -->
+        <div class="tab-pane fade" id="api-docs" role="tabpanel" aria-labelledby="api-docs-tab">
+            <h2 class="mb-4">API Документация</h2>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Swagger UI</h5>
+                    <p class="card-text">Интерактивная документация API доступна через Swagger UI.</p>
+                    <a href="/docs" target="_blank" class="btn btn-primary">Открыть Swagger UI</a>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">ReDoc</h5>
+                    <p class="card-text">Альтернативная документация API доступна через ReDoc.</p>
+                    <a href="/redoc" target="_blank" class="btn btn-primary">Открыть ReDoc</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для редактирования текста -->
+<div class="modal fade" id="editTextModal" tabindex="-1" aria-labelledby="editTextModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editTextModalLabel">Редактирование текста</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-text-form">
+                    <div class="mb-3">
+                        <label for="edit-text-key-display" class="form-label">Ключ</label>
+                        <input type="text" class="form-control" id="edit-text-key-display" readonly>
+                        <input type="hidden" id="edit-text-key">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-text-description" class="form-label">Описание</label>
+                        <input type="text" class="form-control" id="edit-text-description" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-text-content" class="form-label">Текст</label>
+                        <textarea class="form-control text-editor" id="edit-text-content" rows="10"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-text-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для редактирования промпта -->
+<div class="modal fade" id="editPromptModal" tabindex="-1" aria-labelledby="editPromptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPromptModalLabel">Редактирование промпта</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-prompt-form">
+                    <div class="mb-3">
+                        <label for="edit-prompt-id-display" class="form-label">ID промпта</label>
+                        <input type="text" class="form-control" id="edit-prompt-id-display" readonly>
+                        <input type="hidden" id="edit-prompt-id">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-system-prompt" class="form-label">Системный промпт</label>
+                        <textarea class="form-control text-editor" id="edit-system-prompt" rows="5"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-user-prompt-template" class="form-label">Шаблон пользовательского промпта</label>
+                        <textarea class="form-control text-editor" id="edit-user-prompt-template" rows="5"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit-max-tokens" class="form-label">Максимальное количество токенов</label>
+                            <input type="number" class="form-control" id="edit-max-tokens" min="1" max="4000">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit-temperature" class="form-label">Температура</label>
+                            <input type="number" class="form-control" id="edit-temperature" min="0" max="2" step="0.1">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-prompt-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для редактирования кнопки -->
+<div class="modal fade" id="editButtonModal" tabindex="-1" aria-labelledby="editButtonModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editButtonModalLabel">Редактирование кнопки</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-button-form">
+                    <div class="mb-3">
+                        <label for="edit-button-id-display" class="form-label">ID кнопки</label>
+                        <input type="text" class="form-control" id="edit-button-id-display" readonly>
+                        <input type="hidden" id="edit-button-id">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-text" class="form-label">Текст кнопки</label>
+                        <input type="text" class="form-control" id="edit-button-text">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-category" class="form-label">Категория</label>
+                        <input type="text" class="form-control" id="edit-button-category">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-button-description" class="form-label">Описание</label>
+                        <input type="text" class="form-control" id="edit-button-description">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="edit-button-visible" checked>
+                        <label class="form-check-label" for="edit-button-visible">
+                            Видимая
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-button-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для редактирования карты Таро -->
+<div class="modal fade" id="editCardModal" tabindex="-1" aria-labelledby="editCardModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCardModalLabel">Редактирование карты Таро</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-card-form">
+                    <div class="mb-3">
+                        <label for="edit-card-key-display" class="form-label">Ключ карты</label>
+                        <input type="text" class="form-control" id="edit-card-key-display" readonly>
+                        <input type="hidden" id="edit-card-key">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-name" class="form-label">Название карты</label>
+                        <input type="text" class="form-control" id="edit-card-name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-description" class="form-label">Описание</label>
+                        <textarea class="form-control" id="edit-card-description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-upright" class="form-label">Значение в прямом положении</label>
+                        <textarea class="form-control" id="edit-card-upright" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-reversed" class="form-label">Значение в перевернутом положении</label>
+                        <textarea class="form-control" id="edit-card-reversed" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-card-image" class="form-label">URL изображения</label>
+                        <input type="text" class="form-control" id="edit-card-image">
+                        <small class="form-text text-muted">Оставьте пустым, чтобы использовать текущее изображение</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-card-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Javascript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/admin-panel.js"></script>
+
+</body>
+</html>

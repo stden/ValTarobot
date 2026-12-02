@@ -1,0 +1,24 @@
+[Unit]
+Description=ValTarobot - Telegram Tarot Bot (Rust)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=valtarobot
+Group=valtarobot
+WorkingDirectory=/srv/ValTarobot
+Environment="RUST_LOG=info"
+EnvironmentFile=/srv/ValTarobot/.env
+ExecStart=/usr/local/bin/valtarobot
+Restart=always
+RestartSec=10
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/ValTarobot/static
+
+[Install]
+WantedBy=multi-user.target
