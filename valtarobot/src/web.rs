@@ -24,7 +24,10 @@ pub struct AppState {
 }
 
 pub fn create_app(pool: DbPool, config: Config) -> Router {
-    let templates = Tera::new("templates/**/*.html").expect("Failed to load templates");
+    let mut templates = Tera::new();
+    templates
+        .load_from_glob("templates/**/*.html")
+        .expect("Failed to load templates");
     
     let state = Arc::new(AppState {
         pool,
@@ -35,13 +38,13 @@ pub fn create_app(pool: DbPool, config: Config) -> Router {
     Router::new()
         // API routes
         .route("/api/cards", get(get_cards))
-        .route("/api/cards/:id", get(get_card))
+        .route("/api/cards/{id}", get(get_card))
         .route("/api/users", get(get_users))
-        .route("/api/users/:id", get(get_user))
+        .route("/api/users/{id}", get(get_user))
         .route("/api/readings", get(get_readings))
-        .route("/api/readings/:id", get(get_reading))
+        .route("/api/readings/{id}", get(get_reading))
         .route("/api/bot_texts", get(get_bot_texts))
-        .route("/api/bot_texts/:key", put(update_bot_text))
+        .route("/api/bot_texts/{key}", put(update_bot_text))
         .route("/api/buttons", get(get_buttons))
         .route("/api/statistics", get(get_statistics))
         // Admin panel routes

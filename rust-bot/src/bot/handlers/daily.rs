@@ -43,7 +43,7 @@ pub async fn daily_callback(
                 hours_left
             );
 
-            bot.answer_callback_query(&q.id).await?;
+            bot.answer_callback_query(q.id.clone()).await?;
 
             if let Some(message) = q.message {
                 bot.send_message(message.chat().id, text).await?;
@@ -99,7 +99,7 @@ pub async fn daily_callback(
     );
 
     // Answer callback and send message
-    bot.answer_callback_query(&q.id).await?;
+    bot.answer_callback_query(q.id.clone()).await?;
 
     if let Some(message) = q.message {
         bot.send_message(message.chat().id, text)

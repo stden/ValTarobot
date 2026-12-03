@@ -111,7 +111,7 @@ pub async fn receive_gender_callback(
     } else {
         return Ok(());
     };
-    bot.answer_callback_query(&q.id).await?;
+    bot.answer_callback_query(q.id.clone()).await?;
 
     let gender = match q.data.as_deref() {
         Some("gender_male") => "male",

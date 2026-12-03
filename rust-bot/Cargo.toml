@@ -8,16 +8,16 @@ rust-version = "1.75.0"
 
 [dependencies]
 # Telegram Bot Framework
-teloxide = { version = "0.13", features = ["macros", "ctrlc_handler"] }
+teloxide = { version = "0.17", features = ["macros", "ctrlc_handler"] }
 
 # Async Runtime
-tokio = { version = "1.53", features = ["full"] }
+tokio = { version = "1.54", features = ["full"] }
 
 # Database
-sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "chrono", "uuid"] }
+sqlx = { version = "0.9", features = ["runtime-tokio", "postgres", "chrono", "uuid"] }
 
 # HTTP Client (для OpenAI)
-reqwest = { version = "0.12", features = ["json"] }
+reqwest = { version = "0.13", features = ["json"] }
 
 # Serialization
 serde = { version = "1.0", features = ["derive"] }
@@ -38,14 +38,14 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 # Utilities
-rand = "0.8"
-uuid = { version = "1.20", features = ["serde", "v4"] }
+rand = "0.10"
+uuid = { version = "1.29", features = ["serde", "v4"] }
 url = "2.5"
 
 [dev-dependencies]
 # Testing
 tokio-test = "0.4"
-mockall = "0.13"
+mockall = "0.15"
 
 [profile.release]
 opt-level = 3

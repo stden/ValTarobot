@@ -37,7 +37,7 @@ pub async fn custom_callback(
         )],
     ]);
 
-    bot.answer_callback_query(&q.id).await?;
+    bot.answer_callback_query(q.id.clone()).await?;
 
     if let Some(message) = q.message {
         bot.edit_message_text(message.chat().id, message.id(), text)
@@ -102,7 +102,7 @@ pub async fn single_card_layout(
     );
 
     // Answer callback and send message
-    bot.answer_callback_query(&q.id).await?;
+    bot.answer_callback_query(q.id.clone()).await?;
 
     if let Some(message) = q.message {
         bot.send_message(message.chat().id, text)
@@ -172,7 +172,7 @@ pub async fn three_card_layout(
     let text = text_parts.join("\n");
 
     // Answer callback and send message
-    bot.answer_callback_query(&q.id).await?;
+    bot.answer_callback_query(q.id.clone()).await?;
 
     if let Some(message) = q.message {
         bot.send_message(message.chat().id, text)
@@ -201,7 +201,7 @@ pub async fn celtic_cross_layout(
     tracing::info!("Celtic Cross layout request from user {}", telegram_id);
 
     // Send "processing" message
-    bot.answer_callback_query(&q.id)
+    bot.answer_callback_query(q.id.clone())
         .text("Создаю расклад... Это может занять минуту.")
         .await?;
 

@@ -144,7 +144,7 @@ pub async fn back_to_menu_callback(
 
     tracing::info!("Back to menu from user {}", telegram_id);
 
-    bot.answer_callback_query(&q.id).await?;
+    bot.answer_callback_query(q.id.clone()).await?;
 
     // Get main menu keyboard
     let keyboard = keyboards::main_menu_keyboard(&pool, &config.mini_app_url).await?;

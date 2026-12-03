@@ -1,7 +1,7 @@
 use crate::config::Config;
 use crate::database::{self, DbPool};
 use anyhow::Result;
-use rand::seq::SliceRandom;
+use rand::seq::IndexedRandom;
 use teloxide::{
     dispatching::{dialogue::{self, InMemStorage}, UpdateHandler},
     prelude::*,
@@ -145,7 +145,7 @@ async fn command_daily(bot: Bot, msg: Message, pool: DbPool, _dialogue: BotDialo
 
         // Get random card
         let cards = database::get_all_cards(&pool).await?;
-        let selected_card = cards.choose(&mut rand::thread_rng());
+        let selected_card = cards.choose(&mut rand::rng());
         if let Some(card) = selected_card {
             let is_reversed = rand::random::<bool>();
 
@@ -298,7 +298,7 @@ async fn process_question(bot: Bot, msg: Message, pool: DbPool, dialogue: BotDia
         };
 
         let selected_cards: Vec<_> = all_cards
-            .choose_multiple(&mut rand::thread_rng(), num_cards)
+            .sample(&mut rand::rng(), num_cards)
             .collect();
 
         let positions = match layout_type.as_str() {

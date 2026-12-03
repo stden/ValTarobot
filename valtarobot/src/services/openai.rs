@@ -5,7 +5,7 @@ use crate::config::OpenAIConfig;
 use anyhow::Result;
 use async_openai::{
     config::OpenAIConfig as ApiConfig,
-    types::{
+    types::chat::{
         ChatCompletionRequestMessage, ChatCompletionRequestSystemMessageArgs,
         ChatCompletionRequestUserMessageArgs, CreateChatCompletionRequestArgs,
     },

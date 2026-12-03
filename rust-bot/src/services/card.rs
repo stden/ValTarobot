@@ -1,6 +1,6 @@
 use crate::database::models::TarotCard;
 use crate::error::*;
-use rand::seq::SliceRandom;
+use rand::seq::{IndexedRandom, SliceRandom};
 use sqlx::PgPool;
 
 /// Service for managing tarot cards
@@ -64,7 +64,7 @@ impl CardService {
         let cards = self.get_all_cards().await?;
 
         let card = cards
-            .choose(&mut rand::thread_rng())
+            .choose(&mut rand::rng())
             .ok_or(BotError::Internal(
                 "No cards available in database".to_string(),
             ))?
@@ -86,7 +86,7 @@ impl CardService {
             )));
         }
 
-        cards.shuffle(&mut rand::thread_rng());
+        cards.shuffle(&mut rand::rng());
         let selected_cards: Vec<TarotCard> = cards.into_iter().take(count).collect();
 
         tracing::debug!("Selected {} random cards", selected_cards.len());
