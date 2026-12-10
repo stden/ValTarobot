@@ -1,5 +1,5 @@
 <script>
-  import { Router, Route, link } from "svelte-spa-router";
+  import Router from "svelte-spa-router";
   import { wrap } from "svelte-spa-router/wrap";
   
   // Import components

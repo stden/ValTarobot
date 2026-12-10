@@ -5,7 +5,12 @@ use teloxide::prelude::*;
 
 use crate::bot::states::BotState;
 use crate::config::Config;
-use crate::services::{card::CardService, openai::OpenAIService, reading::ReadingService, user};
+use crate::services::{
+    card::CardService,
+    openai::OpenAIService,
+    reading::{ReadingLayout, ReadingService},
+    user,
+};
 
 pub type MyDialogue = Dialogue<BotState, teloxide::dispatching::dialogue::InMemStorage<BotState>>;
 
@@ -72,7 +77,7 @@ pub async fn daily_callback(
     reading_service
         .create_reading(
             telegram_id,
-            "daily",
+            ReadingLayout::Daily,
             None,
             vec![(card.id, "single", is_reversed)],
         )

@@ -5,7 +5,11 @@ use teloxide::types::{InlineKeyboardButton, InlineKeyboardMarkup};
 
 use crate::bot::states::BotState;
 use crate::config::Config;
-use crate::services::{card::CardService, openai::OpenAIService, reading::ReadingService};
+use crate::services::{
+    card::CardService,
+    openai::OpenAIService,
+    reading::{ReadingLayout, ReadingService},
+};
 
 pub type MyDialogue = Dialogue<BotState, teloxide::dispatching::dialogue::InMemStorage<BotState>>;
 
@@ -84,7 +88,7 @@ pub async fn single_card_layout(
     reading_service
         .create_reading(
             telegram_id,
-            "single",
+            ReadingLayout::Single,
             None,
             vec![(card.id, "single", is_reversed)],
         )
@@ -166,7 +170,7 @@ pub async fn three_card_layout(
 
     // Create reading
     reading_service
-        .create_reading(telegram_id, "three", None, reading_cards)
+        .create_reading(telegram_id, ReadingLayout::Three, None, reading_cards)
         .await?;
 
     let text = text_parts.join("\n");
@@ -272,7 +276,7 @@ pub async fn celtic_cross_layout(
 
     // Create reading
     reading_service
-        .create_reading(telegram_id, "celtic_cross", None, reading_cards)
+        .create_reading(telegram_id, ReadingLayout::CelticCross, None, reading_cards)
         .await?;
 
     let full_text = text_parts.join("\n");

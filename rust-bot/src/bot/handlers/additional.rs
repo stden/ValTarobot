@@ -4,7 +4,10 @@ use teloxide::prelude::*;
 
 use crate::bot::{keyboards, states::BotState};
 use crate::config::Config;
-use crate::services::{card::CardService, reading::ReadingService};
+use crate::services::{
+    card::CardService,
+    reading::{ReadingLayout, ReadingService},
+};
 
 pub type MyDialogue = Dialogue<BotState, teloxide::dispatching::dialogue::InMemStorage<BotState>>;
 
@@ -74,13 +77,8 @@ pub async fn history_command(
     let mut text = "📜 *Ваши последние расклады:*\n\n".to_string();
 
     for (i, reading) in readings.iter().enumerate() {
-        let layout_name = match reading.layout_type.as_str() {
-            "daily" => "Карта дня",
-            "single" => "1 карта",
-            "three" => "3 карты",
-            "celtic_cross" => "Кельтский крест",
-            _ => "Расклад",
-        };
+        let layout_name =
+            ReadingLayout::from_code(&reading.layout_type).map_or("Расклад", ReadingLayout::title);
 
         let date_str = reading.timestamp.format("%d\\.%m\\.%Y %H:%M").to_string();
 

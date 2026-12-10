@@ -4,6 +4,46 @@ use chrono::Utc;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+#[derive(Clone, Copy)]
+pub enum ReadingLayout {
+    Daily,
+    Single,
+    Three,
+    CelticCross,
+}
+
+impl ReadingLayout {
+    pub fn from_code(code: &str) -> Option<Self> {
+        match code {
+            "daily" => Some(Self::Daily),
+            "single" => Some(Self::Single),
+            "three" => Some(Self::Three),
+            "celtic_cross" => Some(Self::CelticCross),
+            _ => None,
+        }
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Daily => "Карта дня",
+            Self::Single => "1 карта",
+            Self::Three => "3 карты",
+            Self::CelticCross => "Кельтский крест",
+        }
+    }
+}
+
+impl AsRef<str> for ReadingLayout {
+    fn as_ref(&self) -> &str {
+        match self {
+            Self::Daily => "daily",
+            Self::Single => "single",
+            Self::Three => "three",
+            Self::CelticCross => "celtic_cross",
+        }
+    }
+}
+
 /// Service for managing tarot readings
 pub struct ReadingService {
     pool: PgPool,
@@ -18,17 +58,18 @@ impl ReadingService {
     ///
     /// # Arguments
     /// * `telegram_id` - User's telegram ID
-    /// * `layout_type` - Type of layout (daily, single, three, celtic_cross)
+    /// * `layout` - Typed layout or an existing layout code
     /// * `question` - Optional user question
     /// * `cards` - Vec of (card_id, position, is_reversed)
     pub async fn create_reading(
         &self,
         telegram_id: i64,
-        layout_type: &str,
+        layout: impl AsRef<str>,
         question: Option<&str>,
         cards: Vec<(i32, &str, bool)>,
     ) -> BotResult<Reading> {
         let reading_id = Uuid::new_v4().to_string();
+        let layout_type = layout.as_ref();
 
         tracing::debug!(
             "Creating reading {} for user {} with layout {}",
@@ -180,7 +221,12 @@ mod tests {
 
         // Create a test reading
         let reading = service
-            .create_reading(123456789, "daily", None, vec![(1, "single", false)])
+            .create_reading(
+                123456789,
+                ReadingLayout::Daily,
+                None,
+                vec![(1, "single", false)],
+            )
             .await
             .unwrap();
 
@@ -198,11 +244,21 @@ mod tests {
 
         // Create two readings
         service
-            .create_reading(telegram_id, "daily", None, vec![(1, "single", false)])
+            .create_reading(
+                telegram_id,
+                ReadingLayout::Daily,
+                None,
+                vec![(1, "single", false)],
+            )
             .await
             .unwrap();
         service
-            .create_reading(telegram_id, "single", None, vec![(2, "single", true)])
+            .create_reading(
+                telegram_id,
+                ReadingLayout::Single,
+                None,
+                vec![(2, "single", true)],
+            )
             .await
             .unwrap();
 

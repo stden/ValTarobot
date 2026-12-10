@@ -23,6 +23,50 @@ pub enum State {
     },
 }
 
+#[derive(Clone, Copy)]
+enum Layout<'a> {
+    ThreeCard,
+    CelticCross,
+    Single(&'a str),
+}
+
+impl<'a> Layout<'a> {
+    fn from_code(code: &'a str) -> Self {
+        match code {
+            "three_card" => Self::ThreeCard,
+            "celtic_cross" => Self::CelticCross,
+            _ => Self::Single(code),
+        }
+    }
+
+    fn code(self) -> &'a str {
+        match self {
+            Self::ThreeCard => "three_card",
+            Self::CelticCross => "celtic_cross",
+            Self::Single(code) => code,
+        }
+    }
+
+    fn positions(self) -> &'static [&'static str] {
+        match self {
+            Self::ThreeCard => &["Прошлое", "Настоящее", "Будущее"],
+            Self::CelticCross => &[
+                "Ситуация",
+                "Препятствие",
+                "Основа",
+                "Прошлое",
+                "Возможность",
+                "Будущее",
+                "Позиция",
+                "Окружение",
+                "Надежды/Страхи",
+                "Результат",
+            ],
+            Self::Single(_) => &["Карта"],
+        }
+    }
+}
+
 #[derive(BotCommands, Clone)]
 #[command(rename_rule = "lowercase", description = "Доступные команды:")]
 enum Command {
@@ -231,7 +275,7 @@ async fn handle_callback(bot: Bot, q: CallbackQuery, _pool: DbPool, dialogue: Bo
             "layout_three" => {
                 dialogue
                     .update(State::AwaitingQuestion {
-                        layout_type: "three_card".to_string(),
+                        layout_type: Layout::ThreeCard.code().to_string(),
                     })
                     .await?;
                 
@@ -243,7 +287,7 @@ async fn handle_callback(bot: Bot, q: CallbackQuery, _pool: DbPool, dialogue: Bo
             "layout_celtic" => {
                 dialogue
                     .update(State::AwaitingQuestion {
-                        layout_type: "celtic_cross".to_string(),
+                        layout_type: Layout::CelticCross.code().to_string(),
                     })
                     .await?;
                 
@@ -266,9 +310,16 @@ async fn handle_callback(bot: Bot, q: CallbackQuery, _pool: DbPool, dialogue: Bo
     Ok(())
 }
 
-async fn process_question(bot: Bot, msg: Message, pool: DbPool, dialogue: BotDialogue, layout_type: String) -> HandlerResult {
+async fn process_question(
+    bot: Bot,
+    msg: Message,
+    pool: DbPool,
+    dialogue: BotDialogue,
+    layout_type: String,
+) -> HandlerResult {
     if let Some(user) = msg.from.as_ref() {
         let question = msg.text().unwrap_or("");
+        let layout = Layout::from_code(&layout_type);
 
         // Get or create user
         let db_user = database::get_or_create_user(
@@ -284,41 +335,20 @@ async fn process_question(bot: Bot, msg: Message, pool: DbPool, dialogue: BotDia
         let reading = database::create_reading(
             &pool,
             db_user.id,
-            layout_type.clone(),
+            layout.code().to_string(),
             Some(question.to_string()),
         )
         .await?;
 
         // Get cards
         let all_cards = database::get_all_cards(&pool).await?;
-        let num_cards = match layout_type.as_str() {
-            "three_card" => 3,
-            "celtic_cross" => 10,
-            _ => 1,
-        };
+        let positions = layout.positions();
 
         let selected_cards: Vec<_> = all_cards
-            .sample(&mut rand::rng(), num_cards)
+            .sample(&mut rand::rng(), positions.len())
             .collect();
 
-        let positions = match layout_type.as_str() {
-            "three_card" => vec!["Прошлое", "Настоящее", "Будущее"],
-            "celtic_cross" => vec![
-                "Ситуация",
-                "Препятствие",
-                "Основа",
-                "Прошлое",
-                "Возможность",
-                "Будущее",
-                "Позиция",
-                "Окружение",
-                "Надежды/Страхи",
-                "Результат",
-            ],
-            _ => vec!["Карта"],
-        };
-
-        let mut response = format!("🔮 Расклад: {}\nВопрос: {}\n\n", layout_type, question);
+        let mut response = format!("🔮 Расклад: {}\nВопрос: {}\n\n", layout.code(), question);
 
         for (i, card) in selected_cards.iter().enumerate() {
             let is_reversed = rand::random::<bool>();

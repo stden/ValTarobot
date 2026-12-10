@@ -22,14 +22,14 @@
       <pre class="json"><code>GET /api/bot-texts</code></pre>
 
       <h6 class="mt-3">Обновление текста бота</h6>
-      <pre class="json"><code>PUT /api/bot-text/key/{key}
+      <pre class="json"><code>PUT /api/bot-text/key/&#123;key&#125;
 
-{
+&#123;
   "text": "Новый текст"
-}</code></pre>
+&#125;</code></pre>
 
       <h6 class="mt-3">Получение карты по ID</h6>
-      <pre class="json"><code>GET /api/card/{card_id}</code></pre>
+      <pre class="json"><code>GET /api/card/&#123;card_id&#125;</code></pre>
 
       <h6 class="mt-3">Получение случайной карты</h6>
       <pre class="json"><code>GET /api/card/random</code></pre>
