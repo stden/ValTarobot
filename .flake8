@@ -1,0 +1,18 @@
+[flake8]
+ignore = E203, E501, W503, E402
+max-line-length = 120
+exclude = 
+    .git,
+    __pycache__,
+    venv,
+    .venv,
+    .env,
+    build,
+    dist,
+    *.egg-info,
+    old,
+    *.bak,
+    *_venv,
+    node_modules,
+    .pytest_cache,
+    .idea

@@ -1,0 +1,154 @@
+"""
+Unit tests for the openai_service module.
+"""
+from unittest.mock import patch
+
+from services.openai_service import (
+    enhance_card_meaning,
+    generate_reading_interpretation,
+    generate_simple_interpretation
+)
+
+# Sample card data for testing
+SAMPLE_CARD = {
+    'id': 1,
+    'name': 'The Fool',
+    'description': 'The Fool represents new beginnings, faith in the future, and innocence.',
+    'upright_meaning': 'Beginnings, innocence, spontaneity, a free spirit',
+    'reversed_meaning': 'Holding back, recklessness, risk-taking',
+    'image_url': 'https://example.com/fool.jpg'
+}
+
+# Sample cards for testing
+SAMPLE_CARDS = [
+    {
+        'card_id': 1,
+        'name': 'The Fool',
+        'position': 'past',
+        'is_reversed': False,
+        'upright_meaning': 'Beginnings, innocence, spontaneity, a free spirit',
+        'reversed_meaning': 'Holding back, recklessness, risk-taking'
+    },
+    {
+        'card_id': 2,
+        'name': 'The Magician',
+        'position': 'present',
+        'is_reversed': True,
+        'upright_meaning': 'Manifestation, resourcefulness, power, inspired action',
+        'reversed_meaning': 'Manipulation, poor planning, untapped talents'
+    },
+    {
+        'card_id': 3,
+        'name': 'The High Priestess',
+        'position': 'future',
+        'is_reversed': False,
+        'upright_meaning': 'Intuition, sacred knowledge, divine feminine, the subconscious mind',
+        'reversed_meaning': 'Secrets, disconnected from intuition, withdrawal and silence'
+    }
+]
+
+
+@patch('scripts.gpt_handler.enhance_card_meaning', return_value="This is an enhanced meaning for The Fool card.")
+def test_enhance_card_meaning(mock_enhance):
+    """Test the enhance_card_meaning function."""
+    result = enhance_card_meaning(
+        card_name="The Fool",
+        is_reversed=False,
+        basic_meaning=SAMPLE_CARD['upright_meaning']
+    )
+    mock_enhance.assert_called_once_with(
+        "The Fool",
+        False,
+        SAMPLE_CARD['upright_meaning']
+    )
+    assert result == "This is an enhanced meaning for The Fool card."
+
+
+@patch('scripts.gpt_handler.enhance_card_meaning', side_effect=Exception("OpenAI API error"))
+def test_enhance_card_meaning_error(mock_enhance):
+    """Test the enhance_card_meaning function when an error occurs."""
+    result = enhance_card_meaning(
+        card_name="The Fool",
+        is_reversed=False,
+        basic_meaning=SAMPLE_CARD['upright_meaning']
+    )
+    mock_enhance.assert_called_once_with(
+        "The Fool",
+        False,
+        SAMPLE_CARD['upright_meaning']
+    )
+    assert result == SAMPLE_CARD['upright_meaning']
+
+
+def test_generate_reading_interpretation():
+    """Test the generate_reading_interpretation function."""
+    # Mock the scripts.gpt_handler.interpret_tarot_reading function
+    with patch('scripts.gpt_handler.interpret_tarot_reading') as mock_interpret:
+        # Set up the mock to return an interpretation
+        interpretation = "This is an interpretation of the reading."
+        mock_interpret.return_value = interpretation
+
+        # Call the function
+        result = generate_reading_interpretation(
+            cards=SAMPLE_CARDS,
+            layout_type="three",
+            question="What does my future hold?"
+        )
+
+        # Check that the mock was called with the converted card data
+        expected_cards_info = [
+            {'name': 'The Fool', 'position': 'past', 'reversed': False},
+            {'name': 'The Magician', 'position': 'present', 'reversed': True},
+            {'name': 'The High Priestess', 'position': 'future', 'reversed': False}
+        ]
+        mock_interpret.assert_called_once_with(expected_cards_info, "What does my future hold?")
+
+        # Check the returned value
+        assert result == interpretation
+
+
+def test_generate_reading_interpretation_error():
+    """Test the generate_reading_interpretation function when an error occurs."""
+    # Mock the scripts.gpt_handler.interpret_tarot_reading function to raise an exception
+    with patch('scripts.gpt_handler.interpret_tarot_reading') as mock_interpret:
+        mock_interpret.side_effect = Exception("OpenAI API error")
+
+        # Mock the generate_simple_interpretation function
+        with patch('services.openai_service.generate_simple_interpretation') as mock_simple:
+            # Set up the mock to return a simple interpretation
+            simple_interpretation = "This is a simple interpretation."
+            mock_simple.return_value = simple_interpretation
+
+            # Call the function
+            result = generate_reading_interpretation(
+                cards=SAMPLE_CARDS,
+                layout_type="three",
+                question="What does my future hold?"
+            )
+
+            # Check that the mocks were called
+            mock_interpret.assert_called_once()
+            mock_simple.assert_called_once_with(SAMPLE_CARDS, "three")
+
+            # Check the returned value
+            assert result == simple_interpretation
+
+
+def test_generate_simple_interpretation():
+    """Test the generate_simple_interpretation function."""
+    # Call the function
+    result = generate_simple_interpretation(
+        cards=SAMPLE_CARDS,
+        layout_type="three"
+    )
+
+    # Check that the result is a string
+    assert isinstance(result, str)
+
+    # Check that the result contains the card names and positions
+    assert "The Fool" in result
+    assert "The Magician" in result
+    assert "The High Priestess" in result
+    assert "past" in result.lower()
+    assert "present" in result.lower()
+    assert "future" in result.lower()

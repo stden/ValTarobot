@@ -1,0 +1,36 @@
+[Unit]
+Description=ValTarobot Rust Telegram Bot
+Documentation=https://github.com/your-repo/ValTarobot
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/srv/ValTarobot/rust-bot
+EnvironmentFile=/srv/ValTarobot/rust-bot/.env
+
+# Main process
+ExecStart=/usr/local/bin/valtarobot
+
+# Restart policy
+Restart=always
+RestartSec=10
+StartLimitInterval=200
+StartLimitBurst=5
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=valtarobot-rust
+
+# Resource limits
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

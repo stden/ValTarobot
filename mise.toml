@@ -1,0 +1,63 @@
+[tools]
+python = "3.11"
+node = "26"
+rust = "1.100.1"
+uv = "0.13.15"
+
+[tasks.check]
+run = "git diff --check"
+
+[tasks."admin-panel:build"]
+run = "npm run build"
+dir = "admin-panel"
+
+[tasks."admin-panel:dev"]
+run = "npm run dev"
+dir = "admin-panel"
+
+[tasks."mini-app:build"]
+run = "npm run build"
+dir = "mini-app"
+
+[tasks."mini-app:dev"]
+run = "npm run dev"
+dir = "mini-app"
+
+[tasks.test]
+run = "npm run test"
+
+[tasks."python:test"]
+run = "uv run pytest"
+
+[tasks."rust:check"]
+run = "cargo check"
+
+[tasks."rust:test"]
+run = "cargo test"
+
+[tasks.build]
+run = "cargo build"
+
+[tasks."rust-bot:check"]
+run = "cargo check"
+dir = "rust-bot"
+
+[tasks."rust-bot:test"]
+run = "cargo test"
+dir = "rust-bot"
+
+[tasks."rust-bot:build"]
+run = "cargo build"
+dir = "rust-bot"
+
+[tasks."valtarobot:check"]
+run = "cargo check"
+dir = "valtarobot"
+
+[tasks."valtarobot:test"]
+run = "cargo test"
+dir = "valtarobot"
+
+[tasks."valtarobot:build"]
+run = "cargo build"
+dir = "valtarobot"

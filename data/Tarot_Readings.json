@@ -1,0 +1,96 @@
+[
+  {
+    "cards": [
+      {
+        "name": "Король Мечей",
+        "is_reversed": true,
+        "position": "daily",
+        "card_id": 64
+      }
+    ],
+    "id": "f816d5d2-9bea-4578-b905-11c3a7f627ef",
+    "interpretation": "Карта дня: Король Мечей\n\nТирания, жестокость, манипуляция, злоупотребление властью",
+    "layout_type": "single",
+    "question": "Ежедневное гадание",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:09:22.100625+0000"
+  },
+  {
+    "cards": [
+      {
+        "name": "Семерка Кубков",
+        "is_reversed": true,
+        "position": "daily",
+        "card_id": 43
+      }
+    ],
+    "id": "3daa96bb-2204-4660-a33b-37bed4a5a089",
+    "interpretation": "Карта дня: Семерка Кубков\n\nРеализм, осознанный выбор, ясность, решимость, фокус на цели",
+    "layout_type": "single",
+    "question": "Ежедневное гадание",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-19T16:20:49.328932+0000"
+  },
+  {
+    "cards": [
+      {
+        "name": "Сила",
+        "is_reversed": false,
+        "position": "present",
+        "card_id": 9
+      }
+    ],
+    "id": "b497d8d7-63b5-4a65-bd4f-a6728031ea4d",
+    "layout_type": "single",
+    "telegram_id": 5551302260,
+    "timestamp": "2025-04-18T16:08:23.277847+0000"
+  },
+  {
+    "cards": [
+      {
+        "name": "Восьмерка Жезлов",
+        "is_reversed": true,
+        "position": "daily",
+        "card_id": 30
+      }
+    ],
+    "id": "51d76077-0e23-489c-af97-623a1e56ac15",
+    "interpretation": "Карта дня: Восьмерка Жезлов\n\nЗадержки, препятствия, обескураживающие новости, внутренняя спешка",
+    "layout_type": "single",
+    "question": "Ежедневное гадание",
+    "telegram_id": 6106966696,
+    "timestamp": "2025-04-19T12:23:27.153858+0000"
+  },
+  {
+    "cards": [
+      {
+        "name": "Башня",
+        "is_reversed": true,
+        "position": "daily",
+        "card_id": 17
+      }
+    ],
+    "id": "cc4e5bf5-ca53-447f-94ee-53eff3942348",
+    "interpretation": "Карта дня: Башня\n\nИзбегание катастрофы, боязнь перемен, задержка неизбежного краха.",
+    "layout_type": "single",
+    "question": "Ежедневное гадание",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-18T02:37:26.731154+0000"
+  },
+  {
+    "cards": [
+      {
+        "name": "Луна",
+        "is_reversed": false,
+        "position": "daily",
+        "card_id": 19
+      }
+    ],
+    "id": "97c0b175-1af5-49b5-a4cc-9453b28dc41e",
+    "interpretation": "Карта дня: Луна\n\nИллюзия, интуиция, неопределенность, подсознание, сны, тайны, страхи.",
+    "layout_type": "single",
+    "question": "Ежедневное гадание",
+    "telegram_id": 7098803,
+    "timestamp": "2025-04-19T02:10:30.441327+0000"
+  }
+]

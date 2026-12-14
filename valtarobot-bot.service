@@ -1,0 +1,24 @@
+[Unit]
+Description=ValTarobot Telegram Bot (Rust)
+After=network.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=valtarobot
+Group=valtarobot
+WorkingDirectory=/srv/ValTarobot
+EnvironmentFile=/srv/ValTarobot/.env
+ExecStart=/srv/ValTarobot/rust-bot/target/release/valtarobot
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=valtarobot-rust-bot
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

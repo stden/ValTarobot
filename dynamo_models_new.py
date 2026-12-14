@@ -1,0 +1,60 @@
+"""
+Модели для работы с DynamoDB.
+
+Этот модуль содержит модели для работы с DynamoDB, используя библиотеку PynamoDB.
+Для улучшения организации кода, модели были перемещены в отдельные файлы в пакете models.
+Этот файл обеспечивает обратную совместимость с существующим кодом.
+"""
+
+# Импортируем все модели из пакета models
+from models.card_model import CardModel, CardMap
+from models.user_model import UserModel
+from models.reading_model import ReadingModel
+from models.bot_text_model import BotTextModel
+from models.button_model import ButtonModel
+from models.openai_prompt_model import OpenAIPromptModel
+from models.user_message_model import UserMessageModel
+from models.payment_model import PaymentModel
+
+# Импортируем утилиты
+from models.utils import create_tables, populate_default_data, init_dynamodb
+
+# Импортируем константы из base для обратной совместимости
+from models.base import REGION, TABLE_PREFIX, DYNAMODB_HOST, logger
+
+# Регистрируем все модели в менеджере базы данных
+from db import DynamoDBManager
+
+models_to_register = [
+    CardModel,
+    UserModel,
+    ReadingModel,
+    BotTextModel,
+    ButtonModel,
+    OpenAIPromptModel,
+    UserMessageModel,
+    PaymentModel
+]
+
+for model in models_to_register:
+    DynamoDBManager.register_model(model)
+
+# Экспортируем все модели и функции
+__all__ = [
+    'CardModel',
+    'CardMap',
+    'UserModel',
+    'ReadingModel',
+    'BotTextModel',
+    'ButtonModel',
+    'OpenAIPromptModel',
+    'UserMessageModel',
+    'PaymentModel',
+    'create_tables',
+    'populate_default_data',
+    'init_dynamodb',
+    'REGION',
+    'TABLE_PREFIX',
+    'DYNAMODB_HOST',
+    'logger'
+]
