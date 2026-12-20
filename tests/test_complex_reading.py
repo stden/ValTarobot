@@ -22,7 +22,7 @@ from scripts.complex_reading_handler import (
 )
 
 
-class TestComplexReadingHandler(unittest.TestCase):
+class TestComplexReadingHandler(unittest.IsolatedAsyncioTestCase):
     """Тесты для функций модуля complex_reading_handler."""
 
     def setUp(self):
@@ -59,9 +59,6 @@ class TestComplexReadingHandler(unittest.TestCase):
         self.user_model_patcher = patch('scripts.complex_reading_handler.UserModel')
         self.mock_user_model = self.user_model_patcher.start()
 
-        self.card_model_patcher = patch('scripts.complex_reading_handler.CardModel')
-        self.mock_card_model = self.card_model_patcher.start()
-
         self.reading_model_patcher = patch('scripts.complex_reading_handler.ReadingModel')
         self.mock_reading_model = self.reading_model_patcher.start()
 
@@ -79,7 +76,6 @@ class TestComplexReadingHandler(unittest.TestCase):
     def tearDown(self):
         """Очистка после тестов."""
         self.user_model_patcher.stop()
-        self.card_model_patcher.stop()
         self.reading_model_patcher.stop()
         self.generate_response_patcher.stop()
         self.get_random_card_patcher.stop()
