@@ -3,11 +3,8 @@
 
 Этот модуль содержит класс BotTextModel для сообщений текстов бота.
 """
-import os
-from models.base import (
-    Model, UnicodeAttribute, logger, log_tg,
-    REGION, DYNAMODB_HOST, TABLE_PREFIX
-)
+from models.base import DYNAMODB_HOST, REGION, TABLE_PREFIX, Model, UnicodeAttribute, log_tg, logger
+
 
 # Импортируем функцию для генерации текста через OpenAI
 # Используем условный импорт, чтобы избежать циклических зависимостей

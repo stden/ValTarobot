@@ -4,7 +4,7 @@ Provides functions for uploading, retrieving, and managing images in S3.
 """
 import logging
 import os
-from typing import Optional, BinaryIO, Dict, Any, List
+from typing import Any, BinaryIO
 
 import boto3
 from botocore.exceptions import ClientError
@@ -13,7 +13,7 @@ from botocore.exceptions import ClientError
 from config import AWSConfig
 
 # Setup logging
-logging.basicConfig(level=logging.INFO, 
+logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ def get_s3_client():
         logger.error(f"Error creating S3 client: {e}")
         raise
 
-def upload_image(file_path: str, object_name: Optional[str] = None) -> Optional[str]:
+def upload_image(file_path: str, object_name: str | None = None) -> str | None:
     """
     Upload a file to an S3 bucket.
 
@@ -70,7 +70,7 @@ def upload_image(file_path: str, object_name: Optional[str] = None) -> Optional[
         logger.error(f"Error uploading file to S3: {e}")
         return None
 
-def upload_fileobj(file_obj: BinaryIO, object_name: str) -> Optional[str]:
+def upload_fileobj(file_obj: BinaryIO, object_name: str) -> str | None:
     """
     Upload a file-like object to an S3 bucket.
 
@@ -217,7 +217,7 @@ def ensure_bucket_exists() -> bool:
             logger.error(f"Error checking bucket {AWSConfig.S3_BUCKET_NAME}: {e}")
             return False
 
-def get_object_key_from_url(url: str) -> Optional[str]:
+def get_object_key_from_url(url: str) -> str | None:
     """
     Extract the object key from an S3 URL.
 
@@ -239,7 +239,7 @@ def get_object_key_from_url(url: str) -> Optional[str]:
 
     return None
 
-def list_images(prefix: str = None) -> List[Dict[str, Any]]:
+def list_images(prefix: str = None) -> list[dict[str, Any]]:
     """
     List all images in the S3 bucket with the given prefix.
 
@@ -281,7 +281,7 @@ def list_images(prefix: str = None) -> List[Dict[str, Any]]:
         logger.error(f"Error listing images in S3: {e}")
         return []
 
-def migrate_image_to_s3(image_url: str) -> Optional[str]:
+def migrate_image_to_s3(image_url: str) -> str | None:
     """
     Migrate an image from an external URL to S3.
 
@@ -299,8 +299,9 @@ def migrate_image_to_s3(image_url: str) -> Optional[str]:
         return image_url
 
     try:
-        import requests
         from io import BytesIO
+
+        import requests
 
         # Download the image with a timeout
         response = requests.get(image_url, stream=True, timeout=10)  # Add 10 second timeout
@@ -330,7 +331,7 @@ def migrate_image_to_s3(image_url: str) -> Optional[str]:
         logger.error(f"Error migrating image to S3: {e}")
         return None
 
-def generate_card_image(card_name: str, is_reversed: bool = False) -> Optional[str]:
+def generate_card_image(card_name: str, is_reversed: bool = False) -> str | None:
     """
     Generate an image for a tarot card using OpenAI's DALL-E and upload it to S3.
 
@@ -342,9 +343,10 @@ def generate_card_image(card_name: str, is_reversed: bool = False) -> Optional[s
         str: S3 URL of the generated image or None if generation fails
     """
     try:
-        import openai
-        from io import BytesIO
         import uuid
+        from io import BytesIO
+
+        import openai
         import requests
 
         # Get OpenAI API key from environment

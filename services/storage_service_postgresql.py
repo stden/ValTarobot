@@ -2,11 +2,11 @@
 Service for storage operations using PostgreSQL.
 """
 import logging
-from typing import Optional, Dict, Any, List
 from datetime import datetime
+from typing import Any
 
 from db_postgresql import db_manager
-from models.postgresql_models import BotText, Reading, Card, User, ReadingCard, UserMessage
+from models.postgresql_models import BotText, Card, Reading, ReadingCard, User, UserMessage
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ def get_text(key: str, **kwargs) -> str:
         logger.error(f"Error getting text with key {key}: {e}")
         return f"Missing text: {key}"
 
-def get_all_texts() -> Dict[str, str]:
+def get_all_texts() -> dict[str, str]:
     try:
         with db_manager.get_session() as session:
             texts = session.query(BotText).all()
@@ -61,7 +61,7 @@ def update_text(key: str, text: str) -> bool:
         logger.error(f"Error updating text with key {key}: {e}")
         return False
 
-def create_text(key: str, text: str, description: Optional[str] = None) -> bool:
+def create_text(key: str, text: str, description: str | None = None) -> bool:
     try:
         with db_manager.get_session() as session:
             bot_text = BotText(key=key, text=text, description=description)
@@ -73,11 +73,11 @@ def create_text(key: str, text: str, description: Optional[str] = None) -> bool:
 
 def register_user(
     telegram_id: int,
-    username: Optional[str] = None,
-    first_name: Optional[str] = None,
-    last_name: Optional[str] = None,
-    display_name: Optional[str] = None,
-    gender: Optional[str] = None
+    username: str | None = None,
+    first_name: str | None = None,
+    last_name: str | None = None,
+    display_name: str | None = None,
+    gender: str | None = None
 ) -> bool:
     """
     Register a user or update existing user info.
@@ -129,7 +129,7 @@ def register_user(
         logger.error(f"Error registering user {telegram_id}: {e}")
         return False
 
-def get_user(telegram_id: int) -> Optional[Dict[str, Any]]:
+def get_user(telegram_id: int) -> dict[str, Any] | None:
     """
     Get user by telegram_id.
 
@@ -168,10 +168,10 @@ def get_user(telegram_id: int) -> Optional[Dict[str, Any]]:
 def create_reading(
     telegram_id: int,
     layout_type: str,
-    cards: List[Dict[str, Any]],
-    question: Optional[str] = None,
-    interpretation: Optional[str] = None
-) -> Optional[str]:
+    cards: list[dict[str, Any]],
+    question: str | None = None,
+    interpretation: str | None = None
+) -> str | None:
     try:
         with db_manager.get_session() as session:
             # Find user
@@ -206,7 +206,7 @@ def create_reading(
         logger.error(f"Error creating reading for user {telegram_id}: {e}")
         return None
 
-def get_user_readings(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+def get_user_readings(telegram_id: int, limit: int = 10) -> list[dict[str, Any]]:
     try:
         with db_manager.get_session() as session:
             user = session.query(User).filter_by(telegram_id=telegram_id).first()
@@ -247,10 +247,10 @@ def get_user_readings(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]
 def save_user_message(
     telegram_id: int,
     message_id: str,
-    message_text: Optional[str] = None,
+    message_text: str | None = None,
     message_type: str = "text",
-    command: Optional[str] = None,
-    callback_data: Optional[str] = None
+    command: str | None = None,
+    callback_data: str | None = None
 ) -> bool:
     """
     Save user message to database.
@@ -300,7 +300,7 @@ def save_user_message(
 def save_bot_message(
     telegram_id: int,
     message_id: str,
-    message_text: Optional[str] = None,
+    message_text: str | None = None,
     message_type: str = "text"
 ) -> bool:
     """

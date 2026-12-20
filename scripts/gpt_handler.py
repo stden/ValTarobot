@@ -5,7 +5,7 @@
 
 import logging
 import os
-from typing import Dict, Any, Optional
+from typing import Any
 
 import openai
 
@@ -26,7 +26,7 @@ openai.api_key = os.environ.get("OPENAI_API_KEY")
 
 logger = logging.getLogger(__name__)
 
-def get_prompt_from_db(prompt_id: str) -> Optional[Dict[str, Any]]:
+def get_prompt_from_db(prompt_id: str) -> dict[str, Any] | None:
     try:
         return OpenAIPromptModel.get_prompt(prompt_id)
     except Exception as e:

@@ -67,7 +67,8 @@ pub async fn single_card_layout(
     // Create services
     let card_service = CardService::new((*pool).clone());
     let reading_service = ReadingService::new((*pool).clone());
-    let openai_service = OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
+    let openai_service =
+        OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
 
     // Select random card
     let card = card_service.get_random_card().await?;
@@ -137,7 +138,8 @@ pub async fn three_card_layout(
     // Create services
     let card_service = CardService::new((*pool).clone());
     let reading_service = ReadingService::new((*pool).clone());
-    let openai_service = OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
+    let openai_service =
+        OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
 
     // Select 3 random cards
     let cards = card_service.get_random_cards(3).await?;
@@ -212,7 +214,8 @@ pub async fn celtic_cross_layout(
     // Create services
     let card_service = CardService::new((*pool).clone());
     let reading_service = ReadingService::new((*pool).clone());
-    let openai_service = OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
+    let openai_service =
+        OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
 
     // Select 10 random cards
     let cards = card_service.get_random_cards(10).await?;

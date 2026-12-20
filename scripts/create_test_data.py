@@ -4,12 +4,10 @@
 """
 import logging
 
-from dynamo_models import (
-    CardModel, UserModel, ReadingModel, BotTextModel, CardMap
-)
+from dynamo_models import BotTextModel, CardMap, CardModel, ReadingModel, UserModel
 
 # Настройка логирования
-logging.basicConfig(level=logging.INFO, 
+logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -39,7 +37,7 @@ def create_test_cards():
                 'reversed_meaning': 'Тайны, неприступность, подавленные чувства, отказ от интуиции.'
             }
         ]
-        
+
         count = 0
         for card_data in cards:
             try:
@@ -56,7 +54,7 @@ def create_test_cards():
                 logger.info(f"Создана карта: {card.name}")
             except Exception as e:
                 logger.error(f"Ошибка при создании карты {card_data['name']}: {e}")
-        
+
         logger.info(f"Создано тестовых карт: {count}")
         return count
     except Exception as e:
@@ -91,7 +89,7 @@ def create_test_reading(user, card):
                 is_reversed=False
             )
         ]
-        
+
         # Создаем чтение
         reading = ReadingModel(
             id="test-reading-1",
@@ -102,7 +100,7 @@ def create_test_reading(user, card):
             interpretation=f"Сегодня вас ждет день, наполненный энергией {card.name}. {card.upright_meaning}"
         )
         reading.save()
-        
+
         logger.info(f"Создано тестовое чтение: {reading.id}")
         return reading
     except Exception as e:
@@ -129,7 +127,7 @@ def create_test_bot_texts():
                 'description': 'Вступление перед показом ежедневной карты'
             }
         ]
-        
+
         count = 0
         for text_data in texts:
             try:
@@ -143,7 +141,7 @@ def create_test_bot_texts():
                 logger.info(f"Создан текст бота: {text.key}")
             except Exception as e:
                 logger.error(f"Ошибка при создании текста бота {text_data['key']}: {e}")
-        
+
         logger.info(f"Создано тестовых текстов бота: {count}")
         return count
     except Exception as e:
@@ -153,13 +151,13 @@ def create_test_bot_texts():
 def main():
     """Основная функция для создания тестовых данных."""
     logger.info("Начинаю создание тестовых данных в DynamoDB...")
-    
+
     # Создаем тестовые карты
     cards_count = create_test_cards()
-    
+
     # Создаем тестового пользователя
     user = create_test_user()
-    
+
     # Создаем тестовое чтение, если есть пользователь и карты
     if user and cards_count > 0:
         # Получаем первую карту для чтения
@@ -169,10 +167,10 @@ def main():
                 create_test_reading(user, card)
         except Exception as e:
             logger.error(f"Ошибка при получении карты для чтения: {e}")
-    
+
     # Создаем тестовые тексты бота
     create_test_bot_texts()
-    
+
     logger.info("Создание тестовых данных завершено!")
 
 if __name__ == "__main__":

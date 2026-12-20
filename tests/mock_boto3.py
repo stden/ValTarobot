@@ -2,9 +2,9 @@
 Мок-модуль для boto3 и DynamoDB, используемый в тестах.
 Этот модуль предотвращает реальные вызовы к AWS при запуске тестов.
 """
-from unittest.mock import MagicMock, patch
-import sys
 import os
+import sys
+from unittest.mock import MagicMock
 
 # Мок для boto3
 mock_boto3 = MagicMock()
@@ -39,12 +39,10 @@ tables = {
 
 def setup_dynamodb_mock():
     """Настраивает мок для DynamoDB."""
-    # Настройка мока для Table
-    table_mock = MagicMock()
-    
+
     # Получаем ресурс DynamoDB
     dynamodb_mock = mock_boto3.resource.return_value
-    
+
     # Настраиваем поведение Table
     dynamodb_mock.Table.side_effect = lambda name: get_table_mock(name)
 

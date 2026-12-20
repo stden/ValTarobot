@@ -46,9 +46,12 @@ async fn main() -> Result<()> {
 
     // Spawn web server task
     let web_handle = tokio::spawn(async move {
-        info!("Starting web server on {}:{}...", web_config.web.host, web_config.web.fastapi_port);
+        info!(
+            "Starting web server on {}:{}...",
+            web_config.web.host, web_config.web.fastapi_port
+        );
         let app = web::create_app(web_pool, web_config.clone());
-        
+
         let listener = tokio::net::TcpListener::bind(format!(
             "{}:{}",
             web_config.web.host, web_config.web.fastapi_port
@@ -56,8 +59,11 @@ async fn main() -> Result<()> {
         .await
         .expect("Failed to bind to address");
 
-        info!("Web server listening on {}:{}", web_config.web.host, web_config.web.fastapi_port);
-        
+        info!(
+            "Web server listening on {}:{}",
+            web_config.web.host, web_config.web.fastapi_port
+        );
+
         if let Err(e) = axum::serve(listener, app).await {
             error!("Web server error: {}", e);
         }

@@ -11,7 +11,7 @@ import os
 import sys
 
 import boto3
-from botocore.exceptions import ClientError, NoCredentialsError, EndpointConnectionError
+from botocore.exceptions import ClientError, EndpointConnectionError, NoCredentialsError
 
 # Маппинг старых ключей → новых
 KEY_MAPPING = {

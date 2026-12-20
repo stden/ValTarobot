@@ -9,7 +9,7 @@ import secrets
 
 import boto3
 import mangum
-from fastapi import Request, Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
@@ -50,7 +50,7 @@ def get_secret(name):
 ADMIN_USERNAME = get_secret("ADMIN_USERNAME") or "admin"
 ADMIN_PASSWORD = get_secret("ADMIN_PASSWORD") or "password"
 
-logger.info(f"Initializing admin Lambda handler...")
+logger.info("Initializing admin Lambda handler...")
 
 # Использование FastAPI приложения из fastapi_app.py
 app = fastapi_app
@@ -103,7 +103,7 @@ async def auth_middleware(request: Request, call_next):
         username, password = credentials.split(":", 1)
 
         # Проверка учетных данных
-        if not (secrets.compare_digest(username, ADMIN_USERNAME) and 
+        if not (secrets.compare_digest(username, ADMIN_USERNAME) and
                 secrets.compare_digest(password, ADMIN_PASSWORD)):
             return JSONResponse(
                 status_code=status.HTTP_401_UNAUTHORIZED,

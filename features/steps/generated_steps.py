@@ -1,5 +1,6 @@
 """Auto-generated no-op step definitions for Behave features."""
-from behave import given, when, then, step
+from behave import given, step, then, when
+
 
 def _record_step(context, phrase):
     """Store executed step metadata for debugging."""

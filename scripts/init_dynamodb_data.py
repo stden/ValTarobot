@@ -12,8 +12,6 @@ import logging
 import os
 import sys
 import time
-import boto3
-from botocore.exceptions import ClientError
 
 # Настройка логирования
 logging.basicConfig(
@@ -24,10 +22,11 @@ logger = logging.getLogger(__name__)
 
 # Импортируем нужные модули
 try:
-    from dynamo_models import CardModel, UserModel, ReadingModel, BotTextModel, OpenAIPromptModel
+    from add_missing_bot_texts import MISSING_TEXTS
+    from update_bot_text_descriptions import BOT_TEXT_DESCRIPTIONS
+
     from dynamo_bot_texts import load_default_texts
-    from add_missing_bot_texts import add_missing_texts, MISSING_TEXTS
-    from update_bot_text_descriptions import update_text_descriptions, BOT_TEXT_DESCRIPTIONS
+    from dynamo_models import BotTextModel, CardModel, OpenAIPromptModel, ReadingModel, UserModel
 except ImportError as e:
     logger.error(f"Ошибка импорта: {e}")
     logger.error("Убедитесь, что скрипт запускается из корневой директории проекта")
@@ -36,7 +35,7 @@ except ImportError as e:
 def create_tables():
     """Создает все необходимые таблицы в DynamoDB."""
     logger.info("Создание таблиц в DynamoDB...")
-    
+
     tables = [
         CardModel,
         UserModel,
@@ -44,7 +43,7 @@ def create_tables():
         BotTextModel,
         OpenAIPromptModel
     ]
-    
+
     created_count = 0
     for table in tables:
         table_name = table.Meta.table_name
@@ -59,14 +58,14 @@ def create_tables():
                 logger.info(f"Таблица {table_name} уже существует")
         except Exception as e:
             logger.error(f"Ошибка при создании таблицы {table_name}: {e}")
-    
+
     logger.info(f"Создано таблиц: {created_count}")
     return created_count
 
 def load_tarot_cards():
     """Загружает карты Таро из JSON-файла."""
     logger.info("Загрузка карт Таро...")
-    
+
     # Проверяем, есть ли уже карты в базе данных
     try:
         existing_cards = list(CardModel.scan(limit=1))
@@ -75,16 +74,16 @@ def load_tarot_cards():
             return True
     except Exception as e:
         logger.error(f"Ошибка при проверке существующих карт: {e}")
-    
+
     # Загружаем карты из файла
     try:
         if not os.path.exists("tarot_cards.json"):
             logger.error("Файл tarot_cards.json не найден")
             return False
-        
-        with open("tarot_cards.json", "r", encoding="utf-8") as f:
+
+        with open("tarot_cards.json", encoding="utf-8") as f:
             cards_data = json.load(f)
-        
+
         # Загружаем карты в базу данных
         for card_data in cards_data:
             try:
@@ -102,10 +101,10 @@ def load_tarot_cards():
                 logger.info(f"Добавлена карта: {card.name}")
             except Exception as e:
                 logger.error(f"Ошибка при добавлении карты {card_data.get('name')}: {e}")
-        
+
         logger.info(f"Загружено карт Таро: {len(cards_data)}")
         return True
-    
+
     except Exception as e:
         logger.error(f"Ошибка при загрузке карт Таро: {e}")
         return False
@@ -113,30 +112,30 @@ def load_tarot_cards():
 def load_bot_texts():
     """Загружает тексты бота из файла по умолчанию."""
     logger.info("Загрузка текстов бота...")
-    
+
     # Проверяем, есть ли уже тексты в базе данных
     try:
         existing_texts = list(BotTextModel.scan(limit=1))
         if existing_texts:
-            logger.info(f"Тексты бота уже загружены в базу данных")
+            logger.info("Тексты бота уже загружены в базу данных")
             return True
     except Exception as e:
         logger.error(f"Ошибка при проверке существующих текстов: {e}")
-    
+
     # Загружаем тексты из файла по умолчанию
     try:
         default_texts = load_default_texts()
         if not default_texts:
             logger.error("Не удалось загрузить тексты по умолчанию")
             return False
-        
+
         # Загружаем тексты в базу данных
         count = 0
         for key, text in default_texts.items():
             try:
                 # Если есть описание для ключа, используем его
                 description = BOT_TEXT_DESCRIPTIONS.get(key, "")
-                
+
                 bot_text = BotTextModel(
                     key=key,
                     text=text,
@@ -146,10 +145,10 @@ def load_bot_texts():
                 count += 1
             except Exception as e:
                 logger.error(f"Ошибка при добавлении текста '{key}': {e}")
-        
+
         logger.info(f"Загружено текстов бота: {count}")
         return True
-    
+
     except Exception as e:
         logger.error(f"Ошибка при загрузке текстов бота: {e}")
         return False
@@ -157,11 +156,11 @@ def load_bot_texts():
 def check_missing_texts():
     """Проверяет и добавляет недостающие тексты."""
     logger.info("Проверка недостающих текстов...")
-    
+
     try:
         # Получаем все существующие ключи
         existing_keys = [text.key for text in BotTextModel.scan()]
-        
+
         # Проверяем и добавляем недостающие тексты
         added_count = 0
         for key, text in MISSING_TEXTS.items():
@@ -169,7 +168,7 @@ def check_missing_texts():
                 try:
                     # Если есть описание для ключа, используем его
                     description = BOT_TEXT_DESCRIPTIONS.get(key, "")
-                    
+
                     bot_text = BotTextModel(
                         key=key,
                         text=text,
@@ -180,14 +179,14 @@ def check_missing_texts():
                     added_count += 1
                 except Exception as e:
                     logger.error(f"Ошибка при добавлении текста '{key}': {e}")
-        
+
         if added_count > 0:
             logger.info(f"Добавлено недостающих текстов: {added_count}")
         else:
             logger.info("Недостающих текстов не обнаружено")
-        
+
         return True
-    
+
     except Exception as e:
         logger.error(f"Ошибка при проверке недостающих текстов: {e}")
         return False
@@ -195,35 +194,35 @@ def check_missing_texts():
 def update_descriptions():
     """Обновляет описания для текстов бота."""
     logger.info("Обновление описаний текстов бота...")
-    
+
     try:
         # Получаем все тексты
         all_texts = list(BotTextModel.scan())
-        
+
         # Обновляем описания
         updated_count = 0
         for text in all_texts:
             key = text.key
             if key in BOT_TEXT_DESCRIPTIONS:
                 description = BOT_TEXT_DESCRIPTIONS[key]
-                
+
                 # Если описание уже установлено и совпадает, пропускаем
                 if text.description == description:
                     continue
-                
+
                 # Обновляем описание
                 text.description = description
                 text.save()
                 logger.info(f"Обновлено описание для ключа '{key}'")
                 updated_count += 1
-        
+
         if updated_count > 0:
             logger.info(f"Обновлено описаний: {updated_count}")
         else:
             logger.info("Все описания уже актуальны")
-        
+
         return True
-    
+
     except Exception as e:
         logger.error(f"Ошибка при обновлении описаний: {e}")
         return False
@@ -231,16 +230,16 @@ def update_descriptions():
 def create_sample_prompts():
     """Создает образцы OpenAI промптов."""
     logger.info("Создание образцов OpenAI промптов...")
-    
+
     # Проверяем, есть ли уже промпты в базе данных
     try:
         existing_prompts = list(OpenAIPromptModel.scan(limit=1))
         if existing_prompts:
-            logger.info(f"OpenAI промпты уже загружены в базу данных")
+            logger.info("OpenAI промпты уже загружены в базу данных")
             return True
     except Exception as e:
         logger.error(f"Ошибка при проверке существующих промптов: {e}")
-    
+
     # Образцы промптов
     sample_prompts = [
         {
@@ -274,7 +273,7 @@ def create_sample_prompts():
             "description": "Промпт для интерпретации комплексного расклада по нескольким вопросам"
         }
     ]
-    
+
     # Добавляем промпты в базу данных
     added_count = 0
     for prompt_data in sample_prompts:
@@ -290,7 +289,7 @@ def create_sample_prompts():
             added_count += 1
         except Exception as e:
             logger.error(f"Ошибка при добавлении промпта '{prompt_data.get('key')}': {e}")
-    
+
     logger.info(f"Добавлено промптов: {added_count}")
     return True
 
@@ -304,37 +303,37 @@ def main():
     parser.add_argument('--descriptions', action='store_true', help='Обновить только описания')
     parser.add_argument('--prompts', action='store_true', help='Создать только образцы промптов')
     parser.add_argument('--all', action='store_true', help='Выполнить все действия (по умолчанию)')
-    
+
     args = parser.parse_args()
-    
+
     # Если не указан ни один флаг, выполняем все действия
     if not (args.tables or args.cards or args.texts or args.missing or args.descriptions or args.prompts):
         args.all = True
-    
+
     # Создаем таблицы
     if args.tables or args.all:
         create_tables()
-    
+
     # Загружаем карты Таро
     if args.cards or args.all:
         load_tarot_cards()
-    
+
     # Загружаем тексты бота
     if args.texts or args.all:
         load_bot_texts()
-    
+
     # Добавляем недостающие тексты
     if args.missing or args.all:
         check_missing_texts()
-    
+
     # Обновляем описания
     if args.descriptions or args.all:
         update_descriptions()
-    
+
     # Создаем образцы промптов
     if args.prompts or args.all:
         create_sample_prompts()
-    
+
     logger.info("Инициализация данных завершена")
 
 if __name__ == "__main__":

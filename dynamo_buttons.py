@@ -5,7 +5,7 @@ All buttons are stored in DynamoDB and can be modified through
 the administrative interface.
 """
 import logging
-from typing import Dict, List, Any
+from typing import Any
 
 from dynamo_models import ButtonModel, init_dynamodb
 
@@ -13,7 +13,7 @@ from dynamo_models import ButtonModel, init_dynamodb
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-def load_default_buttons() -> Dict[str, Dict[str, Any]]:
+def load_default_buttons() -> dict[str, dict[str, Any]]:
     """
     Load default buttons from bot texts.
 
@@ -44,21 +44,6 @@ def load_default_buttons() -> Dict[str, Dict[str, Any]]:
         "back_button": "back_button",
         "confirm_questions_button": "✅ Подтвердить вопросы",
         "refine_questions_button": "🔄 Уточнить вопросы"
-    }
-
-    # Callback data mapping for buttons
-    callback_data_map = {
-        "daily_button": "daily",
-        "custom_button": "custom",
-        "one_card_button": "one_card",
-        "three_cards_button": "three_cards",
-        "celtic_cross_button": "celtic_cross",
-        "yes_button": "yes",
-        "no_button": "no",
-        "cancel_button": "cancel",
-        "back_button": "back",
-        "confirm_questions_button": "confirm_questions",
-        "refine_questions_button": "refine_questions"
     }
 
     # Categories for buttons
@@ -188,7 +173,7 @@ def get_button_text(button_id: str, check_visibility: bool = True) -> str:
         logger.error(f"Error getting button text {button_id}: {e}")
         return f"Button error: {button_id}"
 
-def get_buttons_by_category(category: str, only_visible: bool = False) -> List[Dict[str, Any]]:
+def get_buttons_by_category(category: str, only_visible: bool = False) -> list[dict[str, Any]]:
     """
     Get all buttons from the specified category.
 
@@ -223,7 +208,7 @@ def get_buttons_by_category(category: str, only_visible: bool = False) -> List[D
         logger.error(f"Error getting buttons for category {category}: {e}")
         return []
 
-def get_all_buttons() -> List[Dict[str, Any]]:
+def get_all_buttons() -> list[dict[str, Any]]:
     """
     Get all buttons from DynamoDB.
 
@@ -244,7 +229,7 @@ def get_all_buttons() -> List[Dict[str, Any]]:
         logger.error(f"Error getting all buttons: {e}")
         return []
 
-def get_visible_buttons() -> List[Dict[str, Any]]:
+def get_visible_buttons() -> list[dict[str, Any]]:
     """
     Get only visible buttons from DynamoDB.
 
@@ -289,8 +274,8 @@ def update_button(button_id: str, **kwargs) -> bool:
         logger.error(f"Error updating button {button_id}: {e}")
         return False
 
-def create_button(button_id: str, text: str, 
-                 url: str = None, category: str = "default", 
+def create_button(button_id: str, text: str,
+                 url: str = None, category: str = "default",
                  description: str = None, is_visible: bool = True) -> bool:
     """
     Create a new button in DynamoDB.

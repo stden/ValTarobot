@@ -5,11 +5,11 @@ Mock для lambda_function.py, используемый для тестиров
 def lambda_handler(event, context):
     """
     Мок-обработчик для AWS Lambda.
-    
+
     Args:
         event (dict): Событие AWS Lambda
         context (dict): Контекст AWS Lambda
-        
+
     Returns:
         dict: Результат обработки запроса
     """

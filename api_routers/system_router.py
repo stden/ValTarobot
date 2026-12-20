@@ -5,7 +5,7 @@ This module provides API endpoints for system health checks.
 import logging
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from dynamo_models import BotTextModel
 

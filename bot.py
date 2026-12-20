@@ -1,12 +1,12 @@
 import asyncio
 import logging
-import os
 import signal
 
 from aiogram import Bot, Dispatcher, types
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
+
 
 # For backward compatibility with tests
 class ApplicationBuilder:
@@ -27,9 +27,9 @@ class ApplicationBuilder:
         return app
 
 from config import BOT_TOKEN
+from logging_utils import log_tg
 from services.database_service import initialize_database
 from services.storage_service import get_text
-from logging_utils import log_tg
 
 # Файл блокировки для предотвращения множественных запусков
 LOCK_FILE = "/tmp/valtarobot.lock"

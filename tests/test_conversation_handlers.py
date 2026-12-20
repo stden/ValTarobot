@@ -1,18 +1,15 @@
 """
 Тесты для проверки правильной настройки и работы ConversationHandler.
 """
-import unittest
-from unittest.mock import patch, MagicMock
-
-import sys
 import os
+import sys
+import unittest
+
 # Добавляем корневой каталог проекта в путь Python
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # Импортируем моки для boto3 и DynamoDB
-from tests.mock_boto3 import mock_boto3
 
-import pytest
 
 
 class TestConversationHandlers(unittest.TestCase):
@@ -22,8 +19,9 @@ class TestConversationHandlers(unittest.TestCase):
         """Тест настройки ConversationHandler в dynamo_handlers.py."""
 
         # Обход патчинга - импортируем модуль и проверяем параметр напрямую
-        import dynamo_handlers
         import inspect
+
+        import dynamo_handlers
 
         # Проверяем исходный код функции на наличие 'per_chat=True'
         source_code = inspect.getsource(dynamo_handlers.get_handlers)

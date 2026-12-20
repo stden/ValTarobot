@@ -4,12 +4,12 @@
 Используется при деплое на AWS Lambda или другие serverless платформы.
 """
 
+import argparse
+import logging
 import os
 import sys
-import logging
+
 import requests
-import argparse
-from urllib.parse import urljoin
 
 # Настройка логирования
 logging.basicConfig(
@@ -22,22 +22,22 @@ def parse_args():
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(description="Setup webhook for Telegram bot")
     parser.add_argument(
-        "--token", 
+        "--token",
         dest="bot_token",
         help="Telegram bot token (can also set TELEGRAM_TOKEN env var)"
     )
     parser.add_argument(
-        "--url", 
+        "--url",
         dest="webhook_url",
         help="Webhook URL (e.g., https://example.com/your-endpoint)"
     )
     parser.add_argument(
-        "--delete", 
+        "--delete",
         action="store_true",
         help="Delete webhook instead of setting it"
     )
     parser.add_argument(
-        "--info", 
+        "--info",
         action="store_true",
         help="Get webhook info"
     )

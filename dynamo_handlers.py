@@ -2,28 +2,27 @@
 Обработчики команд Telegram бота с использованием DynamoDB.
 """
 import logging
-import random
-from datetime import datetime, timedelta
-from typing import Optional, Dict, List, Tuple, Any, Union, Callable
+from datetime import UTC, datetime, timedelta
 
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, Message
-from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler, ConversationHandler, MessageHandler, filters
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.error import BadRequest
+from telegram.ext import (
+    CallbackQueryHandler,
+    CommandHandler,
+    ContextTypes,
+    ConversationHandler,
+    MessageHandler,
+    filters,
+)
 
 from dynamo_bot_texts import get_text
 from dynamo_buttons import get_button_text
-from dynamo_tarot_data import (
-    get_daily_card,
-    get_random_card,
-    get_user_reading_history,
-    register_user
-)
+from dynamo_tarot_data import get_daily_card, get_random_card, get_user_reading_history, register_user
+from services.message_service import save_user_message
+from services.reading_service import create_reading
 
 # Используем сервисы вместо прямых вызовов к базе данных
-from services.user_service import get_user, update_user, complete_onboarding
-from services.message_service import save_user_message, save_bot_message
-from services.reading_service import create_reading
-from services.card_service import get_card_by_id
+from services.user_service import complete_onboarding, get_user, update_user
 
 # Настройка логирования
 logger = logging.getLogger(__name__)
@@ -187,7 +186,7 @@ async def daily_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
     # Используем сервис карт для получения ежедневной карты
-    from services.card_service import get_daily_card, check_daily_card_availability
+    from services.card_service import check_daily_card_availability, get_daily_card
 
     # Проверяем доступность карты дня
     can_get_card, time_until = check_daily_card_availability(user.id)
@@ -255,8 +254,8 @@ async def daily_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         orientation = get_text("reversed") if is_reversed else get_text("upright")
         meaning = card['reversed_meaning'] if is_reversed else card['upright_meaning']
 
-        message = get_text("card_full_format", 
-                          name=card['name'], 
+        message = get_text("card_full_format",
+                          name=card['name'],
                           orientation=orientation,
                           description=card['description'],
                           meaning=meaning)
@@ -293,7 +292,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if query.data == "daily":
         try:
             # Имитируем команду /daily
-            current_text = query.message.text
             new_text = get_text("getting_daily")
 
             # Используем безопасную функцию для обновления сообщения
@@ -323,14 +321,13 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 last_reading_date = user_data['last_reading_date']
 
                 # Используем timezone для корректной работы с датами
-                from datetime import timezone
 
                 # Вычисляем время до следующего гадания, приводя обе даты к UTC
-                now = datetime.now(timezone.utc)
+                now = datetime.now(UTC)
                 if last_reading_date.tzinfo is None:
                     # Если у последней даты чтения нет информации о часовом поясе,
                     # предполагаем что она в UTC и добавляем эту информацию
-                    last_reading_date = last_reading_date.replace(tzinfo=timezone.utc)
+                    last_reading_date = last_reading_date.replace(tzinfo=UTC)
 
                 next_available = (last_reading_date + timedelta(days=1))
                 time_remaining = next_available - now
@@ -357,8 +354,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     time_until = f"{int(hours)}h {int(minutes)}m"
 
                     safe_edit_message_text(
-                        query, 
-                        context, 
+                        query,
+                        context,
                         get_text("daily_unavailable", time_until=time_until),
                         parse_mode="Markdown"
                     )
@@ -380,8 +377,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             # Если даже после всех попыток у нас нет карты дня, сообщаем об ошибке и выходим
             if not daily_result:
                 safe_edit_message_text(
-                    query, 
-                    context, 
+                    query,
+                    context,
                     get_text("daily_unavailable_unknown"),
                     parse_mode="Markdown"
                 )
@@ -409,8 +406,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             # Отправляем результат
             safe_edit_message_text(
-                query, 
-                context, 
+                query,
+                context,
                 message,
                 parse_mode="Markdown"
             )
@@ -422,8 +419,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             orientation = get_text("reversed") if is_reversed else get_text("upright")
             meaning = card['reversed_meaning'] if is_reversed else card['upright_meaning']
 
-            message = get_text("card_full_format", 
-                              name=card['name'], 
+            message = get_text("card_full_format",
+                              name=card['name'],
                               orientation=orientation,
                               description=card['description'],
                               meaning=meaning)
@@ -432,8 +429,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             message = f"{header}{message}"
 
             safe_edit_message_text(
-                query, 
-                context, 
+                query,
+                context,
                 message,
                 parse_mode="Markdown"
             )
@@ -459,8 +456,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup = InlineKeyboardMarkup(keyboard)
 
         safe_edit_message_text(
-            query, 
-            context, 
+            query,
+            context,
             get_text("custom_spread_prompt"),
             reply_markup=reply_markup
         )
@@ -470,8 +467,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         layout_type = query.data.replace("layout_", "")
         layout_name = get_text(f"layout_{layout_type}")
         safe_edit_message_text(
-            query, 
-            context, 
+            query,
+            context,
             get_text("preparing_reading", layout_name=layout_name)
         )
 
@@ -484,8 +481,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             if not card_data:
                 safe_edit_message_text(
-                    query, 
-                    context, 
+                    query,
+                    context,
                     get_text("error_card_selection"),
                     parse_mode="Markdown"
                 )
@@ -500,7 +497,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             }]
 
             # Создаем чтение
-            reading_id = create_reading(
+            create_reading(
                 telegram_id=user.id,
                 layout_type='single',
                 cards=cards_data
@@ -510,8 +507,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             orientation = get_text("reversed") if is_reversed else get_text("upright")
             meaning = card_data['reversed_meaning'] if is_reversed else card_data['upright_meaning']
 
-            card_text = get_text("card_full_format", 
-                                name=card_data['name'], 
+            card_text = get_text("card_full_format",
+                                name=card_data['name'],
                                 orientation=orientation,
                                 description=card_data['description'],
                                 meaning=meaning)
@@ -539,15 +536,15 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             if len(cards_data) < 3:
                 safe_edit_message_text(
-                    query, 
-                    context, 
+                    query,
+                    context,
                     get_text("error_card_selection"),
                     parse_mode="Markdown"
                 )
                 return ConversationHandler.END
 
             # Создаем чтение
-            reading_id = create_reading(
+            create_reading(
                 telegram_id=user.id,
                 layout_type='three',
                 cards=cards_data
@@ -568,9 +565,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 orientation = get_text("reversed") if is_reversed else get_text("upright")
                 meaning = card_data['reversed_meaning'] if is_reversed else card_data['upright_meaning']
 
-                position_text = get_text("card_position_format", 
-                                        position=position, 
-                                        name=card_data['name'], 
+                position_text = get_text("card_position_format",
+                                        position=position,
+                                        name=card_data['name'],
                                         orientation=orientation)
                 meaning_text = get_text("card_meaning_format", meaning=meaning)
 
@@ -579,7 +576,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif layout_type == "celtic":
             # Позиции для кельтского креста
             positions = [
-                "present", "challenge", "foundation", "past", "crown", 
+                "present", "challenge", "foundation", "past", "crown",
                 "future", "self", "environment", "hopes", "outcome"
             ]
             cards_data = []
@@ -599,15 +596,15 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             if len(cards_data) < 10:
                 safe_edit_message_text(
-                    query, 
-                    context, 
+                    query,
+                    context,
                     get_text("error_card_selection"),
                     parse_mode="Markdown"
                 )
                 return ConversationHandler.END
 
             # Создаем чтение
-            reading_id = create_reading(
+            create_reading(
                 telegram_id=user.id,
                 layout_type='celtic',
                 cards=cards_data
@@ -628,9 +625,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
                 orientation = get_text("reversed") if is_reversed else get_text("upright")
 
-                position_text = get_text("card_position_format", 
-                                        position=position, 
-                                        name=card_data['name'], 
+                position_text = get_text("card_position_format",
+                                        position=position,
+                                        name=card_data['name'],
                                         orientation=orientation)
                 message += position_text
 
@@ -649,14 +646,13 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         return ConversationHandler.END
 
-def get_card_by_id(card_id: int) -> Optional[Dict]:
+def get_card_by_id(card_id: int) -> dict | None:
     """Получение карты по ID."""
     from dynamo_tarot_data import get_card_by_id as get_card
     return get_card(card_id)
 
 async def process_name(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Обработка ввода имени пользователя."""
-    user = update.effective_user
     name = update.message.text.strip()
 
     # Сохраняем имя в контексте для последующего использования
@@ -745,9 +741,9 @@ async def history_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Форматируем дату в читаемый формат
         date_str = reading['timestamp'].strftime("%Y-%m-%d %H:%M")
 
-        entry_text = get_text("history_entry_format", 
-                             num=i, 
-                             layout=layout_name, 
+        entry_text = get_text("history_entry_format",
+                             num=i,
+                             layout=layout_name,
                              date=date_str)
         message += entry_text
 
@@ -775,8 +771,8 @@ def get_handlers():
     )
 
     # Импортируем обработчики раскладов
-    from scripts.complex_reading_handler import complex_reading_handler
     from scripts.advanced_layouts import advanced_layout_handler
+    from scripts.complex_reading_handler import complex_reading_handler
 
     return [
         conv_handler,

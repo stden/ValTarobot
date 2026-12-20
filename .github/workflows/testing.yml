@@ -2,9 +2,9 @@ name: Python Tests
 
 on:
   push:
-    branches: [ '**' ]
+    branches: ['**']
   pull_request:
-    branches: [ '**' ]
+    branches: ['**']
 
 jobs:
   test:
@@ -32,48 +32,48 @@ jobs:
       DATABASE_TYPE: postgresql
       USE_POSTGRESQL: "True"
       ENVIRONMENT: test
-    
-    steps:
-    - uses: actions/checkout@v7
-    
-    - name: Set up Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: '3.11'
-    
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        # Try to use requirements-test.txt if it exists, otherwise use requirements.txt
-        if [ -f requirements-test.txt ]; then 
-          pip install -r requirements-test.txt
-        else 
-          pip install -r requirements.txt
-        fi
-        pip install pytest pytest-asyncio pytest-cov flake8   
-    
-    - name: Lint with flake8
-      run: |
-        # Проверяем синтаксические ошибки и неопределенные имена
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        # Проверяем конкретные файлы с известными проблемами
-        flake8 fastapi_app.py tests/services/test_card_service.py --count --select=E9,F63,F7,F82,F821 --show-source --statistics
-        # Полная проверка стиля кода (опционально)
-        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 
-    - name: Set PYTHONPATH
-      run: |
-        echo "PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/tests" >> $GITHUB_ENV
-        echo "Current directory structure:"
-        find . -type f -name "*.py" | sort
-    
-    - name: Run tests
-      run: |
-        python -c "import sys; print(sys.path)"
-        pytest -v tests/ --cov=. --cov-report=xml --cov-report=term
-    
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v7
-      with:
-        files: ./coverage.xml
-        fail_ci_if_error: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Try to use requirements-test.txt if it exists, otherwise use requirements.txt
+          if [ -f requirements-test.txt ]; then
+            pip install -r requirements-test.txt
+          else
+            pip install -r requirements.txt
+          fi
+          pip install pytest pytest-asyncio pytest-cov flake8
+
+      - name: Lint with flake8
+        run: |
+          # Проверяем синтаксические ошибки и неопределенные имена
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          # Проверяем конкретные файлы с известными проблемами
+          flake8 fastapi_app.py tests/services/test_card_service.py --count --select=E9,F63,F7,F82,F821 --show-source --statistics
+          # Полная проверка стиля кода (опционально)
+          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+      - name: Set PYTHONPATH
+        run: |
+          echo "PYTHONPATH=$PYTHONPATH:$(pwd):$(pwd)/tests" >> "$GITHUB_ENV"
+          echo "Current directory structure:"
+          find . -type f -name "*.py" | sort
+
+      - name: Run tests
+        run: |
+          python -c "import sys; print(sys.path)"
+          pytest -v tests/ --cov=. --cov-report=xml --cov-report=term
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false

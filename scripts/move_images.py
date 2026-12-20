@@ -92,8 +92,8 @@ def transfer_images(
         raise RuntimeError(
             "Не удалось аутентифицировать AWS. "
             "Проверьте, что AWS_ACCESS_KEY_ID и AWS_SECRET_ACCESS_KEY действительны "
-            "или профиль '{0}' настроен корректно.".format(profile_name or 'default')
-        )
+            "или профиль '{}' настроен корректно.".format(profile_name or 'default')
+        ) from e
 
     # Obtain a temporary STS session
     session = create_sts_session(
@@ -135,7 +135,7 @@ def transfer_images(
             logger.error("Невалидный или истекший STS токен.")
             raise RuntimeError(
                 "STS токен недействителен или истек. Попробуйте увеличить duration_seconds или проверить права."
-            )
+            ) from e
         else:
             raise
 

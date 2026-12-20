@@ -3,17 +3,10 @@ Utility functions for DynamoDB models.
 
 This module contains utility functions for creating tables and initializing data.
 """
-from models.base import logger
 from db import DynamoDBManager
+from models.base import logger
 
 # Import all models to ensure they are registered
-from models.card_model import CardModel
-from models.user_model import UserModel
-from models.reading_model import ReadingModel
-from models.bot_text_model import BotTextModel
-from models.button_model import ButtonModel
-from models.openai_prompt_model import OpenAIPromptModel
-from models.user_message_model import UserMessageModel
 
 
 def create_tables():

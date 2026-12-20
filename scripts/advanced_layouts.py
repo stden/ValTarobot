@@ -1,23 +1,26 @@
 """
 Модуль для обработки продвинутых раскладов Таро: Три карты, Кельтский крест и другие.
 """
-import logging
 import asyncio
+import logging
 import random
-from typing import List, Dict, Any, Tuple, Optional, Union
 
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import (
-    ContextTypes, ConversationHandler, CommandHandler, 
-    CallbackQueryHandler, MessageHandler, filters
-)
 from aiogram import Router
-from aiogram.types import Message
 from aiogram.filters import Command
+from aiogram.types import Message
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import (
+    CallbackQueryHandler,
+    CommandHandler,
+    ContextTypes,
+    ConversationHandler,
+    MessageHandler,
+    filters,
+)
 
-from dynamo_tarot_data import get_all_cards, get_card_by_id
 from dynamo_bot_texts import get_text
 from dynamo_buttons import get_button_text
+from dynamo_tarot_data import get_all_cards
 from scripts.gpt_handler import get_tarot_reading
 
 # Создаем роутер для обработчиков продвинутых раскладов
@@ -37,7 +40,7 @@ async def advanced_command_stub(message: Message):
 
 # Настройка логирования
 logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", 
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO
 )
 logger = logging.getLogger(__name__)
@@ -63,15 +66,15 @@ INTERPRET_CARDS = "interpret_cards"
 THREE_CARD_POSITIONS = ["Прошлое", "Настоящее", "Будущее"]
 
 CELTIC_CROSS_POSITIONS = [
-    "Настоящее положение", 
-    "Влияние или вызов", 
-    "Основа ситуации", 
-    "Прошлое", 
-    "Возможное будущее", 
-    "Ближайшее будущее", 
-    "Ваши мысли и чувства", 
-    "Внешние влияния", 
-    "Надежды или опасения", 
+    "Настоящее положение",
+    "Влияние или вызов",
+    "Основа ситуации",
+    "Прошлое",
+    "Возможное будущее",
+    "Ближайшее будущее",
+    "Ваши мысли и чувства",
+    "Внешние влияния",
+    "Надежды или опасения",
     "Конечный результат"
 ]
 
@@ -166,8 +169,8 @@ async def process_three_card_question(update: Update, context: ContextTypes.DEFA
             "position": position,
             "meaning": card.upright_meaning if random.random() > 0.3 else card.reversed_meaning,
             "reversed": random.random() > 0.7,  # 30% шанс, что карта перевернута
-        } 
-        for card, position in zip(selected_cards, THREE_CARD_POSITIONS)
+        }
+        for card, position in zip(selected_cards, THREE_CARD_POSITIONS, strict=False)
     ]
 
     # Формируем тексты с картами
@@ -231,8 +234,8 @@ async def process_celtic_cross_question(update: Update, context: ContextTypes.DE
             "position": position,
             "meaning": card.upright_meaning if random.random() > 0.3 else card.reversed_meaning,
             "reversed": random.random() > 0.7,  # 30% шанс, что карта перевернута
-        } 
-        for card, position in zip(selected_cards, CELTIC_CROSS_POSITIONS)
+        }
+        for card, position in zip(selected_cards, CELTIC_CROSS_POSITIONS, strict=False)
     ]
 
     # Формируем тексты с картами (первые 5 карт)

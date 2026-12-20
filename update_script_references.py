@@ -14,7 +14,7 @@ def update_references(file_path, scripts_list):
         bool: True if the file was updated, False otherwise
     """
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             content = f.read()
 
         original_content = content

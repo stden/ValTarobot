@@ -8,6 +8,7 @@ import os
 from datetime import datetime
 
 import boto3
+
 from logging_config import logger
 
 # Загрузка настроек AWS из переменных окружения
@@ -24,7 +25,7 @@ DUMP_DIR = 'dynamodb_dumps'
 def get_dynamodb_client():
     """
     Создает и возвращает клиент DynamoDB.
-    
+
     Returns:
         boto3.client: Клиент DynamoDB
     """
@@ -43,7 +44,7 @@ def get_dynamodb_client():
 def get_dynamodb_resource():
     """
     Создает и возвращает ресурс DynamoDB.
-    
+
     Returns:
         boto3.resource: Ресурс DynamoDB
     """
@@ -67,10 +68,10 @@ def get_dynamodb_resource():
 def get_all_tables(dynamodb_client):
     """
     Получает список всех таблиц DynamoDB.
-    
+
     Args:
         dynamodb_client: Клиент DynamoDB
-        
+
     Returns:
         list: Список имен таблиц
     """
@@ -95,10 +96,10 @@ def get_all_tables(dynamodb_client):
 def convert_dynamodb_item_to_python(item):
     """
     Преобразует элемент DynamoDB в обычный Python-объект.
-    
+
     Args:
         item (dict): Элемент DynamoDB
-        
+
     Returns:
         dict: Python-объект
     """
@@ -136,11 +137,11 @@ def convert_dynamodb_item_to_python(item):
 def dump_table_to_json(table_name, dynamodb_client):
     """
     Экспортирует содержимое таблицы DynamoDB в JSON-файл.
-    
+
     Args:
         table_name (str): Имя таблицы
         dynamodb_client: Клиент DynamoDB
-        
+
     Returns:
         str: Путь к созданному файлу
     """
@@ -179,11 +180,11 @@ def dump_table_to_json(table_name, dynamodb_client):
 def get_table_schema(table_name, dynamodb_client):
     """
     Получает схему таблицы DynamoDB.
-    
+
     Args:
         table_name (str): Имя таблицы
         dynamodb_client: Клиент DynamoDB
-        
+
     Returns:
         dict: Схема таблицы
     """
@@ -194,12 +195,12 @@ def get_table_schema(table_name, dynamodb_client):
 def export_table_schema(table_name, dynamodb_client, timestamp):
     """
     Экспортирует схему таблицы DynamoDB в JSON-файл.
-    
+
     Args:
         table_name (str): Имя таблицы
         dynamodb_client: Клиент DynamoDB
         timestamp (str): Временная метка для имени директории
-        
+
     Returns:
         str: Путь к созданному файлу
     """
@@ -224,7 +225,7 @@ def export_table_schema(table_name, dynamodb_client, timestamp):
 def dump_all_tables():
     """
     Экспортирует все таблицы DynamoDB в JSON-файлы.
-    
+
     Returns:
         list: Список путей к созданным файлам
     """

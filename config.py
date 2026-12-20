@@ -8,7 +8,7 @@ should be accessed through this module.
 Environment variables can be set in a .env file in the project root.
 """
 import os
-from typing import Dict, Any, List, Optional
+from typing import Any
 
 import dotenv
 
@@ -88,11 +88,11 @@ class DatabaseConfig:
     # PostgreSQL settings
     DATABASE_URL = os.environ.get('DATABASE_URL', 'postgresql://tarobot:Xbmeq1ZW2OK5Nz9KckdFtAsWVgGy55cb@138.201.250.178:5432/tarobot')
     USE_POSTGRESQL = parse_bool(os.environ.get('USE_POSTGRESQL', 'True'))
-    
+
     # SQLAlchemy settings
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = parse_bool(os.environ.get('SQLALCHEMY_ECHO', 'False'))
-    
+
     # Connection pool settings
     SQLALCHEMY_ENGINE_OPTIONS = {
         'pool_size': int(os.environ.get('DB_POOL_SIZE', '10')),
@@ -153,7 +153,7 @@ SQLALCHEMY_TRACK_MODIFICATIONS = DatabaseConfig.SQLALCHEMY_TRACK_MODIFICATIONS
 SQLALCHEMY_ECHO = DatabaseConfig.SQLALCHEMY_ECHO
 SQLALCHEMY_ENGINE_OPTIONS = DatabaseConfig.SQLALCHEMY_ENGINE_OPTIONS
 
-def get_db_config() -> Dict[str, Any]:
+def get_db_config() -> dict[str, Any]:
     """
     Returns the configuration for the database.
 

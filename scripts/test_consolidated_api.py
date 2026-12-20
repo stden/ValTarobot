@@ -2,9 +2,10 @@
 Test script for the consolidated API.
 This script tests the basic functionality of the consolidated API.
 """
-import requests
-import sys
 import logging
+import sys
+
+import requests
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -106,7 +107,7 @@ def test_root_endpoint():
 def run_tests():
     """Run all tests."""
     logger.info("Starting tests...")
-    
+
     # Run tests
     health_test = test_health_endpoint()
     bot_texts_test = test_bot_texts_endpoint()
@@ -114,14 +115,14 @@ def run_tests():
     random_card_test = test_random_card_endpoint()
     buttons_test = test_buttons_endpoint()
     root_test = test_root_endpoint()
-    
+
     # Calculate results
     total_tests = 6
     passed_tests = sum([health_test, bot_texts_test, cards_test, random_card_test, buttons_test, root_test])
-    
+
     # Print summary
     logger.info(f"Tests completed: {passed_tests}/{total_tests} passed")
-    
+
     if passed_tests == total_tests:
         logger.info("All tests passed!")
         return True
@@ -132,6 +133,6 @@ def run_tests():
 if __name__ == "__main__":
     logger.info("Test script for the consolidated API")
     logger.info("Make sure the API is running at http://localhost:5000")
-    
+
     success = run_tests()
     sys.exit(0 if success else 1)

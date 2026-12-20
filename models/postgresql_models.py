@@ -3,9 +3,8 @@ SQLAlchemy models for PostgreSQL database.
 """
 
 from datetime import datetime
-from typing import Optional
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, ForeignKey, Float, JSON, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 
@@ -33,14 +32,14 @@ class User(Base):
     last_daily_reading = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
+
     # Relationships
     readings = relationship("Reading", back_populates="user", cascade="all, delete-orphan")
     messages = relationship("UserMessage", back_populates="user", cascade="all, delete-orphan")
-    
+
     def __repr__(self):
         return f"<User(telegram_id={self.telegram_id}, username='{self.username}')>"
-    
+
     @property
     def can_read_daily(self) -> bool:
         """Check if user can perform daily reading."""
@@ -75,10 +74,10 @@ class Card(Base):
     image_url = Column(String(500), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
+
     # Relationships
     reading_cards = relationship("ReadingCard", back_populates="card")
-    
+
     def __repr__(self):
         return f"<Card(card_id='{self.card_id}', name='{self.name}')>"
 
@@ -95,11 +94,11 @@ class Reading(Base):
     interpretation = Column(Text, nullable=True)
     is_daily = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
-    
+
     # Relationships
     user = relationship("User", back_populates="readings")
     cards = relationship("ReadingCard", back_populates="reading", cascade="all, delete-orphan")
-    
+
     def __repr__(self):
         return f"<Reading(reading_id='{self.reading_id}', layout_type='{self.layout_type}')>"
 
@@ -115,15 +114,15 @@ class ReadingCard(Base):
     position_order = Column(Integer, nullable=False)
     is_reversed = Column(Boolean, default=False)
     interpretation = Column(Text, nullable=True)
-    
+
     # Relationships
     reading = relationship("Reading", back_populates="cards")
     card = relationship("Card", back_populates="reading_cards")
-    
+
     __table_args__ = (
         UniqueConstraint('reading_id', 'position', name='_reading_position_uc'),
     )
-    
+
     def __repr__(self):
         orientation = "reversed" if self.is_reversed else "upright"
         return f"<ReadingCard(card='{self.card_id}', position='{self.position}', {orientation})>"
@@ -141,7 +140,7 @@ class BotText(Base):
     category = Column(String(100), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
+
     def __repr__(self):
         return f"<BotText(key='{self.key}', language='{self.language}')>"
 
@@ -161,7 +160,7 @@ class Button(Base):
     required_premium = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
+
     def __repr__(self):
         return f"<Button(key='{self.key}', text='{self.text}')>"
 
@@ -180,7 +179,7 @@ class OpenAIPrompt(Base):
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
+
     def __repr__(self):
         return f"<OpenAIPrompt(key='{self.key}', model='{self.model}')>"
 
@@ -197,9 +196,9 @@ class UserMessage(Base):
     command = Column(String(100), nullable=True)
     callback_data = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
-    
+
     # Relationships
     user = relationship("User", back_populates="messages")
-    
+
     def __repr__(self):
         return f"<UserMessage(message_id='{self.message_id}', type='{self.message_type}')>"

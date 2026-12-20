@@ -2,8 +2,8 @@
 """
 Скрипт для запуска всех тестов с отчётом о покрытии кода.
 """
-import subprocess
 import os
+import subprocess
 import sys
 
 
@@ -16,24 +16,6 @@ def run_tests():
     """
     print("Запуск тестов с отчётом о покрытии кода...")
 
-    # Определение путей для исключений из отчёта о покрытии
-    exclude_paths = [
-        "*/tests/*",
-        "*/venv/*",
-        "*/.*/",
-        "run_tests.py",
-        "setup.py",
-        "conftest.py.bak",
-        "tests/conftest_root.py",
-        "deploy_*.py",
-        "add_*.py",
-        "check_*.py",
-        "create_*.py",
-        "fix_*.py",
-        "init_*.py",
-        "initialize_*.py",
-        "migrate_*.py",
-    ]
 
     # Формирование команды pytest
     cmd = [
@@ -41,7 +23,7 @@ def run_tests():
         "-v",
         "tests/",  # Указываем директорию с тестами
         "--cov=.",
-        f"--cov-config=.coveragerc",
+        "--cov-config=.coveragerc",
         "--cov-report=term",
         "--cov-report=html",
     ]
@@ -55,7 +37,7 @@ def run_tests():
         # Вывод информации о результатах
         if result.returncode == 0:
             print("\n✅ Все тесты прошли успешно!")
-            print(f"📊 Отчёт о покрытии кода доступен в директории htmlcov/")
+            print("📊 Отчёт о покрытии кода доступен в директории htmlcov/")
             print("   Откройте htmlcov/index.html в браузере для просмотра подробного отчёта")
         else:
             print("\n❌ Некоторые тесты завершились с ошибками.")
@@ -76,7 +58,7 @@ def create_coveragerc():
         with open(".coveragerc", "w") as f:
             f.write("""[run]
 source = .
-omit = 
+omit =
     */tests/*
     */venv/*
     */.git/*

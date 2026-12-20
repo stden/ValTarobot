@@ -15,10 +15,12 @@ logger = logging.getLogger(__name__)
 # По умолчанию запускаем и бота, и FastAPI в разных потоках
 import asyncio
 import threading
-import uvicorn
-from fastapi_app import app as fastapi_app
-from bot import run_bot
 from os import environ
+
+import uvicorn
+
+from bot import run_bot
+from fastapi_app import app as fastapi_app
 
 
 def start_fastapi():
@@ -34,6 +36,7 @@ fastapi_thread.start()
 
 # Проверяем наличие лок-файла перед запуском
 import os
+
 from bot import LOCK_FILE
 
 # Удаляем старый лок-файл, если он существует

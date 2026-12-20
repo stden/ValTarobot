@@ -28,6 +28,7 @@ impl CardService {
     }
 
     /// Get a single card by ID
+    #[allow(dead_code)]
     pub async fn get_card(&self, id: i32) -> BotResult<TarotCard> {
         let card = sqlx::query_as::<_, TarotCard>(
             "SELECT id, card_id, name, description, upright_meaning, reversed_meaning, image_url

@@ -21,9 +21,8 @@ pub struct OpenAIService {
 
 impl OpenAIService {
     pub fn new(config: OpenAIConfig) -> Self {
-        let api_config = ApiConfig::new()
-            .with_api_key(config.api_key.unwrap_or_default());
-        
+        let api_config = ApiConfig::new().with_api_key(config.api_key.unwrap_or_default());
+
         Self {
             client: Client::with_config(api_config),
             model: config.model,
@@ -54,18 +53,18 @@ impl OpenAIService {
                 ChatCompletionRequestMessage::System(
                     ChatCompletionRequestSystemMessageArgs::default()
                         .content(system_prompt)
-                        .build()?
+                        .build()?,
                 ),
                 ChatCompletionRequestMessage::User(
                     ChatCompletionRequestUserMessageArgs::default()
                         .content(user_prompt)
-                        .build()?
+                        .build()?,
                 ),
             ])
             .build()?;
 
         let response = self.client.chat().create(request).await?;
-        
+
         let interpretation = response
             .choices
             .first()
@@ -92,18 +91,18 @@ impl OpenAIService {
                 ChatCompletionRequestMessage::System(
                     ChatCompletionRequestSystemMessageArgs::default()
                         .content(system_prompt)
-                        .build()?
+                        .build()?,
                 ),
                 ChatCompletionRequestMessage::User(
                     ChatCompletionRequestUserMessageArgs::default()
                         .content(user_prompt)
-                        .build()?
+                        .build()?,
                 ),
             ])
             .build()?;
 
         let response = self.client.chat().create(request).await?;
-        
+
         response
             .choices
             .first()

@@ -2,13 +2,10 @@
 Unit tests for the reading_service module.
 """
 from unittest.mock import MagicMock, patch
+
 import pytest
 
-from services.reading_service import (
-    create_reading,
-    get_user_readings,
-    get_reading
-)
+from services.reading_service import create_reading, get_reading, get_user_readings
 
 
 @pytest.fixture

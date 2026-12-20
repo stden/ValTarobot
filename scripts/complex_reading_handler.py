@@ -3,22 +3,25 @@
 """
 
 import logging
-import random
-from typing import Dict, List, Any, Optional, Tuple, Union
-import json
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import (
-    ContextTypes, ConversationHandler, CommandHandler, 
-    MessageHandler, filters, CallbackQueryHandler
-)
+from typing import Any
+
 from aiogram import Router
-from aiogram.types import Message
 from aiogram.filters import Command
-from dynamo_models import UserModel, CardModel, ReadingModel
-from scripts.gpt_handler import generate_response
-from dynamo_tarot_data import get_random_card
-from dynamo_bot_texts import get_text
+from aiogram.types import Message
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import (
+    CallbackQueryHandler,
+    CommandHandler,
+    ContextTypes,
+    ConversationHandler,
+    MessageHandler,
+    filters,
+)
+
 from dynamo_buttons import get_button_text
+from dynamo_models import ReadingModel, UserModel
+from dynamo_tarot_data import get_random_card
+from scripts.gpt_handler import generate_response
 
 # Создаем роутер для обработчиков комплексного расклада
 # Это временное решение, пока обработчики не переписаны на aiogram
@@ -50,7 +53,7 @@ MAX_REFINEMENTS = 5
 logger = logging.getLogger(__name__)
 
 # Функция для форматирования вопросов и карт
-def format_questions_and_cards(questions: List[str], cards: List[Dict[str, Any]]) -> str:
+def format_questions_and_cards(questions: list[str], cards: list[dict[str, Any]]) -> str:
     """
     Форматирует вопросы и соответствующие карты для передачи в промпт.
 
@@ -62,7 +65,7 @@ def format_questions_and_cards(questions: List[str], cards: List[Dict[str, Any]]
         str: Форматированная строка с вопросами и картами
     """
     result = []
-    for i, (question, card) in enumerate(zip(questions, cards)):
+    for i, (question, card) in enumerate(zip(questions, cards, strict=False)):
         position = "перевернутом" if card["is_reversed"] else "прямом"
         result.append(f"Вопрос {i+1}: {question}\nКарта: {card['name']} в {position} положении")
 
@@ -235,7 +238,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         # Отправляем сообщение о вытянутых картах
         cards_message = "🎴 Вот карты, которые выпали для твоих вопросов:\n\n"
-        for i, (question, card) in enumerate(zip(questions, cards)):
+        for i, (question, card) in enumerate(zip(questions, cards, strict=False)):
             position = "перевёрнутом" if card['is_reversed'] else "прямом"
             cards_message += f"{i+1}. Вопрос: {question}\n   Карта: {card['name']} ({position} положении)\n\n"
 
@@ -260,7 +263,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             # Разбиваем интерпретацию на части, если она слишком длинная
             max_message_length = 4000
-            interpretation_parts = [interpretation[i:i+max_message_length] 
+            interpretation_parts = [interpretation[i:i+max_message_length]
                                    for i in range(0, len(interpretation), max_message_length)]
 
             # Отправляем интерпретацию пользователю
@@ -271,7 +274,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await query.message.reply_text(part)
 
             # Сохраняем чтение в базе данных
-            reading_id = ReadingModel.create_reading(
+            ReadingModel.create_reading(
                 telegram_id=context.user_data['complex_reading']['user_id'],
                 layout_type="complex",
                 cards=[{

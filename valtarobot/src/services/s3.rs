@@ -1,6 +1,6 @@
 use crate::config::AWSConfig;
 use anyhow::Result;
-use aws_sdk_s3::{Client, primitives::ByteStream};
+use aws_sdk_s3::{primitives::ByteStream, Client};
 use bytes::Bytes;
 
 pub struct S3Service {

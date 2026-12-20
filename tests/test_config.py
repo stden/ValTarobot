@@ -21,13 +21,14 @@ def get_test_client():
     Returns a test client for the API, choosing the correct import.
     """
     try:
-        from fastapi_app import app
         from fastapi.testclient import TestClient
+
+        from fastapi_app import app
         return TestClient(app)
     except ImportError:
         try:
-            from main_web import app
             from fastapi.testclient import TestClient
+            from main_web import app
             return TestClient(app)
         except ImportError:
             try:
@@ -50,7 +51,7 @@ def ensure_test_environment():
 
     # Import mock AWS setup
     try:
-        import scripts.mock_aws_setup
+        import scripts.mock_aws_setup  # noqa: F401
     except ImportError:
         pass
 

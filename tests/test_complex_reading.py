@@ -2,20 +2,23 @@
 Тесты для модуля complex_reading_handler, отвечающего за комплексный расклад Таро.
 """
 import unittest
-from unittest.mock import patch, MagicMock, AsyncMock
-import json
-import os
-import pytest
+from unittest.mock import AsyncMock, MagicMock, patch
 
-from telegram import Update, CallbackQuery, Message, User, InlineKeyboardMarkup
-from telegram._chat import Chat
-from telegram.ext import ConversationHandler, ContextTypes
+import pytest
+from telegram import CallbackQuery, Message, Update, User
+from telegram.ext import ContextTypes, ConversationHandler
 
 from scripts.complex_reading_handler import (
-    start_complex_reading, process_situation, button_handler,
-    process_question_refinement, cancel, format_questions_and_cards,
-    DESCRIBE_SITUATION, CONFIRM_QUESTIONS, REFINE_QUESTIONS,
-    CHOOSE_CARDS_METHOD, DRAW_CARDS, SHOW_READING
+    CHOOSE_CARDS_METHOD,
+    CONFIRM_QUESTIONS,
+    DESCRIBE_SITUATION,
+    REFINE_QUESTIONS,
+    button_handler,
+    cancel,
+    format_questions_and_cards,
+    process_question_refinement,
+    process_situation,
+    start_complex_reading,
 )
 
 

@@ -6,7 +6,7 @@ This service handles all operations related to storage, including:
 - Retrieving records
 """
 import logging
-from typing import Optional, Dict, Any, List, Union
+from typing import Any
 
 from config import get_db_config
 
@@ -46,7 +46,7 @@ def get_text(key: str, **kwargs) -> str:
     """
     return _get_db_adapter().get_text(key, **kwargs)
 
-def get_all_texts() -> Dict[str, str]:
+def get_all_texts() -> dict[str, str]:
     """
     Get all texts from the database.
 
@@ -68,7 +68,7 @@ def update_text(key: str, text: str) -> bool:
     """
     return _get_db_adapter().update_text(key, text)
 
-def create_text(key: str, text: str, description: Optional[str] = None) -> bool:
+def create_text(key: str, text: str, description: str | None = None) -> bool:
     """
     Create a new text in the database.
 
@@ -85,10 +85,10 @@ def create_text(key: str, text: str, description: Optional[str] = None) -> bool:
 def create_reading(
     telegram_id: int,
     layout_type: str,
-    cards: List[Dict[str, Any]],
-    question: Optional[str] = None,
-    interpretation: Optional[str] = None
-) -> Optional[str]:
+    cards: list[dict[str, Any]],
+    question: str | None = None,
+    interpretation: str | None = None
+) -> str | None:
     """
     Create a new reading in the database.
 
@@ -106,7 +106,7 @@ def create_reading(
         telegram_id, layout_type, cards, question, interpretation
     )
 
-def get_user_readings(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+def get_user_readings(telegram_id: int, limit: int = 10) -> list[dict[str, Any]]:
     """
     Get readings for a user.
 
@@ -121,11 +121,11 @@ def get_user_readings(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]
 
 def register_user(
     telegram_id: int,
-    username: Optional[str] = None,
-    first_name: Optional[str] = None,
-    last_name: Optional[str] = None,
-    display_name: Optional[str] = None,
-    gender: Optional[str] = None
+    username: str | None = None,
+    first_name: str | None = None,
+    last_name: str | None = None,
+    display_name: str | None = None,
+    gender: str | None = None
 ) -> bool:
     """
     Register a user or update existing user info.
@@ -145,7 +145,7 @@ def register_user(
         telegram_id, username, first_name, last_name, display_name, gender
     )
 
-def get_user(telegram_id: int) -> Optional[Dict[str, Any]]:
+def get_user(telegram_id: int) -> dict[str, Any] | None:
     """
     Get user by telegram_id.
 
@@ -160,10 +160,10 @@ def get_user(telegram_id: int) -> Optional[Dict[str, Any]]:
 def save_user_message(
     telegram_id: int,
     message_id: str,
-    message_text: Optional[str] = None,
+    message_text: str | None = None,
     message_type: str = "text",
-    command: Optional[str] = None,
-    callback_data: Optional[str] = None
+    command: str | None = None,
+    callback_data: str | None = None
 ) -> bool:
     """
     Save user message to database.
@@ -186,7 +186,7 @@ def save_user_message(
 def save_bot_message(
     telegram_id: int,
     message_id: str,
-    message_text: Optional[str] = None,
+    message_text: str | None = None,
     message_type: str = "text"
 ) -> bool:
     """

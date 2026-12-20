@@ -5,11 +5,17 @@ This module contains the ReadingModel class for Tarot readings.
 """
 import uuid
 from datetime import datetime
-from typing import List
 
 from models.base import (
-    Model, UnicodeAttribute, NumberAttribute, UTCDateTimeAttribute, 
-    ListAttribute, logger, REGION, DYNAMODB_HOST, TABLE_PREFIX
+    DYNAMODB_HOST,
+    REGION,
+    TABLE_PREFIX,
+    ListAttribute,
+    Model,
+    NumberAttribute,
+    UnicodeAttribute,
+    UTCDateTimeAttribute,
+    logger,
 )
 from models.card_model import CardMap
 
@@ -32,7 +38,7 @@ class ReadingModel(Model):
     interpretation = UnicodeAttribute(null=True)
 
     @classmethod
-    def create_reading(cls, telegram_id: int, layout_type: str, cards: List[dict], question: str = None,
+    def create_reading(cls, telegram_id: int, layout_type: str, cards: list[dict], question: str = None,
                        interpretation: str = None) -> 'ReadingModel':
         """Создать запись о чтении."""
         try:
@@ -66,7 +72,7 @@ class ReadingModel(Model):
             return None
 
     @classmethod
-    def get_user_readings(cls, telegram_id: int, limit: int = 10) -> List['ReadingModel']:
+    def get_user_readings(cls, telegram_id: int, limit: int = 10) -> list['ReadingModel']:
         """Получить историю чтений пользователя."""
         try:
             # Используем scan с фильтром по telegram_id

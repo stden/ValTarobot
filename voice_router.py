@@ -1,6 +1,7 @@
 """Voice message handler for aiogram v3"""
 import logging
-from aiogram import Router, F
+
+from aiogram import F, Router
 from aiogram.types import Message
 
 logger = logging.getLogger(__name__)
@@ -21,17 +22,17 @@ async def voice_handler(message: Message):
     if not VOICE_ENABLED:
         await message.reply("❌ Распознавание голоса не настроено")
         return
-    
+
     try:
         # Send processing indicator
         processing = await message.reply("🎤 Распознаю голосовое сообщение...")
-        
+
         # Transcribe
         text = await handle_voice_message(message, message.bot, language="ru")
-        
+
         # Edit message with result
         await processing.edit_text(f"📝 Распознанный текст:\n\n{text}")
-        
+
         logger.info(f"Voice transcribed for user {message.from_user.id}: {text[:50]}...")
     except Exception as e:
         logger.error(f"Voice transcription error: {e}")

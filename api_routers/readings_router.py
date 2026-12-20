@@ -3,14 +3,13 @@ Router for readings API endpoints.
 This module provides API endpoints for managing Tarot readings.
 """
 import logging
-from typing import Optional, List, Dict
 
-from fastapi import APIRouter, HTTPException, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
+from api_routers.auth import verify_admin, verify_api_key
 from dynamo_models import ReadingModel, UserModel
 from dynamo_tarot_data import get_daily_card, get_random_card
-from api_routers.auth import verify_api_key, verify_admin
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -21,7 +20,7 @@ router = APIRouter(prefix="/api", tags=["Readings"])
 # Models
 class ReadingRequest(BaseModel):
     telegram_id: int
-    question: Optional[str] = None
+    question: str | None = None
     layout_type: str = "single"
 
 # Endpoints
@@ -50,8 +49,7 @@ async def get_readings(limit: int = Query(100, description="Максимальн
         return readings
     except Exception as e:
         logger.error(f"Ошибка при получении чтений: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтений: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтений: {str(e)}") from e
 @router.get("/reading/{reading_id}", dependencies=[Depends(verify_api_key)])
 async def get_reading(reading_id: str):
     """Получение чтения по ID."""
@@ -74,11 +72,10 @@ async def get_reading(reading_id: str):
             "interpretation": reading.interpretation
         }
     except ReadingModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Чтение с ID {reading_id} не найдено")
+        raise HTTPException(status_code=404, detail=f"Чтение с ID {reading_id} не найдено") from None
     except Exception as e:
         logger.error(f"Ошибка при получении чтения {reading_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтения: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтения: {str(e)}") from e
 @router.post("/reading", dependencies=[Depends(verify_api_key)])
 async def create_reading(request: ReadingRequest):
     """Создание нового чтения."""
@@ -125,8 +122,7 @@ async def create_reading(request: ReadingRequest):
         }
     except Exception as e:
         logger.error(f"Ошибка при создании чтения: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании чтения: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании чтения: {str(e)}") from e
 @router.post("/user/{telegram_id}/daily-card", dependencies=[Depends(verify_api_key)])
 async def request_daily_card(telegram_id: int):
     """Запрос ежедневной карты для пользователя."""

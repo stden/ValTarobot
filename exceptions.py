@@ -6,16 +6,16 @@ better error handling throughout the application. These exceptions should be
 used instead of generic exceptions to provide more meaningful error messages
 and to allow for more specific error handling.
 """
-from typing import Optional, Dict, Any
+from typing import Any
 
 
 class ValTarobotError(Exception):
     """Base exception class for all ValTarobot exceptions."""
-    
-    def __init__(self, message: str, details: Optional[Dict[str, Any]] = None):
+
+    def __init__(self, message: str, details: dict[str, Any] | None = None):
         """
         Initialize the exception.
-        
+
         Args:
             message: A human-readable error message
             details: Additional details about the error (optional)
@@ -47,11 +47,11 @@ class ConfigurationError(ValTarobotError):
 
 class ExternalServiceError(ValTarobotError):
     """Exception raised for errors in external services (e.g., OpenAI, Telegram)."""
-    
-    def __init__(self, message: str, service_name: str, details: Optional[Dict[str, Any]] = None):
+
+    def __init__(self, message: str, service_name: str, details: dict[str, Any] | None = None):
         """
         Initialize the exception.
-        
+
         Args:
             message: A human-readable error message
             service_name: The name of the external service
@@ -73,11 +73,11 @@ class AuthorizationError(ValTarobotError):
 
 class RateLimitError(ValTarobotError):
     """Exception raised when a rate limit is exceeded."""
-    
-    def __init__(self, message: str, retry_after: Optional[int] = None, details: Optional[Dict[str, Any]] = None):
+
+    def __init__(self, message: str, retry_after: int | None = None, details: dict[str, Any] | None = None):
         """
         Initialize the exception.
-        
+
         Args:
             message: A human-readable error message
             retry_after: The number of seconds to wait before retrying (optional)

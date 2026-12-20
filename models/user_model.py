@@ -3,11 +3,18 @@ User model for DynamoDB.
 
 This module contains the UserModel class for user data.
 """
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from models.base import (
-    Model, UnicodeAttribute, NumberAttribute, UTCDateTimeAttribute, 
-    BooleanAttribute, logger, REGION, DYNAMODB_HOST, TABLE_PREFIX
+    DYNAMODB_HOST,
+    REGION,
+    TABLE_PREFIX,
+    BooleanAttribute,
+    Model,
+    NumberAttribute,
+    UnicodeAttribute,
+    UTCDateTimeAttribute,
+    logger,
 )
 
 
@@ -40,8 +47,8 @@ class UserModel(Model):
         # Обрабатываем случай, когда даты имеют разные форматы часовых поясов
         try:
             # Преобразуем обе даты в UTC для корректного сравнения
-            today = datetime.now(timezone.utc).date()
-            last_reading_date = self.last_reading_date.replace(tzinfo=timezone.utc).date()
+            today = datetime.now(UTC).date()
+            last_reading_date = self.last_reading_date.replace(tzinfo=UTC).date()
             return today > last_reading_date
         except Exception as e:
             # Обработка ошибки сравнения дат с разными типами часовых поясов
@@ -49,8 +56,8 @@ class UserModel(Model):
 
             try:
                 # Альтернативный способ проверки через разницу дней
-                now = datetime.now(timezone.utc)
-                time_diff = now - self.last_reading_date.replace(tzinfo=timezone.utc)
+                now = datetime.now(UTC)
+                time_diff = now - self.last_reading_date.replace(tzinfo=UTC)
 
                 # Если прошло больше суток, то можно получить новую карту
                 return time_diff.days > 0

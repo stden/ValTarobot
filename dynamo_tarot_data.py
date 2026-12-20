@@ -4,14 +4,9 @@
 import os
 import random
 import time
-from typing import List, Dict, Optional, Tuple
 
+from dynamo_models import CardModel, ReadingModel, UserModel, init_dynamodb
 from logging_config import logger
-
-from dynamo_models import (
-    CardModel, UserModel, ReadingModel, init_dynamodb
-)
-
 
 # Импорт конфигурации
 
@@ -42,7 +37,7 @@ def initialize_cards():
         return True
 
 
-def get_all_cards() -> List[CardModel]:
+def get_all_cards() -> list[CardModel]:
     """
     Получает все карты из базы данных.
 
@@ -63,7 +58,7 @@ def get_all_cards() -> List[CardModel]:
         return []
 
 
-def get_card_by_key(card_key: str) -> Optional[Dict]:
+def get_card_by_key(card_key: str) -> dict | None:
     """
     Получает карту по ключу.
 
@@ -91,7 +86,7 @@ def get_card_by_key(card_key: str) -> Optional[Dict]:
         logger.error(f"Ошибка при получении карты {card_key}: {e}")
         return None
 
-def get_card_by_id(card_id: int) -> Optional[Dict]:
+def get_card_by_id(card_id: int) -> dict | None:
     """
     Получает карту по ID (устаревший метод, используйте get_card_by_key).
 
@@ -119,7 +114,7 @@ def get_card_by_id(card_id: int) -> Optional[Dict]:
         return None
 
 
-def get_default_card() -> Dict:
+def get_default_card() -> dict:
     """
     Возвращает карту по умолчанию (Шут).
 
@@ -137,7 +132,7 @@ def get_default_card() -> Dict:
     }
 
 
-def get_random_card_from_scan() -> Optional[Tuple[Dict, bool]]:
+def get_random_card_from_scan() -> tuple[dict, bool] | None:
     """
     Пытается получить случайную карту из базы данных через сканирование.
 
@@ -171,8 +166,8 @@ def get_random_card_from_scan() -> Optional[Tuple[Dict, bool]]:
         return None
 
 
-def get_random_card_by_key(card_keys: List[str], max_attempts: int = 3, 
-                         log_prefix: str = "") -> Optional[Tuple[Dict, bool]]:
+def get_random_card_by_key(card_keys: list[str], max_attempts: int = 3,
+                         log_prefix: str = "") -> tuple[dict, bool] | None:
     """
     Пытается получить случайную карту по ключу из списка.
 
@@ -199,8 +194,8 @@ def get_random_card_by_key(card_keys: List[str], max_attempts: int = 3,
 
     return None
 
-def get_random_card_by_id(card_ids: List[int], max_attempts: int = 3, 
-                         log_prefix: str = "") -> Optional[Tuple[Dict, bool]]:
+def get_random_card_by_id(card_ids: list[int], max_attempts: int = 3,
+                         log_prefix: str = "") -> tuple[dict, bool] | None:
     """
     Пытается получить случайную карту по ID из списка (устаревший метод, используйте get_random_card_by_key).
 
@@ -217,7 +212,7 @@ def get_random_card_by_id(card_ids: List[int], max_attempts: int = 3,
     return get_random_card_by_key(card_keys, max_attempts, log_prefix)
 
 
-def try_fix_cards() -> Optional[Tuple[Dict, bool]]:
+def try_fix_cards() -> tuple[dict, bool] | None:
     """
     Пытается исправить проблему с картами и получить случайную карту.
 
@@ -243,7 +238,7 @@ def try_fix_cards() -> Optional[Tuple[Dict, bool]]:
         # Преобразуем числовые ID в строковые ключи
         card_keys = [str(i) for i in range(1, 79)]
         return get_random_card_by_key(
-            card_keys, 
+            card_keys,
             max_attempts=2,
             log_prefix="После исправления: "
         )
@@ -252,7 +247,7 @@ def try_fix_cards() -> Optional[Tuple[Dict, bool]]:
         return None
 
 
-def get_random_card() -> Tuple[Dict, bool]:
+def get_random_card() -> tuple[dict, bool]:
     """
     Получает случайную карту.
 
@@ -271,7 +266,7 @@ def get_random_card() -> Tuple[Dict, bool]:
         # Преобразуем числовые ID в строковые ключи
         major_arcana_keys = [str(i) for i in range(1, 23)]  # Ключи от "1" до "22"
         result = get_random_card_by_key(
-            major_arcana_keys, 
+            major_arcana_keys,
             max_attempts=3,
             log_prefix="Старшие Арканы: "
         )
@@ -316,7 +311,7 @@ def get_random_card() -> Tuple[Dict, bool]:
         return default_card, is_reversed
 
 
-def generate_and_update_image(card: Dict, is_reversed: bool) -> Dict:
+def generate_and_update_image(card: dict, is_reversed: bool) -> dict:
     """
     Генерирует изображение для карты и обновляет его в базе данных.
 
@@ -378,7 +373,7 @@ def check_image_availability(image_url: str, timeout: int = 5) -> bool:
         return False
 
 
-def ensure_card_has_image(card: Dict, is_reversed: bool) -> Dict:
+def ensure_card_has_image(card: dict, is_reversed: bool) -> dict:
     """
     Проверяет, есть ли у карты изображение, и генерирует его при необходимости.
 
@@ -403,7 +398,7 @@ def ensure_card_has_image(card: Dict, is_reversed: bool) -> Dict:
     return card
 
 
-def get_or_create_user(telegram_id: int) -> Optional[UserModel]:
+def get_or_create_user(telegram_id: int) -> UserModel | None:
     """
     Получает существующего пользователя или создает нового.
 
@@ -427,7 +422,7 @@ def get_or_create_user(telegram_id: int) -> Optional[UserModel]:
         return None
 
 
-def create_daily_reading(telegram_id: int, card: Dict, is_reversed: bool) -> Optional[ReadingModel]:
+def create_daily_reading(telegram_id: int, card: dict, is_reversed: bool) -> ReadingModel | None:
     """
     Создает запись о ежедневном чтении.
 
@@ -465,7 +460,7 @@ def create_daily_reading(telegram_id: int, card: Dict, is_reversed: bool) -> Opt
         return None
 
 
-def get_daily_card(telegram_id: int) -> Optional[Dict]:
+def get_daily_card(telegram_id: int) -> dict | None:
     """
     Получает ежедневную карту для пользователя.
 
@@ -535,7 +530,7 @@ def format_card_info(card_map) -> str:
     return card_info
 
 
-def format_reading_for_display(reading: ReadingModel) -> Dict:
+def format_reading_for_display(reading: ReadingModel) -> dict:
     """
     Преобразует объект чтения в словарь для отображения.
 
@@ -557,7 +552,7 @@ def format_reading_for_display(reading: ReadingModel) -> Dict:
     }
 
 
-def get_user_reading_history(telegram_id: int, limit: int = 5) -> List[Dict]:
+def get_user_reading_history(telegram_id: int, limit: int = 5) -> list[dict]:
     """
     Получает историю чтений пользователя.
 

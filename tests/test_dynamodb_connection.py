@@ -9,13 +9,10 @@ from pynamodb.connection import Connection
 from pynamodb.exceptions import DoesNotExist
 
 import dynamo_bot_texts
-from dynamo_models import (
-    UserModel, BotTextModel,
-    init_dynamodb
-)
+from dynamo_models import BotTextModel, UserModel, init_dynamodb
 
 # Настройка логирования
-logging.basicConfig(level=logging.INFO, 
+logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -23,7 +20,7 @@ def test_connection():
     """Тестирует подключение к DynamoDB."""
     try:
         # Инициализируем подключение
-        connection = Connection()
+        Connection()
         logger.info("Соединение с DynamoDB успешно установлено")
         return True
     except Exception as e:
@@ -36,7 +33,7 @@ def test_create_bot_text():
         # Создаем тестовый текст
         test_key = "test_message"
         test_text = "Это тестовое сообщение, созданное для проверки DynamoDB"
-        
+
         # Проверяем, существует ли текст
         try:
             existing_text = BotTextModel.get(test_key)
@@ -62,14 +59,14 @@ def test_read_bot_texts():
         # Получаем все тексты
         texts = dynamo_bot_texts.get_all_texts()
         logger.info(f"Получено текстов из DynamoDB: {len(texts)}")
-        
+
         # Выводим несколько первых текстов
         count = 0
         for key, text in texts.items():
             if count < 3:  # Ограничиваем вывод тремя текстами для краткости
                 logger.info(f"Ключ: {key}, Текст: {text[:50]}...")
             count += 1
-        
+
         return True
     except Exception as e:
         logger.error(f"Ошибка при чтении текстов из DynamoDB: {e}")
@@ -80,15 +77,15 @@ def test_create_user():
     try:
         # Создаем тестового пользователя
         test_user_id = 987654321
-        
+
         # Получаем или создаем пользователя
-        user = UserModel.get_or_create(
+        UserModel.get_or_create(
             telegram_id=test_user_id,
             username="test_user",
             first_name="Test",
             last_name="User"
         )
-        
+
         logger.info(f"Пользователь с ID {test_user_id} успешно создан/получен")
         return True
     except Exception as e:
@@ -101,21 +98,21 @@ def run_tests():
     if not test_connection():
         logger.error("Тестирование прервано из-за ошибки соединения")
         return False
-    
+
     # Проверяем, что необходимые таблицы созданы
     if init_dynamodb():
         logger.info("Таблицы DynamoDB успешно инициализированы")
     else:
         logger.error("Ошибка при инициализации таблиц DynamoDB")
         return False
-    
+
     # Запускаем тесты
     tests = [
         ("Создание текста бота", test_create_bot_text),
         ("Чтение текстов бота", test_read_bot_texts),
         ("Создание пользователя", test_create_user)
     ]
-    
+
     all_passed = True
     for name, test_func in tests:
         logger.info(f"Запуск теста: {name}")
@@ -124,12 +121,12 @@ def run_tests():
         else:
             logger.error(f"Тест '{name}' не пройден")
             all_passed = False
-    
+
     return all_passed
 
 if __name__ == "__main__":
     logger.info("Запуск тестов подключения к DynamoDB...")
-    
+
     if run_tests():
         logger.info("Все тесты успешно пройдены!")
         sys.exit(0)

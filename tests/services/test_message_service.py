@@ -1,14 +1,9 @@
 """
 Unit tests for the message_service module.
 """
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
-from services.message_service import (
-    save_user_message,
-    save_bot_message,
-    get_user_messages,
-    get_chat_history
-)
+from services.message_service import get_chat_history, get_user_messages, save_bot_message, save_user_message
 
 
 def test_save_user_message():

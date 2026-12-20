@@ -6,14 +6,12 @@
 import datetime
 import os
 import sys
-import unittest
 from unittest import mock
 
 # Добавляем родительскую директорию в путь для импорта модулей
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import pytest
-from botocore.exceptions import ClientError
 
 # Импортируем нужные модули из проекта
 from dynamo_models import UserMessageModel
@@ -121,7 +119,6 @@ def mock_dynamodb():
             test_data["messages"] = []
 
     # Патчим класс UserMessageModel для DynamoDB
-    original_class = UserMessageModel
     with mock.patch("dynamo_models.UserMessageModel", MockUserMessageModel):
         with mock.patch("tests.test_user_messages.UserMessageModel", MockUserMessageModel):
             yield MockUserMessageModel

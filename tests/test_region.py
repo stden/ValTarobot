@@ -3,9 +3,10 @@
 """
 Script to test AWS region configuration.
 """
-import os
-import boto3
 import logging
+import os
+
+import boto3
 
 # Set up logging
 logging.basicConfig(
@@ -19,11 +20,11 @@ def test_boto3_region():
     # Print environment variables
     logger.info(f"AWS_REGION: {os.environ.get('AWS_REGION')}")
     logger.info(f"AWS_DEFAULT_REGION: {os.environ.get('AWS_DEFAULT_REGION')}")
-    
+
     # Create a DynamoDB client with explicit region
     dynamodb = boto3.client('dynamodb', region_name='eu-north-1')
     logger.info(f"DynamoDB client region: {dynamodb.meta.region_name}")
-    
+
     # Try listing tables
     try:
         tables = dynamodb.list_tables()

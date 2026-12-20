@@ -3,9 +3,9 @@
 Скрипт для запуска Telegram-бота отдельно от веб-приложения.
 """
 import asyncio
-from logging_config import logger
 
 from bot import run_bot
+from logging_config import logger
 
 
 def main():

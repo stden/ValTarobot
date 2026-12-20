@@ -1,10 +1,10 @@
 """
 Тесты для проверки функции run_polling в bot.py.
 """
+import asyncio
 import os
 import sys
 import unittest
-import asyncio
 from unittest.mock import patch
 
 # Добавляем корневой каталог проекта в путь Python
@@ -20,10 +20,10 @@ class TestBotRunPolling(unittest.TestCase):
     @patch('bot.logger')
     def test_run_bot_no_token(self, mock_logger):
         """Тест запуска бота без токена."""
-        from bot import run_bot
-
         # Сохраняем старый токен и устанавливаем пустой для теста
         import sys
+
+        from bot import run_bot
         old_token = sys.modules['bot'].BOT_TOKEN
         sys.modules['bot'].BOT_TOKEN = ""
 

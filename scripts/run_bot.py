@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 """
 Скрипт запуска Telegram бота для AWS Elastic Beanstalk.
 Запускает бота в режиме polling без веб-интерфейса.
 """
 
+import logging
 import os
 import sys
-import logging
-import threading
+
 from dotenv import load_dotenv
 
 # Настройка логирования
@@ -30,12 +29,12 @@ def main():
     """Основная функция запуска бота."""
     # Импорт здесь, чтобы убедиться, что логирование и переменные окружения уже настроены
     from bot import run_bot
-    
+
     # Проверка наличия токена
     if not os.environ.get('TELEGRAM_TOKEN'):
         logger.error("TELEGRAM_TOKEN не установлен!")
         sys.exit(1)
-    
+
     # Запуск бота с игнорированием блокировки (force=True)
     logger.info("Запуск Telegram-бота...")
     run_bot(force=True)

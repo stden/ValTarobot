@@ -136,5 +136,8 @@ impl Config {
 }
 
 fn parse_bool(value: &str) -> bool {
-    matches!(value.to_lowercase().as_str(), "true" | "t" | "1" | "yes" | "y")
+    matches!(
+        value.to_lowercase().as_str(),
+        "true" | "t" | "1" | "yes" | "y"
+    )
 }

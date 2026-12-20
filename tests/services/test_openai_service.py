@@ -6,7 +6,7 @@ from unittest.mock import patch
 from services.openai_service import (
     enhance_card_meaning,
     generate_reading_interpretation,
-    generate_simple_interpretation
+    generate_simple_interpretation,
 )
 
 # Sample card data for testing

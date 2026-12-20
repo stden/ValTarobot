@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 
 # Импортируем мок-модели, созданные специально для тестов
-from tests.mock_models import Base, Card, User, Reading, ReadingCard, DailyReading, BotText
+from tests.mock_models import Card, User
 
 
 # Эта функция будет использоваться для патчинга импорта models

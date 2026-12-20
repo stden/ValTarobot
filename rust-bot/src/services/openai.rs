@@ -160,9 +160,13 @@ impl OpenAIService {
             Err(e) => {
                 tracing::warn!("Failed to get OpenAI interpretation, using fallback: {}", e);
                 if is_reversed {
-                    card.reversed_meaning.clone().unwrap_or_else(|| "Значение в перевёрнутом положении".to_string())
+                    card.reversed_meaning
+                        .clone()
+                        .unwrap_or_else(|| "Значение в перевёрнутом положении".to_string())
                 } else {
-                    card.upright_meaning.clone().unwrap_or_else(|| "Значение в прямом положении".to_string())
+                    card.upright_meaning
+                        .clone()
+                        .unwrap_or_else(|| "Значение в прямом положении".to_string())
                 }
             }
         }

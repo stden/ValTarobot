@@ -12,7 +12,6 @@ import os
 
 import boto3
 import requests
-from logging_config import logger
 from openai import OpenAI
 
 # Configuration

@@ -4,11 +4,12 @@
 Может запускать бота, веб-интерфейс или оба компонента вместе.
 """
 
+import argparse
+import logging
 import os
 import sys
 import threading
-import logging
-import argparse
+
 import uvicorn
 from dotenv import load_dotenv
 
@@ -30,19 +31,19 @@ def init_database():
     """Централизованная инициализация базы данных."""
     try:
         logger.info("Начинаем инициализацию базы данных...")
-        
+
         # Инициализируем DynamoDB
         DynamoDBManager.init_db()
-        
+
         # Создаем таблицы, если они не существуют
         tables_created = DynamoDBManager.create_tables()
         logger.info(f"Создано таблиц: {tables_created}")
-        
+
         # Загружаем начальные данные, если были созданы новые таблицы
         if tables_created > 0:
             logger.info("Загружаем начальные данные...")
             DynamoDBManager.populate_default_data()
-        
+
         logger.info("База данных успешно инициализирована")
         return True
     except Exception as e:
@@ -70,25 +71,25 @@ def start_all():
     bot_thread = threading.Thread(target=start_bot)
     bot_thread.daemon = True
     bot_thread.start()
-    
+
     # Административный интерфейс в основном потоке
     start_admin()
 
 
 def main():
     parser = argparse.ArgumentParser(description="Tarot Bot Starter")
-    parser.add_argument("component", choices=["bot", "admin", "all"], 
+    parser.add_argument("component", choices=["bot", "admin", "all"],
                        help="Какой компонент запустить: bot (Telegram бот), admin (веб-интерфейс), all (всё вместе)")
-    parser.add_argument("--skip-db-init", action="store_true", 
+    parser.add_argument("--skip-db-init", action="store_true",
                        help="Пропустить инициализацию базы данных")
-    
+
     args = parser.parse_args()
-    
+
     # Инициализация базы данных (если не пропущена)
     if not args.skip_db_init:
         if not init_database():
             logger.error("Не удалось инициализировать базу данных. Продолжаем с ограниченной функциональностью.")
-    
+
     # Запуск компонентов
     if args.component == "bot":
         start_bot()

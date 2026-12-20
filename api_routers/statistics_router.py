@@ -3,13 +3,12 @@ Router for statistics API endpoints.
 This module provides API endpoints for retrieving system statistics.
 """
 import logging
-from typing import Optional, Dict, Any
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
-from dynamo_models import UserModel, ReadingModel, CardModel, OpenAIPromptModel, BotTextModel
 from api_routers.auth import verify_admin
+from dynamo_models import BotTextModel, CardModel, OpenAIPromptModel, ReadingModel, UserModel
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -80,4 +79,4 @@ async def get_statistics():
         }
     except Exception as e:
         logger.error(f"Ошибка при получении статистики: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении статистики: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении статистики: {str(e)}") from e

@@ -2,10 +2,7 @@
 """
 Скрипт для инициализации и заполнения таблиц DynamoDB с использованием PynamoDB.
 """
-import os
-import json
 import logging
-import uuid
 from datetime import datetime
 
 # Настройка логирования
@@ -17,7 +14,15 @@ logger = logging.getLogger(__name__)
 
 # Импортируем необходимые модули
 try:
-    from dynamo_models import TarotCardModel, BotTextModel, ButtonModel, UserModel, ReadingModel, PaymentModel, OpenAIPromptModel
+    from dynamo_models import (
+        BotTextModel,
+        ButtonModel,
+        OpenAIPromptModel,  # noqa: F401
+        PaymentModel,  # noqa: F401
+        ReadingModel,  # noqa: F401
+        TarotCardModel,
+        UserModel,  # noqa: F401
+    )
     logger.info("Успешно импортированы модели из dynamo_models")
 except ImportError:
     logger.error("Ошибка при импорте моделей из dynamo_models")
@@ -26,7 +31,7 @@ except ImportError:
 def load_tarot_cards():
     """
     Загружает карты Таро в таблицу TarotCards.
-    
+
     Returns:
         int: Количество загруженных карт
     """
@@ -43,10 +48,9 @@ def load_tarot_cards():
     except Exception as e:
         logger.error(f"Ошибка при проверке таблицы TarotCards: {e}")
         return 0
-    
+
     # Создаем стандартную колоду Таро
-    cards = []
-    
+
     # Старшие арканы (22 карты)
     major_arcana = [
         {"card_id": "major-0", "name": "Шут", "name_en": "The Fool", "arcana": "major", "suit": None, "value": 0, "description": "Начало пути, спонтанность, невинность, потенциал"},
@@ -56,7 +60,7 @@ def load_tarot_cards():
         {"card_id": "major-4", "name": "Император", "name_en": "The Emperor", "arcana": "major", "suit": None, "value": 4, "description": "Власть, структура, контроль, отцовская фигура"},
         {"card_id": "major-5", "name": "Иерофант", "name_en": "The Hierophant", "arcana": "major", "suit": None, "value": 5, "description": "Традиция, социальный порядок, конформизм, образование"},
     ]
-    
+
     # Загружаем карты в таблицу
     count = 0
     for card_data in major_arcana:
@@ -69,7 +73,7 @@ def load_tarot_cards():
             card_data["description_reversed"] = f"Значение {card_data['name']} в перевернутом положении: противоположность основного значения"
             card_data["created_at"] = datetime.now().isoformat()
             card_data["updated_at"] = datetime.now().isoformat()
-            
+
             # Создаем модель карты и сохраняем
             card = TarotCardModel(
                 card_id=card_data["card_id"],
@@ -92,14 +96,14 @@ def load_tarot_cards():
             logger.info(f"Загружена карта: {card_data['name']}")
         except Exception as e:
             logger.error(f"Ошибка при загрузке карты {card_data['name']}: {e}")
-    
+
     logger.info(f"Загружено {count} карт Таро в таблицу TarotCards")
     return count
 
 def load_bot_texts():
     """
     Загружает тексты бота в таблицу BotTexts.
-    
+
     Returns:
         int: Количество загруженных текстов
     """
@@ -116,13 +120,13 @@ def load_bot_texts():
     except Exception as e:
         logger.error(f"Ошибка при проверке таблицы BotTexts: {e}")
         return 0
-    
+
     # Основные тексты для бота
     texts = [
         {"key": "start_message", "text": "Привет! 👋 Я Валерия, ваш персональный таролог. Готова помочь вам разобраться в жизненных ситуациях с помощью карт Таро! Выберите интересующий вас расклад или напишите свой вопрос."},
         {"key": "help_text", "text": "🔮 <b>Как пользоваться ботом:</b>\n\n• Напишите свой вопрос или используйте команды\n• Выберите подходящий расклад\n• Получите трактовку карт с рекомендациями\n\n<b>Доступные команды:</b>\n/start - Начать работу с ботом\n/help - Показать эту справку\n/daily - Карта дня\n/history - История раскладов\n/complex - Комплексный расклад\n/advanced - Продвинутые расклады\n\n<b>Примеры вопросов:</b>\n• Что меня ждет в отношениях?\n• Как мне добиться повышения на работе?\n• Стоит ли менять место жительства?"},
     ]
-    
+
     # Загружаем тексты в таблицу
     count = 0
     for text_data in texts:
@@ -138,14 +142,14 @@ def load_bot_texts():
             logger.info(f"Загружен текст: {text_data['key']}")
         except Exception as e:
             logger.error(f"Ошибка при загрузке текста {text_data['key']}: {e}")
-    
+
     logger.info(f"Загружено {count} текстов бота в таблицу BotTexts")
     return count
 
 def load_buttons():
     """
     Загружает тексты кнопок в таблицу Buttons.
-    
+
     Returns:
         int: Количество загруженных кнопок
     """
@@ -162,7 +166,7 @@ def load_buttons():
     except Exception as e:
         logger.error(f"Ошибка при проверке таблицы Buttons: {e}")
         return 0
-    
+
     # Основные кнопки для бота
     buttons = [
         {"key": "daily_card", "text": "🎴 Карта дня", "is_visible": True},
@@ -172,7 +176,7 @@ def load_buttons():
         {"key": "history", "text": "📚 История раскладов", "is_visible": True},
         {"key": "help", "text": "❓ Помощь", "is_visible": True},
     ]
-    
+
     # Загружаем кнопки в таблицу
     count = 0
     for button_data in buttons:
@@ -189,20 +193,20 @@ def load_buttons():
             logger.info(f"Загружена кнопка: {button_data['key']}")
         except Exception as e:
             logger.error(f"Ошибка при загрузке кнопки {button_data['key']}: {e}")
-    
+
     logger.info(f"Загружено {count} кнопок в таблицу Buttons")
     return count
 
 def main():
     """Основная функция скрипта."""
     logger.info("Начало инициализации таблиц DynamoDB")
-    
+
     try:
         # Загружаем данные
         cards_count = load_tarot_cards()
         texts_count = load_bot_texts()
         buttons_count = load_buttons()
-        
+
         # Выводим статистику
         logger.info("Инициализация таблиц DynamoDB завершена")
         logger.info(f"Загружено карт Таро: {cards_count}")

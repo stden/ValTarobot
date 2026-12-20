@@ -3,11 +3,11 @@ Service for Tarot card operations.
 Handles card retrieval, daily card availability, and other card-related functionality.
 """
 import random
-from datetime import datetime, timezone, date
-from typing import Dict, List, Tuple, Optional, Any, TypedDict
+from datetime import UTC, date, datetime
+from typing import Any, TypedDict
 
-from logging_config import logger
 from dynamo_models import CardModel
+from logging_config import logger
 from services.storage_service import get_user
 
 
@@ -18,7 +18,7 @@ class CardData(TypedDict):
     description: str
     upright_meaning: str
     reversed_meaning: str
-    image_url: Optional[str]
+    image_url: str | None
 
 
 DEFAULT_CARD_NOT_FOUND: CardData = {
@@ -42,10 +42,10 @@ DEFAULT_CARD_ERROR: CardData = {
 
 def get_current_utc_date():
     """Get the current date in UTC timezone."""
-    return datetime.now(timezone.utc).date()
+    return datetime.now(UTC).date()
 
 
-def get_random_card_data() -> Tuple[CardData, bool]:
+def get_random_card_data() -> tuple[CardData, bool]:
     """
     Get a random card from the database along with its orientation.
 
@@ -85,7 +85,7 @@ def get_random_card_data() -> Tuple[CardData, bool]:
         return DEFAULT_CARD_ERROR, False
 
 
-def get_random_card() -> Tuple[CardData, bool]:
+def get_random_card() -> tuple[CardData, bool]:
     """
     Get a random card from the database.
     Wrapper for get_random_card_data with additional logging.
@@ -101,7 +101,7 @@ def get_random_card() -> Tuple[CardData, bool]:
     return card, is_reversed
 
 
-def get_card_by_id(card_id: int) -> Optional[CardData]:
+def get_card_by_id(card_id: int) -> CardData | None:
     """
     Get a specific card by its ID.
 
@@ -122,16 +122,16 @@ def get_card_by_id(card_id: int) -> Optional[CardData]:
         return None
 
 
-def _normalize_last_reading(raw_value: Any) -> Optional[datetime]:
+def _normalize_last_reading(raw_value: Any) -> datetime | None:
     """Convert stored last reading values to timezone-aware datetimes."""
     if not raw_value:
         return None
 
     if isinstance(raw_value, datetime):
-        return raw_value if raw_value.tzinfo else raw_value.replace(tzinfo=timezone.utc)
+        return raw_value if raw_value.tzinfo else raw_value.replace(tzinfo=UTC)
 
     if isinstance(raw_value, date):
-        return datetime.combine(raw_value, datetime.min.time()).replace(tzinfo=timezone.utc)
+        return datetime.combine(raw_value, datetime.min.time()).replace(tzinfo=UTC)
 
     if isinstance(raw_value, str):
         try:
@@ -139,13 +139,13 @@ def _normalize_last_reading(raw_value: Any) -> Optional[datetime]:
         except ValueError:
             logger.warning("Unable to parse last reading value '%s'", raw_value)
             return None
-        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
     logger.debug("Unsupported last_reading type '%s'", type(raw_value))
     return None
 
 
-def check_daily_card_availability(telegram_id: int) -> Tuple[bool, Optional[str]]:
+def check_daily_card_availability(telegram_id: int) -> tuple[bool, str | None]:
     """
     Check if a user can receive their daily card.
 
@@ -256,7 +256,7 @@ class DailyCardResult(TypedDict):
     is_reversed: bool
 
 
-def get_daily_card(telegram_id: int) -> Optional[DailyCardResult]:
+def get_daily_card(telegram_id: int) -> DailyCardResult | None:
     """
     Get a daily card for a user.
 

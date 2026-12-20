@@ -1,20 +1,20 @@
 import os
 import re
-import sys
+
 
 def find_references(scripts_list, search_dir='.'):
     """
     Find references to the moved scripts in other files.
-    
+
     Args:
         scripts_list: List of script names to search for
         search_dir: Directory to search in
-        
+
     Returns:
         Dictionary mapping file paths to lists of references found
     """
     references = {}
-    
+
     # Create a regex pattern to match imports or subprocess calls to the scripts
     # This will match patterns like:
     # - import script_name
@@ -22,7 +22,7 @@ def find_references(scripts_list, search_dir='.'):
     # - subprocess.run(["python", "script_name.py", ...])
     # - os.system("python script_name.py ...")
     # - exec(open("script_name.py").read())
-    
+
     # Create a pattern for each script name
     patterns = []
     for script in scripts_list:
@@ -31,7 +31,7 @@ def find_references(scripts_list, search_dir='.'):
         patterns.append(re.compile(r'from\s+' + re.escape(script_name) + r'\s+import'))
         patterns.append(re.compile(r'["\']python\s+' + re.escape(script) + r'\b'))
         patterns.append(re.compile(r'["\']' + re.escape(script) + r'["\']'))
-    
+
     # Walk through all files in the directory
     for root, dirs, files in os.walk(search_dir):
         # Skip the scripts directory itself and any version control directories
@@ -43,32 +43,32 @@ def find_references(scripts_list, search_dir='.'):
             dirs.remove('venv')
         if 'node_modules' in dirs:
             dirs.remove('node_modules')
-            
+
         for file in files:
             # Only check Python files, shell scripts, and batch files
             if file.endswith(('.py', '.sh', '.cmd', '.bat')):
                 file_path = os.path.join(root, file)
-                
+
                 # Skip the find_script_references.py and move_scripts.py files
                 if file in ['find_script_references.py', 'move_scripts.py']:
                     continue
-                    
+
                 try:
-                    with open(file_path, 'r', encoding='utf-8') as f:
+                    with open(file_path, encoding='utf-8') as f:
                         content = f.read()
-                        
+
                     # Check for matches with each pattern
                     file_references = []
                     for pattern in patterns:
                         matches = pattern.findall(content)
                         if matches:
                             file_references.append((pattern.pattern, matches))
-                    
+
                     if file_references:
                         references[file_path] = file_references
                 except Exception as e:
                     print(f"Error reading {file_path}: {str(e)}")
-    
+
     return references
 
 def main():
@@ -136,21 +136,21 @@ def main():
         "test_consolidated_api.py",
         "test_svelte_page.py",
     ]
-    
+
     print("Searching for references to moved scripts...")
     references = find_references(moved_scripts)
-    
+
     if not references:
         print("No references found.")
         return
-    
+
     print(f"Found references in {len(references)} files:")
     for file_path, file_references in references.items():
         print(f"\n{file_path}:")
         for pattern, matches in file_references:
             print(f"  - Pattern: {pattern}")
             print(f"    Matches: {matches}")
-    
+
     print("\nYou may need to update these references to point to the scripts in the scripts directory.")
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ This service handles all operations related to messages, including:
 - Retrieving message history
 """
 import logging
-from typing import Optional, Dict, Any, List
+from typing import Any
 
 from dynamo_models import UserMessageModel
 
@@ -18,7 +18,7 @@ def save_user_message(
     chat_id: int,
     message_text: str,
     message_type: str = "text",
-    additional_data: Optional[Dict[str, Any]] = None
+    additional_data: dict[str, Any] | None = None
 ) -> bool:
     """
     Save a user message to the database.
@@ -51,7 +51,7 @@ def save_bot_message(
     chat_id: int,
     message_text: str,
     message_type: str = "text",
-    additional_data: Optional[Dict[str, Any]] = None
+    additional_data: dict[str, Any] | None = None
 ) -> bool:
     """
     Save a bot message to the database.
@@ -79,7 +79,7 @@ def save_bot_message(
         logger.error(f"Error saving bot message for user {telegram_id}: {e}")
         return False
 
-def _get_user_messages_internal(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+def _get_user_messages_internal(telegram_id: int, limit: int = 10) -> list[dict[str, Any]]:
     """
     Internal helper function to get messages for a user.
     This function exists to make testing easier.
@@ -94,8 +94,8 @@ def _get_user_messages_internal(telegram_id: int, limit: int = 10) -> List[Dict[
     try:
         # Query for messages from this user
         messages = list(UserMessageModel.scan(
-            filter_condition=(UserMessageModel.telegram_id == telegram_id) & 
-                            (UserMessageModel.is_bot_message == False),
+            filter_condition=(UserMessageModel.telegram_id == telegram_id) &
+                            (UserMessageModel.is_bot_message == False),  # noqa: E712
             limit=limit
         ))
 
@@ -122,7 +122,7 @@ def _get_user_messages_internal(telegram_id: int, limit: int = 10) -> List[Dict[
         logger.error(f"Error in _get_user_messages_internal for user {telegram_id}: {e}")
         return []
 
-def get_user_messages(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+def get_user_messages(telegram_id: int, limit: int = 10) -> list[dict[str, Any]]:
     """
     Get messages for a user.
 
@@ -139,7 +139,7 @@ def get_user_messages(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]
         logger.error(f"Error getting messages for user {telegram_id}: {e}")
         return []
 
-def _get_chat_history_internal(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+def _get_chat_history_internal(telegram_id: int, limit: int = 10) -> list[dict[str, Any]]:
     """
     Internal helper function to get chat history for a user.
     This function exists to make testing easier.
@@ -184,7 +184,7 @@ def _get_chat_history_internal(telegram_id: int, limit: int = 10) -> List[Dict[s
         logger.error(f"Error in _get_chat_history_internal for user {telegram_id}: {e}")
         return []
 
-def get_chat_history(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+def get_chat_history(telegram_id: int, limit: int = 10) -> list[dict[str, Any]]:
     """
     Get the chat history for a user.
 

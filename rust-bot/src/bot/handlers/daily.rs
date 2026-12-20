@@ -32,7 +32,8 @@ pub async fn daily_callback(
     // Create services
     let card_service = CardService::new((*pool).clone());
     let reading_service = ReadingService::new((*pool).clone());
-    let openai_service = OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
+    let openai_service =
+        OpenAIService::new(config.openai_api_key.clone(), config.openai_model.clone());
 
     // Check if user can get daily card (24h restriction)
     let user_result = user::get_user(&pool, telegram_id).await?;

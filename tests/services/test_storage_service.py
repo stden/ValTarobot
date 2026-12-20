@@ -1,17 +1,16 @@
 """
 Unit tests for the storage_service module.
 """
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 from services.storage_service import (
-    initialize_database,
-    get_text,
-    get_all_texts,
-    update_text,
-    create_text,
     create_reading,
-    get_user_readings
+    create_text,
+    get_all_texts,
+    get_text,
+    get_user_readings,
+    initialize_database,
+    update_text,
 )
 
 # Sample text data for testing

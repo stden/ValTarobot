@@ -5,8 +5,9 @@
 
 import os
 import sys
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
-from unittest.mock import MagicMock, AsyncMock
 
 # Добавляем директорию проекта в sys.path
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,10 +22,10 @@ os.environ['AWS_SECRET_ACCESS_KEY'] = 'test'
 os.environ['TABLE_PREFIX'] = 'Test-'
 
 # Применяем mock AWS перед импортом других модулей
-import scripts.mock_aws_setup  # Импортируем напрямую - он автоматически применяет mock
 
 # Импортируем legacy интерфейсы
-from legacy_interfaces import Base, get_db_session, init_db
+from legacy_interfaces import get_db_session, init_db
+
 
 @pytest.fixture(scope="function")
 def db_session():
@@ -48,11 +49,11 @@ def mock_telegram_update(monkeypatch):
     update.effective_user.username = "test_user"
     update.effective_user.first_name = "Test"
     update.effective_user.last_name = "User"
-    
+
     update.message = MagicMock()
     update.message.text = "/start"
     update.message.reply_text = AsyncMock()
-    
+
     return update
 
 @pytest.fixture
@@ -61,5 +62,5 @@ def mock_telegram_context(monkeypatch):
     context = MagicMock()
     context.bot = MagicMock()
     context.bot.send_message = AsyncMock()
-    
+
     return context

@@ -45,7 +45,7 @@ def add_missing_buttons():
                 # Обновляем текст кнопки
                 existing_button.text = '🔮 Расклад "Три карты"'
                 existing_button.save()
-                logger.info(f"Кнопка 'three_card_button' успешно обновлена")
+                logger.info("Кнопка 'three_card_button' успешно обновлена")
                 buttons_updated += 1
             except ButtonModel.DoesNotExist:
                 # Создаем кнопку напрямую через модель
@@ -58,7 +58,7 @@ def add_missing_buttons():
                     is_visible=True
                 )
                 button.save()
-                logger.info(f"Кнопка 'three_card_button' успешно создана")
+                logger.info("Кнопка 'three_card_button' успешно создана")
                 buttons_created += 1
         except Exception as e:
             logger.error(f"Ошибка при работе с кнопкой 'three_card_button': {e}")
@@ -71,7 +71,7 @@ def add_missing_buttons():
                 # Обновляем текст кнопки
                 existing_button.text = '🔮 Расклад "Кельтский крест"'
                 existing_button.save()
-                logger.info(f"Кнопка 'celtic_cross_button' успешно обновлена")
+                logger.info("Кнопка 'celtic_cross_button' успешно обновлена")
                 buttons_updated += 1
             except ButtonModel.DoesNotExist:
                 # Создаем кнопку напрямую через модель
@@ -84,7 +84,7 @@ def add_missing_buttons():
                     is_visible=True
                 )
                 button.save()
-                logger.info(f"Кнопка 'celtic_cross_button' успешно создана")
+                logger.info("Кнопка 'celtic_cross_button' успешно создана")
                 buttons_created += 1
         except Exception as e:
             logger.error(f"Ошибка при работе с кнопкой 'celtic_cross_button': {e}")

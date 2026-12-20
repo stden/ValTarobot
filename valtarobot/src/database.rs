@@ -159,12 +159,10 @@ pub async fn get_or_create_user(
     first_name: Option<String>,
     last_name: Option<String>,
 ) -> Result<User> {
-    let user = sqlx::query_as::<_, User>(
-        "SELECT * FROM users WHERE telegram_id = $1"
-    )
-    .bind(telegram_id)
-    .fetch_optional(pool)
-    .await?;
+    let user = sqlx::query_as::<_, User>("SELECT * FROM users WHERE telegram_id = $1")
+        .bind(telegram_id)
+        .fetch_optional(pool)
+        .await?;
 
     if let Some(user) = user {
         Ok(user)
@@ -172,7 +170,7 @@ pub async fn get_or_create_user(
         let user = sqlx::query_as::<_, User>(
             "INSERT INTO users (telegram_id, username, first_name, last_name, created_at)
              VALUES ($1, $2, $3, $4, $5)
-             RETURNING *"
+             RETURNING *",
         )
         .bind(telegram_id)
         .bind(username)
@@ -211,7 +209,7 @@ pub async fn create_reading(
     let reading = sqlx::query_as::<_, Reading>(
         "INSERT INTO readings (id, user_id, layout_type, timestamp, question)
          VALUES ($1, $2, $3, $4, $5)
-         RETURNING *"
+         RETURNING *",
     )
     .bind(Uuid::new_v4())
     .bind(user_id)
@@ -233,7 +231,7 @@ pub async fn add_card_to_reading(
     let reading_card = sqlx::query_as::<_, ReadingCard>(
         "INSERT INTO reading_cards (reading_id, card_id, position, is_reversed)
          VALUES ($1, $2, $3, $4)
-         RETURNING *"
+         RETURNING *",
     )
     .bind(reading_id)
     .bind(card_id)
@@ -246,7 +244,7 @@ pub async fn add_card_to_reading(
 
 pub async fn get_user_readings(pool: &DbPool, user_id: i32, limit: i64) -> Result<Vec<Reading>> {
     let readings = sqlx::query_as::<_, Reading>(
-        "SELECT * FROM readings WHERE user_id = $1 ORDER BY timestamp DESC LIMIT $2"
+        "SELECT * FROM readings WHERE user_id = $1 ORDER BY timestamp DESC LIMIT $2",
     )
     .bind(user_id)
     .bind(limit)
@@ -257,12 +255,11 @@ pub async fn get_user_readings(pool: &DbPool, user_id: i32, limit: i64) -> Resul
 
 // Daily reading operations
 pub async fn can_do_daily_reading(pool: &DbPool, user_id: i32) -> Result<bool> {
-    let daily = sqlx::query_as::<_, DailyReading>(
-        "SELECT * FROM daily_readings WHERE user_id = $1"
-    )
-    .bind(user_id)
-    .fetch_optional(pool)
-    .await?;
+    let daily =
+        sqlx::query_as::<_, DailyReading>("SELECT * FROM daily_readings WHERE user_id = $1")
+            .bind(user_id)
+            .fetch_optional(pool)
+            .await?;
 
     match daily {
         None => Ok(true),
@@ -278,7 +275,7 @@ pub async fn update_daily_reading(pool: &DbPool, user_id: i32) -> Result<()> {
     sqlx::query(
         "INSERT INTO daily_readings (user_id, last_reading)
          VALUES ($1, $2)
-         ON CONFLICT (user_id) DO UPDATE SET last_reading = $2"
+         ON CONFLICT (user_id) DO UPDATE SET last_reading = $2",
     )
     .bind(user_id)
     .bind(Utc::now())
@@ -306,7 +303,7 @@ pub async fn get_all_bot_texts(pool: &DbPool) -> Result<Vec<BotText>> {
 pub async fn update_bot_text(pool: &DbPool, key: &str, text: &str) -> Result<()> {
     sqlx::query(
         "INSERT INTO bot_texts (key, text) VALUES ($1, $2)
-         ON CONFLICT (key) DO UPDATE SET text = $2"
+         ON CONFLICT (key) DO UPDATE SET text = $2",
     )
     .bind(key)
     .bind(text)
@@ -326,7 +323,7 @@ pub async fn get_all_buttons(pool: &DbPool) -> Result<Vec<Button>> {
 // OpenAI prompt operations
 pub async fn get_prompt(pool: &DbPool, key: &str) -> Result<Option<String>> {
     let prompt = sqlx::query_scalar::<_, String>(
-        "SELECT prompt_template FROM openai_prompts WHERE key = $1"
+        "SELECT prompt_template FROM openai_prompts WHERE key = $1",
     )
     .bind(key)
     .fetch_optional(pool)

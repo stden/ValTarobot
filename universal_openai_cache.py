@@ -4,11 +4,12 @@ Can be used by any Python service that uses OpenAI API.
 Универсальное кэширование OpenAI API через Redis для всех сервисов.
 """
 
+import functools
 import hashlib
 import json
 import logging
-from typing import Optional, Dict, Any, Callable
-import functools
+from collections.abc import Callable
+from typing import Any
 
 try:
     import redis
@@ -136,7 +137,7 @@ def cache_openai_response(ttl: int = 3600, db: int = 4):
     return decorator
 
 
-def get_cached_openai_response(model: str, messages: list, db: int = 4, **kwargs) -> Optional[str]:
+def get_cached_openai_response(model: str, messages: list, db: int = 4, **kwargs) -> str | None:
     """
     Get cached OpenAI response.
 

@@ -50,12 +50,12 @@ pub async fn get_user(pool: &PgPool, telegram_id: i64) -> BotResult<User> {
     sqlx::query_as::<_, User>(
         "SELECT telegram_id, username, first_name, last_name, display_name, gender,
                 created_at, last_daily_reading, onboarding_completed
-         FROM users WHERE telegram_id = $1"
+         FROM users WHERE telegram_id = $1",
     )
-        .bind(telegram_id)
-        .fetch_optional(pool)
-        .await?
-        .ok_or(BotError::UserNotFound(telegram_id))
+    .bind(telegram_id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or(BotError::UserNotFound(telegram_id))
 }
 
 /// Complete user onboarding with display name and gender

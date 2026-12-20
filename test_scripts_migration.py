@@ -1,8 +1,6 @@
+import logging
 import os
 import sys
-import importlib
-import subprocess
-import logging
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -55,7 +53,7 @@ def test_file_references():
 
     for file_path in files_to_check:
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
+            with open(file_path, encoding='utf-8') as f:
                 content = f.read()
 
             # Check for references to scripts directory

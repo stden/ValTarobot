@@ -40,9 +40,9 @@ def main():
         logger.info(f"AWS Account ID: {account_id}")
     else:
         logger.error("Не удалось получить AWS Account ID")
-    
+
     buckets = list_s3_buckets()
     logger.info(f"Найдено {len(buckets)} бакетов")
-    
+
 if __name__ == "__main__":
     main()

@@ -2,9 +2,8 @@
 Тексты бота
 """
 import logging
-from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from api_routers.auth import verify_api_key
@@ -20,7 +19,7 @@ class BotTextUpdate(BaseModel):
 class BotTextCreate(BaseModel):
     key: str
     text: str
-    description: Optional[str] = None
+    description: str | None = None
 
 # Endpoints
 @router.get("/bot-texts")
@@ -56,8 +55,7 @@ async def get_bot_text_by_key(key: str):
             "description": bot_text.description if hasattr(bot_text, 'description') else None
         }
     except BotTextModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Текст с ключом '{key}' не найден")
-
+        raise HTTPException(status_code=404, detail=f"Текст с ключом '{key}' не найден") from None
 @router.post("/bot-text", dependencies=[Depends(verify_api_key)])
 async def create_bot_text(text_data: BotTextCreate):
     """ Создание нового текста бота """
@@ -88,8 +86,7 @@ async def create_bot_text(text_data: BotTextCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании текста: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании текста: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании текста: {str(e)}") from e
 @router.put("/bot-text/key/{key}", dependencies=[Depends(verify_api_key)])
 async def update_bot_text_by_key(key: str, text_update: BotTextUpdate):
     """Обновление текста бота по ключу."""
@@ -104,4 +101,4 @@ async def update_bot_text_by_key(key: str, text_update: BotTextUpdate):
             )
     except Exception as e:
         logger.error(f"Ошибка при обновлении текста '{key}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении текста: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении текста: {str(e)}") from e

@@ -2,11 +2,12 @@
 Service for storage operations using DynamoDB.
 """
 import logging
-from typing import Optional, Dict, Any, List
+from typing import Any
 
 from dynamo_models import (
-    init_dynamodb, UserModel, ReadingModel, CardModel,
-    BotTextModel, OpenAIPromptModel, ButtonModel
+    BotTextModel,
+    ReadingModel,
+    init_dynamodb,
 )
 
 logger = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ def get_text(key: str, **kwargs) -> str:
         logger.error(f"Error getting text with key {key}: {e}")
         return f"Missing text: {key}"
 
-def get_all_texts() -> Dict[str, str]:
+def get_all_texts() -> dict[str, str]:
     try:
         return BotTextModel.get_all_texts()
     except Exception as e:
@@ -41,7 +42,7 @@ def update_text(key: str, text: str) -> bool:
         logger.error(f"Error updating text with key {key}: {e}")
         return False
 
-def create_text(key: str, text: str, description: Optional[str] = None) -> bool:
+def create_text(key: str, text: str, description: str | None = None) -> bool:
     try:
         text_obj = BotTextModel.create_text(key, text, description)
         return text_obj is not None
@@ -52,10 +53,10 @@ def create_text(key: str, text: str, description: Optional[str] = None) -> bool:
 def create_reading(
     telegram_id: int,
     layout_type: str,
-    cards: List[Dict[str, Any]],
-    question: Optional[str] = None,
-    interpretation: Optional[str] = None
-) -> Optional[str]:
+    cards: list[dict[str, Any]],
+    question: str | None = None,
+    interpretation: str | None = None
+) -> str | None:
     try:
         reading = ReadingModel.create_reading(
             telegram_id=telegram_id,
@@ -71,7 +72,7 @@ def create_reading(
         logger.error(f"Error creating reading for user {telegram_id}: {e}")
         return None
 
-def get_user_readings(telegram_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+def get_user_readings(telegram_id: int, limit: int = 10) -> list[dict[str, Any]]:
     try:
         readings = ReadingModel.get_user_readings(telegram_id, limit)
         result = []

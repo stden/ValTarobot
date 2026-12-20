@@ -1,20 +1,18 @@
 import logging
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler, ConversationHandler, MessageHandler
-from telegram.ext.filters import COMMAND
+
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import CallbackQueryHandler, CommandHandler, ContextTypes, ConversationHandler
 
 from db import get_db_session
 from dynamo_bot_texts import get_text
-from models import Card, Reading, ReadingCard
 from utils import (
-    get_or_create_user,
-    random_card_selection,
+    check_daily_reading,
     create_reading,
     format_card_meaning,
-    check_daily_reading,
-    update_daily_reading,
+    format_reading_time_until_next,
+    get_or_create_user,
     get_user_history,
-    format_reading_time_until_next
+    update_daily_reading,
 )
 
 logger = logging.getLogger(__name__)

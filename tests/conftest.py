@@ -76,8 +76,6 @@ class MockHttpClient:
 def mock_imports(monkeypatch):
     """Automatically applied fixture for mocking problematic imports."""
     # Mock problematic modules
-    mock_fastapi = MagicMock()
-    mock_starlette = MagicMock()
 
     # Replace imports
     monkeypatch.setattr('fastapi.testclient.TestClient', MockHttpClient, raising=False)

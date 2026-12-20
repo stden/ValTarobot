@@ -6,9 +6,16 @@ This module contains the CardModel and CardMap classes for Tarot cards.
 from datetime import datetime
 
 from models.base import (
-    Model, MapAttribute, UnicodeAttribute, NumberAttribute, 
-    UTCDateTimeAttribute, BooleanAttribute, logger,
-    REGION, DYNAMODB_HOST, TABLE_PREFIX
+    DYNAMODB_HOST,
+    REGION,
+    TABLE_PREFIX,
+    BooleanAttribute,
+    MapAttribute,
+    Model,
+    NumberAttribute,
+    UnicodeAttribute,
+    UTCDateTimeAttribute,
+    logger,
 )
 
 

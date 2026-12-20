@@ -5,7 +5,6 @@
 Этот скрипт должен быть исполняемым.
 """
 import os
-import sys
 import subprocess
 
 # Получаем путь к uvicorn

@@ -45,6 +45,7 @@ pub fn gender_keyboard() -> InlineKeyboardMarkup {
 }
 
 /// Create layout selection keyboard for custom spreads
+#[allow(dead_code)]
 pub async fn layout_keyboard(pool: &PgPool) -> BotResult<InlineKeyboardMarkup> {
     let mut buttons = Vec::new();
 

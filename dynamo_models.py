@@ -5,36 +5,27 @@
 Для улучшения организации кода, модели были перемещены в отдельные файлы в пакете models.
 Этот файл обеспечивает обратную совместимость с существующим кодом.
 """
-from datetime import datetime, timedelta, timezone
-import uuid
-from typing import List, Dict, Any, Optional
+from datetime import UTC, datetime, timedelta
+from typing import Any, Optional
 
-# Импортируем все модели из пакета models
-from models.card_model import CardModel, CardMap
-from models.user_model import UserModel
-from models.reading_model import ReadingModel
-from models.bot_text_model import BotTextModel
-from models.button_model import ButtonModel
-from models.openai_prompt_model import OpenAIPromptModel
-from models.user_message_model import UserMessageModel
-# from models.payment_model import PaymentModel  # Removed - no longer using payments
-
-# Импортируем утилиты
-from models.utils import create_tables
-
-# Импортируем константы из base для обратной совместимости
-from models.base import REGION, TABLE_PREFIX, DYNAMODB_HOST, logger
+# Импортируем необходимые атрибуты для обратной совместимости
+from pynamodb.attributes import BooleanAttribute, MapAttribute, NumberAttribute, UnicodeAttribute, UTCDateTimeAttribute
+from pynamodb.models import Model
 
 # Импортируем менеджер базы данных
 from db import DynamoDBManager
 
-# Импортируем необходимые атрибуты для обратной совместимости
-from pynamodb.attributes import MapAttribute, NumberAttribute, UnicodeAttribute, BooleanAttribute, UTCDateTimeAttribute, \
-    ListAttribute
-from pynamodb.models import Model
+# Импортируем константы из base для обратной совместимости
+from models.base import DYNAMODB_HOST, REGION, TABLE_PREFIX, logger
+from models.bot_text_model import BotTextModel
 
-from logging_utils import log_tg
+# Импортируем все модели из пакета models
+from models.card_model import CardMap, CardModel  # noqa: F401
+from models.reading_model import ReadingModel
+from models.user_model import UserModel
 
+# from models.payment_model import PaymentModel  # Removed - no longer using payments
+# Импортируем утилиты
 
 # CardMap и CardModel импортированы из models/card_model.py
 
@@ -108,7 +99,7 @@ class ButtonModel(Model):
             return f"Error: {button_id}"
 
     @classmethod
-    def get_buttons_by_category(cls, category: str, only_visible: bool = False) -> List['ButtonModel']:
+    def get_buttons_by_category(cls, category: str, only_visible: bool = False) -> list['ButtonModel']:
         """
         Get all buttons from the specified category.
 
@@ -130,7 +121,7 @@ class ButtonModel(Model):
             return []
 
     @classmethod
-    def _button_to_dict(cls, button: 'ButtonModel') -> Dict[str, Any]:
+    def _button_to_dict(cls, button: 'ButtonModel') -> dict[str, Any]:
         """
         Convert a button model to a dictionary.
 
@@ -150,7 +141,7 @@ class ButtonModel(Model):
         }
 
     @classmethod
-    def get_visible_buttons(cls) -> List[Dict[str, Any]]:
+    def get_visible_buttons(cls) -> list[dict[str, Any]]:
         """
         Get only visible buttons.
 
@@ -167,7 +158,7 @@ class ButtonModel(Model):
             return []
 
     @classmethod
-    def get_all_buttons(cls) -> List[Dict[str, Any]]:
+    def get_all_buttons(cls) -> list[dict[str, Any]]:
         """
         Get all buttons.
 
@@ -265,7 +256,7 @@ class OpenAIPromptModel(Model):
     updated_at = UTCDateTimeAttribute(default=datetime.now)
 
     @classmethod
-    def get_prompt(cls, prompt_id: str) -> Optional[Dict[str, Any]]:
+    def get_prompt(cls, prompt_id: str) -> dict[str, Any] | None:
         """Получить промпт по ID."""
         try:
             prompt = cls.get(prompt_id)
@@ -284,7 +275,7 @@ class OpenAIPromptModel(Model):
             return None
 
     @classmethod
-    def get_all_prompts(cls) -> List[Dict[str, Any]]:
+    def get_all_prompts(cls) -> list[dict[str, Any]]:
         """Получить все промпты."""
         try:
             all_prompts = []
@@ -380,7 +371,7 @@ class UserMessageModel(Model):
 
     @classmethod
     def save_user_message(cls, telegram_id: int, chat_id: int, message_text: str,
-                          message_type: str = "text", additional_data: Dict[str, Any] = None) -> Optional[
+                          message_type: str = "text", additional_data: dict[str, Any] = None) -> Optional[
         'UserMessageModel']:
         """
         Сохраняет сообщение пользователя.
@@ -415,7 +406,7 @@ class UserMessageModel(Model):
 
     @classmethod
     def save_bot_message(cls, telegram_id: int, chat_id: int, message_text: str,
-                         message_type: str = "text", additional_data: Dict[str, Any] = None) -> Optional[
+                         message_type: str = "text", additional_data: dict[str, Any] = None) -> Optional[
         'UserMessageModel']:
         """
         Сохраняет сообщение бота.
@@ -568,7 +559,7 @@ class PaymentModel(Model):
 
     @classmethod
     def get_user_payments(cls, telegram_id: int, limit: int = 10,
-                          status: str = None) -> List['PaymentModel']:
+                          status: str = None) -> list['PaymentModel']:
         """
         Получает платежи пользователя.
 
@@ -619,11 +610,11 @@ class PaymentModel(Model):
                 telegram_id,
                 cls.payment_type == subscription_type,
                 cls.status == "completed",
-                cls.is_subscription == True,
+                cls.is_subscription == True,  # noqa: E712
                 limit=1
             )
 
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
 
             for payment in query:
                 # Проверяем срок действия подписки

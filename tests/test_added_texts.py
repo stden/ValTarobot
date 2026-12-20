@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 """
 Скрипт для проверки добавленных текстов для кельтского креста.
 """
 
 import logging
+
 from dynamo_models import BotTextModel
 
 # Настройка логирования
@@ -29,7 +29,7 @@ def check_texts():
         try:
             # Получаем текст из базы
             text = BotTextModel.get_text(key)
-            
+
             # Проверяем, что текст не является сообщением об ошибке
             if text.startswith("Missing text:"):
                 logger.error(f"Текст '{key}' не найден в базе")

@@ -4,11 +4,19 @@ User message model for DynamoDB.
 This module contains the UserMessageModel class for user and bot messages.
 """
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Any, Optional
 
 from models.base import (
-    Model, UnicodeAttribute, NumberAttribute, UTCDateTimeAttribute,
-    BooleanAttribute, MapAttribute, logger, REGION, DYNAMODB_HOST, TABLE_PREFIX
+    DYNAMODB_HOST,
+    REGION,
+    TABLE_PREFIX,
+    BooleanAttribute,
+    MapAttribute,
+    Model,
+    NumberAttribute,
+    UnicodeAttribute,
+    UTCDateTimeAttribute,
+    logger,
 )
 
 
@@ -45,7 +53,7 @@ class UserMessageModel(Model):
 
     @classmethod
     def save_user_message(cls, telegram_id: int, chat_id: int, message_text: str,
-                          message_type: str = "text", additional_data: Dict[str, Any] = None) -> Optional[
+                          message_type: str = "text", additional_data: dict[str, Any] = None) -> Optional[
         'UserMessageModel']:
         """
         Сохраняет сообщение пользователя.
@@ -80,7 +88,7 @@ class UserMessageModel(Model):
 
     @classmethod
     def save_bot_message(cls, telegram_id: int, chat_id: int, message_text: str,
-                         message_type: str = "text", additional_data: Dict[str, Any] = None) -> Optional[
+                         message_type: str = "text", additional_data: dict[str, Any] = None) -> Optional[
         'UserMessageModel']:
         """
         Сохраняет сообщение бота.

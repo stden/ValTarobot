@@ -6,7 +6,7 @@ import logging
 import os
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBasic, HTTPBasicCredentials, APIKeyHeader
+from fastapi.security import APIKeyHeader, HTTPBasic, HTTPBasicCredentials
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -23,13 +23,13 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
 def verify_api_key(api_key: str = Depends(api_key_header)):
     """
     Verify that the API key is valid.
-    
+
     Args:
         api_key: The API key from the X-API-Key header
-        
+
     Returns:
         bool: True if the API key is valid
-        
+
     Raises:
         HTTPException: If the API key is invalid
     """
@@ -44,13 +44,13 @@ def verify_api_key(api_key: str = Depends(api_key_header)):
 def verify_admin(credentials: HTTPBasicCredentials = Depends(security)):
     """
     Verify that the user has admin credentials.
-    
+
     Args:
         credentials: The HTTP basic auth credentials
-        
+
     Returns:
         bool: True if the credentials are valid
-        
+
     Raises:
         HTTPException: If the credentials are invalid
     """

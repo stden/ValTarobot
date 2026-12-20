@@ -3,8 +3,9 @@ Script for testing button visibility.
 """
 
 import logging
-from dynamo_buttons import get_button_text
 import pprint
+
+from dynamo_buttons import get_button_text
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

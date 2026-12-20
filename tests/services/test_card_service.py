@@ -3,12 +3,7 @@ Unit tests for the card_service module.
 """
 from unittest.mock import patch
 
-from services.card_service import (
-    get_random_card,
-    get_card_by_id,
-    get_daily_card,
-    check_daily_card_availability
-)
+from services.card_service import check_daily_card_availability, get_card_by_id, get_daily_card, get_random_card
 
 # Sample card data for testing
 SAMPLE_CARD = {

@@ -3,7 +3,9 @@
 Скрипт для запуска FastAPI с использованием uvicorn.
 """
 import os
+
 import uvicorn
+
 
 def main():
     """

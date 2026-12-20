@@ -4,12 +4,12 @@ import pytest
 from moto import dynamodb  # вместо mock_dynamodb2
 
 from dynamo_buttons import (
-    populate_buttons,
-    get_buttons_by_category,
+    create_button,
     get_all_buttons,
+    get_buttons_by_category,
     get_visible_buttons,
+    populate_buttons,
     update_button,
-    create_button
 )
 from dynamo_models import ButtonModel
 

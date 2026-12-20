@@ -5,9 +5,8 @@
 import datetime
 
 try:
-    from sqlalchemy.orm import declarative_base
-    from sqlalchemy import Column, Integer, BigInteger, String, Text, Boolean, DateTime, ForeignKey, JSON
-    from sqlalchemy.orm import relationship
+    from sqlalchemy import JSON, BigInteger, Boolean, Column, DateTime, ForeignKey, Integer, String, Text
+    from sqlalchemy.orm import declarative_base, relationship
     from sqlalchemy.sql import func
 
     # Создаем базовый класс для моделей

@@ -2,15 +2,10 @@
 Unit tests for the user_service module.
 """
 from unittest.mock import MagicMock, patch
+
 import pytest
 
-from services.user_service import (
-    register_user,
-    get_user,
-    update_user,
-    complete_onboarding,
-    is_onboarding_completed
-)
+from services.user_service import complete_onboarding, get_user, is_onboarding_completed, register_user, update_user
 
 
 @pytest.fixture

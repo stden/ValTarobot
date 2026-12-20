@@ -18,6 +18,7 @@ pub struct Config {
     pub mini_app_url: String,
 
     // Logging
+    #[allow(dead_code)]
     pub rust_log: String,
 }
 

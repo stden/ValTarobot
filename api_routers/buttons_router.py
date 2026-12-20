@@ -3,14 +3,13 @@ Router for buttons API endpoints.
 This module provides API endpoints for managing bot buttons.
 """
 import logging
-from typing import Optional, List, Dict
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from dynamo_models import ButtonModel
-from dynamo_buttons import get_all_buttons, update_button, create_button
 from api_routers.auth import verify_api_key
+from dynamo_buttons import create_button, get_all_buttons, update_button
+from dynamo_models import ButtonModel
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -21,17 +20,17 @@ router = APIRouter(prefix="/api", tags=["Buttons"])
 # Models
 class ButtonUpdate(BaseModel):
     text: str
-    url: Optional[str] = None
-    category: Optional[str] = None
-    description: Optional[str] = None
-    is_visible: Optional[bool] = None
+    url: str | None = None
+    category: str | None = None
+    description: str | None = None
+    is_visible: bool | None = None
 
 class ButtonCreate(BaseModel):
     button_id: str
     text: str
-    url: Optional[str] = None
+    url: str | None = None
     category: str = "default"
-    description: Optional[str] = None
+    description: str | None = None
     is_visible: bool = True
 
 # Endpoints
@@ -43,8 +42,7 @@ async def get_buttons():
         return buttons
     except Exception as e:
         logger.error(f"Ошибка при получении кнопок: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}") from e
 @router.get("/buttons/category/{category}")
 async def get_buttons_by_category(category: str):
     """Получение кнопок бота по категории."""
@@ -63,8 +61,7 @@ async def get_buttons_by_category(category: str):
         ]
     except Exception as e:
         logger.error(f"Ошибка при получении кнопок категории '{category}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}") from e
 @router.get("/button/{button_id}")
 async def get_button(button_id: str):
     """Получение кнопки бота по ID."""
@@ -79,11 +76,10 @@ async def get_button(button_id: str):
             "is_visible": button.is_visible
         }
     except ButtonModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
+        raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена") from None
     except Exception as e:
         logger.error(f"Ошибка при получении кнопки '{button_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопки: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопки: {str(e)}") from e
 @router.post("/button", dependencies=[Depends(verify_api_key)])
 async def create_button_api(button_data: ButtonCreate):
     """Создание новой кнопки бота."""
@@ -117,18 +113,16 @@ async def create_button_api(button_data: ButtonCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании кнопки: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании кнопки: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании кнопки: {str(e)}") from e
 @router.put("/button/{button_id}", dependencies=[Depends(verify_api_key)])
 async def update_button_api(button_id: str, button_data: ButtonUpdate):
     """Обновление кнопки бота."""
     try:
         # Проверяем существование кнопки
         try:
-            existing_button = ButtonModel.get(button_id)
+            ButtonModel.get(button_id)
         except ButtonModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
-
+            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена") from None
         # Собираем словарь обновлений (только непустые поля)
         updates = {"text": button_data.text}
         if button_data.url is not None:
@@ -151,8 +145,7 @@ async def update_button_api(button_id: str, button_data: ButtonUpdate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при обновлении кнопки '{button_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении кнопки: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении кнопки: {str(e)}") from e
 @router.delete("/button/{button_id}", dependencies=[Depends(verify_api_key)])
 async def delete_button(button_id: str):
     """Удаление кнопки бота."""
@@ -161,8 +154,7 @@ async def delete_button(button_id: str):
         try:
             button = ButtonModel.get(button_id)
         except ButtonModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
-
+            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена") from None
         # Удаляем кнопку
         button.delete()
 
@@ -171,4 +163,4 @@ async def delete_button(button_id: str):
         raise
     except Exception as e:
         logger.error(f"Ошибка при удалении кнопки '{button_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при удалении кнопки: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при удалении кнопки: {str(e)}") from e

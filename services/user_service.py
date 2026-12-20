@@ -6,11 +6,11 @@ This service handles all operations related to users, including:
 - Updating user properties
 """
 import logging
-from typing import Optional, Dict, Any, Tuple
+from typing import Any
 
 from dynamo_models import UserModel
-from exceptions import NotFoundError, DatabaseError, ValidationError
-from error_handler import handle_exceptions, log_error
+from error_handler import handle_exceptions
+from exceptions import DatabaseError, NotFoundError, ValidationError
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -18,11 +18,11 @@ logger = logging.getLogger(__name__)
 @handle_exceptions(operation_name="Register user", default_value=False)
 def register_user(
     telegram_id: int,
-    username: Optional[str] = None,
-    first_name: Optional[str] = None,
-    last_name: Optional[str] = None,
-    display_name: Optional[str] = None,
-    gender: Optional[str] = None
+    username: str | None = None,
+    first_name: str | None = None,
+    last_name: str | None = None,
+    display_name: str | None = None,
+    gender: str | None = None
 ) -> bool:
     """
     Register a user in the database or update an existing user.
@@ -86,10 +86,10 @@ def register_user(
         return True
     except Exception as e:
         # Convert database-specific exceptions to our custom exceptions
-        raise DatabaseError(f"Error saving user {telegram_id}", details={"original_error": str(e)})
+        raise DatabaseError(f"Error saving user {telegram_id}", details={"original_error": str(e)}) from e
 
 @handle_exceptions(operation_name="Get user", default_value=None)
-def get_user(telegram_id: int) -> Optional[Dict[str, Any]]:
+def get_user(telegram_id: int) -> dict[str, Any] | None:
     """
     Get a user from the database.
 
@@ -117,7 +117,7 @@ def get_user(telegram_id: int) -> Optional[Dict[str, Any]]:
             'onboarding_completed': user.onboarding_completed
         }
     except UserModel.DoesNotExist:
-        raise NotFoundError(f"User with ID {telegram_id} not found")
+        raise NotFoundError(f"User with ID {telegram_id} not found") from None
 
 @handle_exceptions(operation_name="Update user", default_value=False)
 def update_user(telegram_id: int, **kwargs) -> bool:
@@ -159,7 +159,7 @@ def update_user(telegram_id: int, **kwargs) -> bool:
         logger.info(f"Updated user {telegram_id}")
         return True
     except UserModel.DoesNotExist:
-        raise NotFoundError(f"User with ID {telegram_id} not found")
+        raise NotFoundError(f"User with ID {telegram_id} not found") from None
 
 @handle_exceptions(operation_name="Complete onboarding", default_value=False)
 def complete_onboarding(telegram_id: int, display_name: str, gender: str) -> bool:
@@ -198,7 +198,7 @@ def complete_onboarding(telegram_id: int, display_name: str, gender: str) -> boo
         logger.info(f"Completed onboarding for user {telegram_id}")
         return True
     except UserModel.DoesNotExist:
-        raise NotFoundError(f"User with ID {telegram_id} not found")
+        raise NotFoundError(f"User with ID {telegram_id} not found") from None
 
 @handle_exceptions(operation_name="Check onboarding status", default_value=False)
 def is_onboarding_completed(telegram_id: int) -> bool:

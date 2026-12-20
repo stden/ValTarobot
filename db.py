@@ -5,7 +5,6 @@
 """
 
 import logging
-from typing import List, Type
 
 from logging_utils import log_tg
 
@@ -17,7 +16,7 @@ class DynamoDBManager:
     """Менеджер для работы с DynamoDB (DEPRECATED - используйте PostgreSQL)."""
 
     _initialized = False
-    _models: List = []
+    _models: list = []
 
     @classmethod
     def register_model(cls, model):
@@ -37,7 +36,7 @@ class DynamoDBManager:
             logger.info("Database stub initialized (PostgreSQL migration complete)")
             return
 
-        log_tg(f"🔷 PostgreSQL migration complete - DynamoDB stub loaded")
+        log_tg("🔷 PostgreSQL migration complete - DynamoDB stub loaded")
         cls._initialized = True
         logger.info("Database stub успешно инициализирован")
 

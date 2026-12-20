@@ -22,12 +22,12 @@ openai_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 def generate_text_with_openai(key: str, text_type: str = "bot_text", category: str = None) -> str:
     """
     Генерирует текст для бота с помощью OpenAI API.
-    
+
     Args:
         key: Ключ текста
         text_type: Тип текста ("bot_text" или "button")
         category: Категория (для кнопок)
-        
+
     Returns:
         str: Сгенерированный текст
     """
@@ -38,9 +38,9 @@ def generate_text_with_openai(key: str, text_type: str = "bot_text", category: s
             Сгенерируй текст для Telegram-бота гадания на картах Таро для ключа '{key}'.
             Текст должен быть на русском языке, использовать эмодзи и иметь дружелюбный, немного мистический тон.
             Пиши неформально с использованием юмора и сарказма где уместно.
-            
+
             Учитывай контекст: Telegram-бот помогает пользователям получать гадания на картах Таро с разными видами раскладов.
-            
+
             Ключевые слова и их примерные значения:
             - Если ключ содержит "welcome": приветственное сообщение
             - Если ключ содержит "daily": связано с ежедневной картой Таро
@@ -55,7 +55,7 @@ def generate_text_with_openai(key: str, text_type: str = "bot_text", category: s
             - Если ключ содержит "advanced": связано с продвинутыми раскладами
             - Если ключ содержит "openai": связано с использованием OpenAI
             - Если ключ содержит "enhanced": улучшенная версия чего-либо
-            
+
             Не упоминай в тексте сам ключ или технические детали. Ответь только текстом для пользователя.
             Длина текста должна быть соразмерна его назначению - не слишком длинная для кнопок, подробная для описаний.
             Не используй кавычки или форматирование в тексте.
@@ -64,7 +64,7 @@ def generate_text_with_openai(key: str, text_type: str = "bot_text", category: s
             prompt = f"""
             Сгенерируй текст для кнопки Telegram-бота гадания на картах Таро с ID '{key}' и категорией '{category or "default"}'.
             Текст должен быть на русском языке, лаконичным (не более 25 символов) и содержать эмодзи в начале, где уместно.
-            
+
             Учитывай контекст:
             - Если ID содержит "card": связано с картами Таро (используй 🔮 или 🎴)
             - Если ID содержит "three_card": кнопка для расклада "Три карты" (используй 🔮)
@@ -75,7 +75,7 @@ def generate_text_with_openai(key: str, text_type: str = "bot_text", category: s
             - Если ID содержит "daily": кнопка для карты дня (используй 🗓️ или 🌞)
             - Если ID содержит "yes": кнопка согласия (используй ✅)
             - Если ID содержит "no": кнопка отказа (используй ❌)
-            
+
             Не упоминай в тексте сам ID или технические детали. Ответь только текстом для кнопки.
             """
 
@@ -129,13 +129,13 @@ def create_and_save_button(button_id: str, text: str, callback_data: str = None,
                            category: str = "default") -> ButtonModel:
     """
     Создает и сохраняет кнопку в базе данных.
-    
+
     Args:
         button_id: ID кнопки
         text: Текст кнопки
         callback_data: Данные обратного вызова
         category: Категория кнопки
-        
+
     Returns:
         ButtonModel: Созданная модель
     """
@@ -165,10 +165,10 @@ def create_and_save_button(button_id: str, text: str, callback_data: str = None,
 def get_or_generate_text(key: str) -> str:
     """
     Получает текст из базы данных или генерирует его, если он отсутствует.
-    
+
     Args:
         key: Ключ текста
-        
+
     Returns:
         str: Полученный или сгенерированный текст
     """
@@ -197,11 +197,11 @@ def get_or_generate_text(key: str) -> str:
 def get_or_generate_button_text(button_id: str, category: str = "default") -> str:
     """
     Получает текст кнопки из базы данных или генерирует его, если он отсутствует.
-    
+
     Args:
         button_id: ID кнопки
         category: Категория кнопки
-        
+
     Returns:
         str: Полученный или сгенерированный текст кнопки
     """

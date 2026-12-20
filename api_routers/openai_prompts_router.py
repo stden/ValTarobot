@@ -3,13 +3,12 @@ Router for OpenAI prompts API endpoints.
 This module provides API endpoints for managing OpenAI prompts.
 """
 import logging
-from typing import Optional, Dict
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from dynamo_models import OpenAIPromptModel
 from api_routers.auth import verify_api_key
+from dynamo_models import OpenAIPromptModel
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -20,18 +19,18 @@ router = APIRouter(prefix="/api", tags=["OpenAI Prompts"])
 # Models
 class OpenAIPromptCreate(BaseModel):
     prompt_id: str
-    system_prompt: Optional[str] = None
+    system_prompt: str | None = None
     user_prompt_template: str
-    description: Optional[str] = None
+    description: str | None = None
     max_tokens: int = 500
     temperature: float = 0.7
 
 class OpenAIPromptUpdate(BaseModel):
-    system_prompt: Optional[str] = None
-    user_prompt_template: Optional[str] = None
-    description: Optional[str] = None
-    max_tokens: Optional[int] = None
-    temperature: Optional[float] = None
+    system_prompt: str | None = None
+    user_prompt_template: str | None = None
+    description: str | None = None
+    max_tokens: int | None = None
+    temperature: float | None = None
 
 # Endpoints
 @router.get("/openai-prompts")
@@ -43,8 +42,7 @@ async def get_openai_prompts():
         return prompts
     except Exception as e:
         logger.error(f"Ошибка при получении промптов OpenAI: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении промптов: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении промптов: {str(e)}") from e
 @router.get("/openai-prompt/{prompt_id}")
 async def get_openai_prompt(prompt_id: str):
     """Получение промпта OpenAI по ID."""
@@ -54,11 +52,10 @@ async def get_openai_prompt(prompt_id: str):
             raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
         return prompt
     except OpenAIPromptModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
+        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при получении промпта '{prompt_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении промпта: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении промпта: {str(e)}") from e
 @router.post("/openai-prompt", dependencies=[Depends(verify_api_key)])
 async def create_openai_prompt(prompt_data: OpenAIPromptCreate):
     """Создание нового промпта OpenAI."""
@@ -89,8 +86,7 @@ async def create_openai_prompt(prompt_data: OpenAIPromptCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании промпта: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании промпта: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании промпта: {str(e)}") from e
 @router.put("/openai-prompt/{prompt_id}", dependencies=[Depends(verify_api_key)])
 async def update_openai_prompt(prompt_id: str, prompt_data: OpenAIPromptUpdate):
     """Обновление промпта OpenAI."""
@@ -121,11 +117,10 @@ async def update_openai_prompt(prompt_id: str, prompt_data: OpenAIPromptUpdate):
         else:
             raise HTTPException(status_code=500, detail="Ошибка при обновлении промпта")
     except OpenAIPromptModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
+        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при обновлении промпта '{prompt_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении промпта: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении промпта: {str(e)}") from e
 @router.delete("/openai-prompt/{prompt_id}", dependencies=[Depends(verify_api_key)])
 async def delete_openai_prompt(prompt_id: str):
     """Удаление промпта OpenAI."""
@@ -141,7 +136,7 @@ async def delete_openai_prompt(prompt_id: str):
 
         return {"success": True, "message": f"Промпт '{prompt_id}' успешно удален"}
     except OpenAIPromptModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
+        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при удалении промпта '{prompt_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при удалении промпта: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Ошибка при удалении промпта: {str(e)}") from e

@@ -3,13 +3,11 @@ Router for users API endpoints.
 This module provides API endpoints for managing users.
 """
 import logging
-from typing import Optional, List, Dict
 
-from fastapi import APIRouter, HTTPException, Depends, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query
 
-from dynamo_models import UserModel, ReadingModel
-from api_routers.auth import verify_api_key, verify_admin
+from api_routers.auth import verify_admin, verify_api_key
+from dynamo_models import ReadingModel, UserModel
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -35,8 +33,7 @@ async def get_users(limit: int = Query(100, description="Максимально�
         return users
     except Exception as e:
         logger.error(f"Ошибка при получении пользователей: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователей: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователей: {str(e)}") from e
 @router.get("/user/{telegram_id}", dependencies=[Depends(verify_api_key)])
 async def get_user(telegram_id: int):
     """Получение пользователя по Telegram ID."""
@@ -52,11 +49,10 @@ async def get_user(telegram_id: int):
             "can_read_daily": user.can_read_daily
         }
     except UserModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Пользователь с Telegram ID {telegram_id} не найден")
+        raise HTTPException(status_code=404, detail=f"Пользователь с Telegram ID {telegram_id} не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при получении пользователя {telegram_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователя: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователя: {str(e)}") from e
 @router.get("/user/{telegram_id}/readings", dependencies=[Depends(verify_api_key)])
 async def get_user_readings(
         telegram_id: int,
@@ -95,4 +91,4 @@ async def get_user_readings(
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при получении чтений пользователя: {str(e)}"
-        )
+        ) from e

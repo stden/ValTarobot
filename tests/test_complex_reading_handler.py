@@ -2,9 +2,9 @@
 Тесты для модуля обработки комплексных раскладов Таро (complex_reading_handler.py).
 """
 import unittest
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
-from telegram import Update, User, Message, CallbackQuery
+from telegram import CallbackQuery, Message, Update, User
 from telegram._chat import Chat
 from telegram.ext import ContextTypes
 

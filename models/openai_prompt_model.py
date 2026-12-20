@@ -4,11 +4,17 @@ OpenAI prompt model for DynamoDB.
 This module contains the OpenAIPromptModel class for OpenAI prompts.
 """
 from datetime import datetime
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 from models.base import (
-    Model, UnicodeAttribute, NumberAttribute, UTCDateTimeAttribute,
-    logger, REGION, DYNAMODB_HOST, TABLE_PREFIX
+    DYNAMODB_HOST,
+    REGION,
+    TABLE_PREFIX,
+    Model,
+    NumberAttribute,
+    UnicodeAttribute,
+    UTCDateTimeAttribute,
+    logger,
 )
 
 
@@ -31,7 +37,7 @@ class OpenAIPromptModel(Model):
     updated_at = UTCDateTimeAttribute(default=datetime.now)
 
     @classmethod
-    def get_prompt(cls, prompt_id: str) -> Optional[Dict[str, Any]]:
+    def get_prompt(cls, prompt_id: str) -> dict[str, Any] | None:
         """Получить промпт по ID."""
         try:
             prompt = cls.get(prompt_id)
@@ -50,7 +56,7 @@ class OpenAIPromptModel(Model):
             return None
 
     @classmethod
-    def get_all_prompts(cls) -> List[Dict[str, Any]]:
+    def get_all_prompts(cls) -> list[dict[str, Any]]:
         """Получить все промпты."""
         try:
             all_prompts = []

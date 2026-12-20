@@ -6,7 +6,6 @@ This service handles all operations related to database initialization and manag
 - Populating default data
 """
 import logging
-from typing import Tuple
 
 from config import get_db_config
 
@@ -84,7 +83,7 @@ def populate_default_data() -> bool:
         logger.error(f"Error populating default data: {e}")
         return False
 
-def initialize_database() -> Tuple[bool, int, bool]:
+def initialize_database() -> tuple[bool, int, bool]:
     """
     Initialize the database, create tables, and populate default data.
 

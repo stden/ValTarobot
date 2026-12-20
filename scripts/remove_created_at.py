@@ -32,7 +32,7 @@ def get_dynamodb_table():
 
     # Validate credentials by a lightweight call
     try:
-        table.table_status  # triggers a DescribeTable under the hood
+        _ = table.table_status  # triggers a DescribeTable under the hood
     except ClientError as e:
         code = e.response.get('Error', {}).get('Code', '')
         if code in ('UnrecognizedClientException', 'InvalidClientTokenId'):
@@ -41,7 +41,7 @@ def get_dynamodb_table():
                 "AWS credentials are invalid or expired. "
                 "Please verify AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, "
                 "or set AWS_PROFILE, and remove AWS_SESSION_TOKEN if not using temporary tokens."
-            )
+            ) from e
         else:
             raise
     return table

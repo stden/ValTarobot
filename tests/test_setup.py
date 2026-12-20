@@ -3,9 +3,9 @@ Setup для тестирования без AWS зависимостей.
 Должен быть импортирован перед любыми AWS-зависимыми модулями.
 """
 
+import logging
 import os
 import sys
-import logging
 
 # Настраиваем логирование
 logging.basicConfig(
@@ -34,19 +34,19 @@ if tests_dir not in sys.path:
 def list_local_images(directory):
     """
     Функция для получения списка изображений в директории.
-    
+
     Args:
         directory (str): Путь к директории с изображениями
-        
+
     Returns:
         list: Список путей к изображениям
     """
     image_extensions = ('.jpg', '.jpeg', '.png', '.gif', '.bmp')
     if not os.path.exists(directory):
         return []
-        
+
     return [
         os.path.join(directory, f) for f in os.listdir(directory)
-        if os.path.isfile(os.path.join(directory, f)) and 
+        if os.path.isfile(os.path.join(directory, f)) and
         f.lower().endswith(image_extensions)
     ]

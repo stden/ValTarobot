@@ -59,7 +59,11 @@ async fn main() -> Result<()> {
         // Обработка текстовых сообщений для onboarding (ввод имени)
         .branch(
             dptree::filter(|msg: Message, state: BotState| {
-                msg.text().is_some() && matches!(state, BotState::Onboarding(bot::states::OnboardingState::AskingName))
+                msg.text().is_some()
+                    && matches!(
+                        state,
+                        BotState::Onboarding(bot::states::OnboardingState::AskingName)
+                    )
             })
             .endpoint(start::receive_name),
         )
@@ -71,7 +75,10 @@ async fn main() -> Result<()> {
         .enter_dialogue::<CallbackQuery, InMemStorage<BotState>, BotState>()
         .branch(
             dptree::filter(|state: BotState| {
-                matches!(state, BotState::Onboarding(bot::states::OnboardingState::AskingGender { .. }))
+                matches!(
+                    state,
+                    BotState::Onboarding(bot::states::OnboardingState::AskingGender { .. })
+                )
             })
             .endpoint(start::receive_gender_callback),
         )
@@ -89,25 +96,37 @@ async fn main() -> Result<()> {
         )
         .branch(
             dptree::filter(|q: CallbackQuery| {
-                q.data.as_ref().map(|d| d == "layout_single").unwrap_or(false)
+                q.data
+                    .as_ref()
+                    .map(|d| d == "layout_single")
+                    .unwrap_or(false)
             })
             .endpoint(layouts::single_card_layout),
         )
         .branch(
             dptree::filter(|q: CallbackQuery| {
-                q.data.as_ref().map(|d| d == "layout_three").unwrap_or(false)
+                q.data
+                    .as_ref()
+                    .map(|d| d == "layout_three")
+                    .unwrap_or(false)
             })
             .endpoint(layouts::three_card_layout),
         )
         .branch(
             dptree::filter(|q: CallbackQuery| {
-                q.data.as_ref().map(|d| d == "layout_celtic").unwrap_or(false)
+                q.data
+                    .as_ref()
+                    .map(|d| d == "layout_celtic")
+                    .unwrap_or(false)
             })
             .endpoint(layouts::celtic_cross_layout),
         )
         .branch(
             dptree::filter(|q: CallbackQuery| {
-                q.data.as_ref().map(|d| d == "back_to_menu").unwrap_or(false)
+                q.data
+                    .as_ref()
+                    .map(|d| d == "back_to_menu")
+                    .unwrap_or(false)
             })
             .endpoint(additional::back_to_menu_callback),
         );
@@ -121,11 +140,7 @@ async fn main() -> Result<()> {
     let config = Arc::new(config);
 
     Dispatcher::builder(bot, handler)
-        .dependencies(dptree::deps![
-            storage,
-            db_pool,
-            config
-        ])
+        .dependencies(dptree::deps![storage, db_pool, config])
         .default_handler(|upd| async move {
             tracing::debug!("Unhandled: {:?}", upd);
         })
@@ -164,14 +179,17 @@ async fn handle_command(
     tracing::info!("Command: {:?}", std::mem::discriminant(&cmd));
 
     match cmd {
-        Command::Start => start::start_command(bot, msg, dialogue, pool, config.mini_app_url.clone()).await,
+        Command::Start => {
+            start::start_command(bot, msg, dialogue, pool, config.mini_app_url.clone()).await
+        }
         Command::Help => additional::help_command(bot, msg, dialogue, pool).await,
         Command::History => additional::history_command(bot, msg, dialogue, pool).await,
         Command::Daily => {
             use teloxide::types::{InlineKeyboardButton, InlineKeyboardMarkup};
-            let kb = InlineKeyboardMarkup::new(vec![
-                vec![InlineKeyboardButton::callback("🎴 Получить карту дня", "daily")],
-            ]);
+            let kb = InlineKeyboardMarkup::new(vec![vec![InlineKeyboardButton::callback(
+                "🎴 Получить карту дня",
+                "daily",
+            )]]);
             bot.send_message(msg.chat.id, "Нажмите кнопку:")
                 .reply_markup(ReplyMarkup::InlineKeyboard(kb))
                 .await?;
@@ -180,9 +198,18 @@ async fn handle_command(
         Command::Complex => {
             use teloxide::types::{InlineKeyboardButton, InlineKeyboardMarkup};
             let kb = InlineKeyboardMarkup::new(vec![
-                vec![InlineKeyboardButton::callback("🎴 Одна карта", "layout_single")],
-                vec![InlineKeyboardButton::callback("🎴🎴🎴 Три карты", "layout_three")],
-                vec![InlineKeyboardButton::callback("✨ Кельтский крест", "layout_celtic")],
+                vec![InlineKeyboardButton::callback(
+                    "🎴 Одна карта",
+                    "layout_single",
+                )],
+                vec![InlineKeyboardButton::callback(
+                    "🎴🎴🎴 Три карты",
+                    "layout_three",
+                )],
+                vec![InlineKeyboardButton::callback(
+                    "✨ Кельтский крест",
+                    "layout_celtic",
+                )],
             ]);
             bot.send_message(msg.chat.id, "Выберите расклад:")
                 .reply_markup(ReplyMarkup::InlineKeyboard(kb))
@@ -198,7 +225,8 @@ async fn handle_fallback_message(
     dialogue: start::MyDialogue,
     _pool: Arc<sqlx::PgPool>,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    bot.send_message(msg.chat.id, "Используйте /start или /help").await?;
+    bot.send_message(msg.chat.id, "Используйте /start или /help")
+        .await?;
     let _ = dialogue.update(BotState::Idle).await;
     Ok(())
 }

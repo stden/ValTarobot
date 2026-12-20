@@ -4,7 +4,9 @@
 Этот скрипт используется для запуска через workflow.
 """
 import os
+
 import uvicorn
+
 
 def main():
     """Запускает FastAPI через uvicorn."""

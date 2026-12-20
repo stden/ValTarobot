@@ -25,20 +25,20 @@ def test_safe_edit_no_change():
     context = mock.MagicMock()
     context.bot = mock.MagicMock()
     query = mock.MagicMock()
-    
+
     # Устанавливаем текст сообщения
     query.message.text = "Исходное сообщение"
-    
+
     # Вызываем функцию с тем же текстом
     result = safe_edit_message_text(
         query=query,
         context=context,
         text="Исходное сообщение"
     )
-    
+
     # Проверяем, что функция вернула False (сообщение не изменилось)
-    assert result == False
-    
+    assert result is False
+
     # Проверяем, что edit_message_text не вызывался
     context.bot.edit_message_text.assert_not_called()
 
@@ -51,20 +51,20 @@ def test_safe_edit_with_change():
     context = mock.MagicMock()
     context.bot = mock.MagicMock()
     query = mock.MagicMock()
-    
+
     # Устанавливаем текст сообщения
     query.message.text = "Исходное сообщение"
-    
+
     # Вызываем функцию с новым текстом
     result = safe_edit_message_text(
         query=query,
         context=context,
         text="Новое сообщение"
     )
-    
+
     # Проверяем, что функция вернула True (сообщение изменилось)
-    assert result == True
-    
+    assert result is True
+
     # Проверяем, что edit_message_text вызывался с правильными параметрами
     context.bot.edit_message_text.assert_called_once()
     args, kwargs = context.bot.edit_message_text.call_args
@@ -81,23 +81,23 @@ def test_safe_edit_badrequest_error():
     context = mock.MagicMock()
     context.bot = mock.MagicMock()
     query = mock.MagicMock()
-    
+
     # Устанавливаем текст сообщения
     query.message.text = "Исходное сообщение"
-    
+
     # Настраиваем edit_message_text, чтобы он вызывал исключение
     context.bot.edit_message_text.side_effect = BadRequest("Message is not modified")
-    
+
     # Вызываем функцию с новым текстом
     result = safe_edit_message_text(
         query=query,
         context=context,
         text="Новое сообщение"
     )
-    
+
     # Проверяем, что функция вернула False (ошибка обработана)
-    assert result == False
-    
+    assert result is False
+
     # Проверяем, что edit_message_text вызывался
     context.bot.edit_message_text.assert_called_once()
 
@@ -110,13 +110,13 @@ def test_safe_edit_other_error():
     context = mock.MagicMock()
     context.bot = mock.MagicMock()
     query = mock.MagicMock()
-    
+
     # Устанавливаем текст сообщения
     query.message.text = "Исходное сообщение"
-    
+
     # Настраиваем edit_message_text, чтобы он вызывал другое исключение
     context.bot.edit_message_text.side_effect = Exception("Другая ошибка")
-    
+
     # Вызываем функцию с новым текстом и проверяем, что исключение пробрасывается
     with pytest.raises(Exception) as excinfo:
         safe_edit_message_text(
@@ -124,7 +124,7 @@ def test_safe_edit_other_error():
             context=context,
             text="Новое сообщение"
         )
-    
+
     # Проверяем, что это правильное исключение
     assert "Другая ошибка" in str(excinfo.value)
 

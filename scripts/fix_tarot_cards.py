@@ -20,7 +20,7 @@ except ImportError as e:
 def get_tarot_cards_data():
     """
     Возвращает данные карт Таро для загрузки в базу данных.
-    
+
     Returns:
         list: Список словарей с данными карт
     """
@@ -181,12 +181,12 @@ def get_tarot_cards_data():
             "reversed_meaning": "Незавершенность, спешка, отсутствие закрытия."
         }
     ]
-    
+
     # Расширяем каждую карту дополнительной информацией
     for card in major_arcana:
         card["image_url"] = f"https://example.com/tarot/cards/{card['id']}.jpg"
         card["created_at"] = datetime.now().isoformat()
-    
+
     return major_arcana
 
 def fix_cards():
@@ -194,11 +194,11 @@ def fix_cards():
     Загружает карты Таро в базу данных.
     """
     logger.info("Начало загрузки карт Таро в базу данных")
-    
+
     # Получаем данные карт
     cards_data = get_tarot_cards_data()
     logger.info(f"Подготовлено {len(cards_data)} карт для загрузки")
-    
+
     # Проверяем, существует ли таблица CardModel
     if not CardModel.exists():
         logger.info("Таблица CardModel не существует, создаем...")
@@ -208,14 +208,14 @@ def fix_cards():
         except Exception as e:
             logger.error(f"Ошибка при создании таблицы CardModel: {e}")
             return False
-    
+
     # Проверяем, есть ли уже карты в таблице
     try:
         card_exists = False
         for _ in CardModel.scan(limit=1):
             card_exists = True
             break
-        
+
         if card_exists:
             logger.info("В таблице уже есть карты Таро, удаляем их перед загрузкой новых...")
             try:
@@ -227,7 +227,7 @@ def fix_cards():
                 logger.error(f"Ошибка при удалении существующих карт: {e}")
     except Exception as e:
         logger.error(f"Ошибка при проверке существующих карт: {e}")
-    
+
     # Загружаем карты в базу данных
     success_count = 0
     for card_data in cards_data:
@@ -246,7 +246,7 @@ def fix_cards():
             logger.info(f"Загружена карта: {card_data['name']} (ID: {card_data['id']})")
         except Exception as e:
             logger.error(f"Ошибка при загрузке карты {card_data['name']}: {e}")
-    
+
     logger.info(f"Загрузка карт Таро завершена. Загружено {success_count} из {len(cards_data)} карт")
     return success_count > 0
 

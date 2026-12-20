@@ -105,7 +105,7 @@ def add_missing_texts():
             error_count += 1
 
     # Выводим итоговую статистику
-    logger.info(f"Добавление текстов завершено. Результаты:")
+    logger.info("Добавление текстов завершено. Результаты:")
     logger.info(f"  - Добавлено новых текстов: {added_count}")
     logger.info(f"  - Пропущено (уже существуют): {skipped_count}")
     logger.info(f"  - Ошибки при добавлении: {error_count}")

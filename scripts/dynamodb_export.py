@@ -64,7 +64,7 @@ def create_dynamodb_client() -> boto3.client:
                 "AWS credentials are invalid or expired. "
                 "Please verify AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, "
                 "or set AWS_PROFILE for a valid profile, and remove AWS_SESSION_TOKEN if not using temp tokens."
-            )
+            ) from e
         raise
 
 
@@ -92,7 +92,7 @@ def export_table_to_json(table_name: str, output_file: str):
             raise RuntimeError(
                 "Failed to scan DynamoDB table due to invalid or expired credentials. "
                 "Please re-authenticate AWS credentials."
-            )
+            ) from e
         raise
 
 

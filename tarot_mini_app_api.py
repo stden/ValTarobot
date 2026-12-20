@@ -4,9 +4,9 @@ API для Telegram Mini App Tarot Bot.
 Этот модуль предоставляет API-маршруты для взаимодействия с мини-приложением Telegram.
 """
 import logging
-from typing import Optional, List, Dict, Any
+from typing import Any
 
-from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -15,9 +15,10 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Импортируем модели и утилиты
-from dynamo_models import UserModel, ReadingModel
-from dynamo_tarot_data import get_random_card, get_user_reading_history
 import dynamo_tarot_data as tarot_data
+from dynamo_models import ReadingModel, UserModel
+from dynamo_tarot_data import get_random_card, get_user_reading_history
+
 
 # Pydantic модели для запросов и ответов
 class TelegramUserRequest(BaseModel):
@@ -29,12 +30,12 @@ class QuestionRequest(BaseModel):
 
 class HistoryRequest(BaseModel):
     telegram_id: int
-    limit: Optional[int] = 10
+    limit: int | None = 10
 
 class ProfileUpdateRequest(BaseModel):
     telegram_id: int
-    display_name: Optional[str] = None
-    gender: Optional[str] = None
+    display_name: str | None = None
+    gender: str | None = None
 
 class CardResponse(BaseModel):
     id: int
@@ -42,33 +43,33 @@ class CardResponse(BaseModel):
     description: str
     upright_meaning: str
     reversed_meaning: str
-    image_url: Optional[str] = None
+    image_url: str | None = None
     is_reversed: bool
-    position: Optional[str] = None
+    position: str | None = None
 
 class DailyCardResponse(BaseModel):
-    card: Dict[str, Any]
+    card: dict[str, Any]
     is_reversed: bool
     interpretation: str
-    reading_id: Optional[str] = None
+    reading_id: str | None = None
 
 class ReadingResponse(BaseModel):
-    cards: List[Dict[str, Any]]
+    cards: list[dict[str, Any]]
     interpretation: str
-    reading_id: Optional[str] = None
+    reading_id: str | None = None
 
 class UserProfileResponse(BaseModel):
     telegram_id: int
-    username: Optional[str] = None
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
-    display_name: Optional[str] = None
-    gender: Optional[str] = None
-    created_at: Optional[str] = None
+    username: str | None = None
+    first_name: str | None = None
+    last_name: str | None = None
+    display_name: str | None = None
+    gender: str | None = None
+    created_at: str | None = None
     onboarding_completed: bool = False
 
 class HistoryResponse(BaseModel):
-    readings: List[Dict[str, Any]]
+    readings: list[dict[str, Any]]
 
 # Создаем APIRouter для API мини-приложения
 mini_app_api = APIRouter(prefix="/api", tags=["Mini App"])
@@ -131,7 +132,7 @@ async def get_daily_card(user_request: TelegramUserRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Внутренняя ошибка сервера: {str(e)}"
-        )
+        ) from e
 
 # Маршрут для расклада из трех карт
 @mini_app_api.post('/tarot/three-card', response_model=ReadingResponse)
@@ -179,7 +180,7 @@ async def get_three_card_spread(question_request: QuestionRequest):
             )
 
         # Создаем интерпретацию
-        interpretation = f"Расклад из трех карт:\n\n"
+        interpretation = "Расклад из трех карт:\n\n"
 
         for i, card in enumerate(cards):
             meaning = card['reversed_meaning'] if card['is_reversed'] else card['upright_meaning']
@@ -213,7 +214,7 @@ async def get_three_card_spread(question_request: QuestionRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Внутренняя ошибка сервера: {str(e)}"
-        )
+        ) from e
 
 # Маршрут для расклада "Кельтский крест"
 @mini_app_api.post('/tarot/celtic-cross', response_model=ReadingResponse)
@@ -239,7 +240,7 @@ async def get_celtic_cross(question_request: QuestionRequest):
         # Получаем карты для расклада
         cards = []
         positions = [
-            'current', 'cross', 'below', 'behind', 'crown', 
+            'current', 'cross', 'below', 'behind', 'crown',
             'ahead', 'self', 'environ', 'hopes', 'outcome'
         ]
 
@@ -266,7 +267,7 @@ async def get_celtic_cross(question_request: QuestionRequest):
         # Создаем интерпретацию
         position_names = [
             'Текущая ситуация', 'Препятствие', 'Основание', 'Прошлое',
-            'Возможное будущее', 'Ближайшее будущее', 'Вы сами', 
+            'Возможное будущее', 'Ближайшее будущее', 'Вы сами',
             'Внешние влияния', 'Надежды и страхи', 'Итог'
         ]
 
@@ -303,7 +304,7 @@ async def get_celtic_cross(question_request: QuestionRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Внутренняя ошибка сервера: {str(e)}"
-        )
+        ) from e
 
 # Маршрут для получения профиля пользователя
 @mini_app_api.post('/user/profile', response_model=UserProfileResponse)
@@ -342,7 +343,7 @@ async def get_user_profile(user_request: TelegramUserRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Внутренняя ошибка сервера: {str(e)}"
-        )
+        ) from e
 
 # Маршрут для обновления профиля пользователя
 @mini_app_api.post('/user/update-profile', response_model=UserProfileResponse)
@@ -365,7 +366,7 @@ async def update_user_profile(profile_update: ProfileUpdateRequest):
             raise HTTPException(
                 status_code=404,
                 detail="Пользователь не найден"
-            )
+            ) from None
 
         # Обновляем данные
         if display_name is not None:
@@ -399,7 +400,7 @@ async def update_user_profile(profile_update: ProfileUpdateRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Внутренняя ошибка сервера: {str(e)}"
-        )
+        ) from e
 
 # Маршрут для получения истории раскладов
 @mini_app_api.post('/tarot/history', response_model=HistoryResponse)
@@ -426,4 +427,4 @@ async def get_history(history_request: HistoryRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Внутренняя ошибка сервера: {str(e)}"
-        )
+        ) from e

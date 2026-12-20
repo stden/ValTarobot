@@ -6,7 +6,7 @@ Mock для init_tables_pynamodb.py, используемый для тести�
 def create_tables():
     """
     Мок-функция для создания таблиц DynamoDB с использованием PynamoDB.
-    
+
     Returns:
         list: Список созданных таблиц
     """
@@ -24,7 +24,7 @@ def create_tables():
 def load_initial_data():
     """
     Мок-функция для загрузки начальных данных в таблицы DynamoDB.
-    
+
     Returns:
         dict: Статистика загруженных данных
     """

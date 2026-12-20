@@ -1,6 +1,6 @@
 import logging
 import random
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -179,15 +179,14 @@ def check_daily_reading(session: Session, user):
             return True, None
 
         # Используем UTC для сравнения дат
-        from datetime import timezone
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         # Обеспечиваем, что last_reading имеет timezone информацию
         last_reading_time = daily.last_reading
         if last_reading_time.tzinfo is None:
             # Если в базе хранится naive datetime, делаем его aware с UTC
-            last_reading_time = last_reading_time.replace(tzinfo=timezone.utc)
+            last_reading_time = last_reading_time.replace(tzinfo=UTC)
 
         time_since_last = now - last_reading_time
         logger.debug(f"Time since last daily reading: {time_since_last.total_seconds() / 3600:.2f} hours")
@@ -212,12 +211,11 @@ def update_daily_reading(session: Session, user):
         user: User object
     """
     try:
-        from datetime import timezone
 
         # Import DailyReading inside function to avoid circular dependencies
         from models import DailyReading
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         daily = session.query(DailyReading).filter_by(user_id=user.id).first()
 

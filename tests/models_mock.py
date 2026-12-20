@@ -2,34 +2,33 @@
 Мок-модели для тестирования.
 Предоставляет заглушки для всех моделей данных, используемых в приложении.
 """
-from unittest.mock import MagicMock
 
 # Базовый класс для всех моделей
 class BaseMock:
     def __init__(self, **kwargs):
         for key, value in kwargs.items():
             setattr(self, key, value)
-    
+
     def save(self):
         return self
-    
+
     @classmethod
     def get(cls, *args, **kwargs):
         return cls()
-    
+
     @classmethod
     def query(cls, *args, **kwargs):
         mock_items = [cls() for _ in range(3)]
         return mock_items
-    
+
     @classmethod
     def scan(cls, *args, **kwargs):
         mock_items = [cls() for _ in range(5)]
         return mock_items
-    
+
     def update(self, *args, **kwargs):
         return self
-    
+
     def delete(self, *args, **kwargs):
         return self
 

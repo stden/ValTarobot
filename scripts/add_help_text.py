@@ -49,7 +49,7 @@ def add_help_text():
             logger.error(f"Ошибка при обработке текста справки: {e}")
 
         logger.info("Текст справки успешно обновлен")
-        
+
     except Exception as e:
         logger.error(f"Ошибка при добавлении текста справки: {e}")
 

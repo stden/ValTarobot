@@ -149,7 +149,7 @@ TABLES = [
 def get_dynamodb_client():
     """
     Создает и возвращает клиент DynamoDB.
-    
+
     Returns:
         boto3.client: Клиент DynamoDB
     """
@@ -160,7 +160,7 @@ def get_dynamodb_client():
 def get_dynamodb_resource():
     """
     Создает и возвращает ресурс DynamoDB.
-    
+
     Returns:
         boto3.resource: Ресурс DynamoDB
     """
@@ -171,7 +171,7 @@ def get_dynamodb_resource():
 def create_tables():
     """
     Создает таблицы DynamoDB, если они не существуют.
-    
+
     Returns:
         list: Список созданных таблиц
     """
@@ -211,7 +211,7 @@ def create_tables():
 def load_tarot_cards():
     """
     Загружает карты Таро в таблицу TarotCards.
-    
+
     Returns:
         int: Количество загруженных карт
     """
@@ -504,7 +504,7 @@ def load_tarot_cards():
 def load_bot_texts():
     """
     Загружает тексты бота в таблицу BotTexts.
-    
+
     Returns:
         int: Количество загруженных текстов
     """
@@ -583,7 +583,7 @@ def load_bot_texts():
 def load_buttons():
     """
     Загружает тексты кнопок в таблицу Buttons.
-    
+
     Returns:
         int: Количество загруженных кнопок
     """
@@ -644,7 +644,7 @@ def load_buttons():
 def load_openai_prompts():
     """
     Загружает промпты OpenAI в таблицу OpenAIPrompts.
-    
+
     Returns:
         int: Количество загруженных промптов
     """
@@ -892,7 +892,7 @@ def load_openai_prompts():
 def load_test_users():
     """
     Загружает тестовых пользователей в таблицу Users.
-    
+
     Returns:
         int: Количество загруженных пользователей
     """
@@ -961,7 +961,7 @@ def load_test_users():
 def load_test_readings():
     """
     Загружает тестовые чтения в таблицу Readings.
-    
+
     Returns:
         int: Количество загруженных чтений
     """
@@ -1053,7 +1053,7 @@ def load_test_readings():
 def load_test_payments():
     """
     Загружает тестовые платежи в таблицу Payments.
-    
+
     Returns:
         int: Количество загруженных платежей
     """

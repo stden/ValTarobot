@@ -17,9 +17,9 @@ pub async fn help_command(
     bot: Bot,
     msg: Message,
     _dialogue: MyDialogue,
-    pool: Arc<PgPool>,
+    _pool: Arc<PgPool>,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let telegram_id = msg.from().map(|u| u.id.0 as i64).unwrap_or(0);
+    let telegram_id = msg.from.as_ref().map(|u| u.id.0 as i64).unwrap_or(0);
 
     tracing::info!("Help command from user {}", telegram_id);
 
@@ -54,7 +54,7 @@ pub async fn history_command(
     _dialogue: MyDialogue,
     pool: Arc<PgPool>,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let telegram_id = msg.from().map(|u| u.id.0 as i64).unwrap_or(0);
+    let telegram_id = msg.from.as_ref().map(|u| u.id.0 as i64).unwrap_or(0);
 
     tracing::info!("History command from user {}", telegram_id);
 
@@ -83,7 +83,9 @@ pub async fn history_command(
         let date_str = reading.timestamp.format("%d\\.%m\\.%Y %H:%M").to_string();
 
         // Get cards for this reading
-        let (_reading, cards) = reading_service.get_reading_with_cards(&reading.reading_id).await?;
+        let (_reading, cards) = reading_service
+            .get_reading_with_cards(&reading.reading_id)
+            .await?;
 
         let cards_count = cards.len();
 

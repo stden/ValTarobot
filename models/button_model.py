@@ -4,11 +4,17 @@
 Этот модуль содержит класс ButtonModel для кнопок Telegram бота.
 """
 from datetime import datetime
-from typing import List, Dict, Any, Optional
+from typing import Any, Optional
 
 from models.base import (
-    Model, UnicodeAttribute, BooleanAttribute, UTCDateTimeAttribute,
-    logger, REGION, DYNAMODB_HOST, TABLE_PREFIX
+    DYNAMODB_HOST,
+    REGION,
+    TABLE_PREFIX,
+    BooleanAttribute,
+    Model,
+    UnicodeAttribute,
+    UTCDateTimeAttribute,
+    logger,
 )
 
 
@@ -72,7 +78,7 @@ class ButtonModel(Model):
             return f"Ошибка: {button_id}"
 
     @classmethod
-    def get_buttons_by_category(cls, category: str, only_visible: bool = False) -> List['ButtonModel']:
+    def get_buttons_by_category(cls, category: str, only_visible: bool = False) -> list['ButtonModel']:
         """
         Получить все кнопки из указанной категории.
 
@@ -94,7 +100,7 @@ class ButtonModel(Model):
             return []
 
     @classmethod
-    def _button_to_dict(cls, button: 'ButtonModel') -> Dict[str, Any]:
+    def _button_to_dict(cls, button: 'ButtonModel') -> dict[str, Any]:
         """
         Преобразовать модель кнопки в словарь.
 
@@ -114,7 +120,7 @@ class ButtonModel(Model):
         }
 
     @classmethod
-    def get_visible_buttons(cls) -> List[Dict[str, Any]]:
+    def get_visible_buttons(cls) -> list[dict[str, Any]]:
         """
         Получить только видимые кнопки.
 
@@ -131,7 +137,7 @@ class ButtonModel(Model):
             return []
 
     @classmethod
-    def get_all_buttons(cls) -> List[Dict[str, Any]]:
+    def get_all_buttons(cls) -> list[dict[str, Any]]:
         """
         Получить все кнопки.
 

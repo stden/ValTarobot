@@ -3,7 +3,10 @@ use crate::database::{self, DbPool};
 use anyhow::Result;
 use rand::seq::IndexedRandom;
 use teloxide::{
-    dispatching::{dialogue::{self, InMemStorage}, UpdateHandler},
+    dispatching::{
+        dialogue::{self, InMemStorage},
+        UpdateHandler,
+    },
     prelude::*,
     types::{InlineKeyboardButton, InlineKeyboardMarkup, MaybeInaccessibleMessage},
     utils::command::BotCommands,
@@ -116,8 +119,7 @@ fn schema() -> UpdateHandler<Box<dyn std::error::Error + Send + Sync + 'static>>
         .branch(command_handler)
         .branch(case![State::AwaitingQuestion { layout_type }].endpoint(process_question));
 
-    let callback_query_handler =
-        Update::filter_callback_query().endpoint(handle_callback);
+    let callback_query_handler = Update::filter_callback_query().endpoint(handle_callback);
 
     dialogue::enter::<Update, InMemStorage<State>, State, _>()
         .branch(message_handler)
@@ -144,27 +146,34 @@ async fn command_start(bot: Bot, msg: Message, pool: DbPool) -> HandlerResult {
         }
         bot.send_message(msg.chat.id, text).await?;
     } else {
-        bot.send_message(msg.chat.id, "Ошибка: команда /start должна быть отправлена от пользователя.").await?;
+        bot.send_message(
+            msg.chat.id,
+            "Ошибка: команда /start должна быть отправлена от пользователя.",
+        )
+        .await?;
     }
     Ok(())
 }
 
 async fn command_help(bot: Bot, msg: Message, pool: DbPool) -> HandlerResult {
-    let text = database::get_text(&pool, "help")
-        .await?
-        .unwrap_or_else(|| {
-            "Доступные команды:\n\
+    let text = database::get_text(&pool, "help").await?.unwrap_or_else(|| {
+        "Доступные команды:\n\
              /start - Начать работу\n\
              /daily - Карта дня\n\
              /history - История раскладов\n\
              /complex - Комплексный расклад"
-                .to_string()
-        });
+            .to_string()
+    });
     bot.send_message(msg.chat.id, text).await?;
     Ok(())
 }
 
-async fn command_daily(bot: Bot, msg: Message, pool: DbPool, _dialogue: BotDialogue) -> HandlerResult {
+async fn command_daily(
+    bot: Bot,
+    msg: Message,
+    pool: DbPool,
+    _dialogue: BotDialogue,
+) -> HandlerResult {
     if let Some(user) = msg.from.as_ref() {
         // Get or create user
         let db_user = database::get_or_create_user(
@@ -194,17 +203,33 @@ async fn command_daily(bot: Bot, msg: Message, pool: DbPool, _dialogue: BotDialo
             let is_reversed = rand::random::<bool>();
 
             // Create reading
-            let reading = database::create_reading(&pool, db_user.id, "daily".to_string(), None).await?;
-            database::add_card_to_reading(&pool, reading.id, card.id, Some("daily".to_string()), is_reversed).await?;
+            let reading =
+                database::create_reading(&pool, db_user.id, "daily".to_string(), None).await?;
+            database::add_card_to_reading(
+                &pool,
+                reading.id,
+                card.id,
+                Some("daily".to_string()),
+                is_reversed,
+            )
+            .await?;
             database::update_daily_reading(&pool, db_user.id).await?;
 
             let meaning = if is_reversed {
-                card.reversed_meaning.as_deref().unwrap_or("Перевернутое значение не указано")
+                card.reversed_meaning
+                    .as_deref()
+                    .unwrap_or("Перевернутое значение не указано")
             } else {
-                card.upright_meaning.as_deref().unwrap_or("Прямое значение не указано")
+                card.upright_meaning
+                    .as_deref()
+                    .unwrap_or("Прямое значение не указано")
             };
 
-            let orientation = if is_reversed { "перевернутая" } else { "прямая" };
+            let orientation = if is_reversed {
+                "перевернутая"
+            } else {
+                "прямая"
+            };
             let text = format!(
                 "🔮 Карта дня: {} ({})\n\n{}",
                 card.name, orientation, meaning
@@ -212,10 +237,15 @@ async fn command_daily(bot: Bot, msg: Message, pool: DbPool, _dialogue: BotDialo
 
             bot.send_message(msg.chat.id, text).await?;
         } else {
-            bot.send_message(msg.chat.id, "Ошибка: нет доступных карт.").await?;
+            bot.send_message(msg.chat.id, "Ошибка: нет доступных карт.")
+                .await?;
         }
     } else {
-        bot.send_message(msg.chat.id, "Ошибка: команда /daily должна быть отправлена от пользователя.").await?;
+        bot.send_message(
+            msg.chat.id,
+            "Ошибка: команда /daily должна быть отправлена от пользователя.",
+        )
+        .await?;
     }
     Ok(())
 }
@@ -236,7 +266,8 @@ async fn command_history(bot: Bot, msg: Message, pool: DbPool) -> HandlerResult 
         let readings = database::get_user_readings(&pool, db_user.id, 10).await?;
 
         if readings.is_empty() {
-            bot.send_message(msg.chat.id, "У вас пока нет раскладов.").await?;
+            bot.send_message(msg.chat.id, "У вас пока нет раскладов.")
+                .await?;
             return Ok(());
         }
 
@@ -251,15 +282,25 @@ async fn command_history(bot: Bot, msg: Message, pool: DbPool) -> HandlerResult 
 
         bot.send_message(msg.chat.id, text).await?;
     } else {
-        bot.send_message(msg.chat.id, "Ошибка: команда /history должна быть отправлена от пользователя.").await?;
+        bot.send_message(
+            msg.chat.id,
+            "Ошибка: команда /history должна быть отправлена от пользователя.",
+        )
+        .await?;
     }
     Ok(())
 }
 
 async fn command_complex(bot: Bot, msg: Message, _dialogue: BotDialogue) -> HandlerResult {
     let keyboard = InlineKeyboardMarkup::new(vec![
-        vec![InlineKeyboardButton::callback("Расклад на три карты", "layout_three")],
-        vec![InlineKeyboardButton::callback("Кельтский крест", "layout_celtic")],
+        vec![InlineKeyboardButton::callback(
+            "Расклад на три карты",
+            "layout_three",
+        )],
+        vec![InlineKeyboardButton::callback(
+            "Кельтский крест",
+            "layout_celtic",
+        )],
         vec![InlineKeyboardButton::callback("Отмена", "cancel")],
     ]);
 
@@ -269,7 +310,12 @@ async fn command_complex(bot: Bot, msg: Message, _dialogue: BotDialogue) -> Hand
     Ok(())
 }
 
-async fn handle_callback(bot: Bot, q: CallbackQuery, _pool: DbPool, dialogue: BotDialogue) -> HandlerResult {
+async fn handle_callback(
+    bot: Bot,
+    q: CallbackQuery,
+    _pool: DbPool,
+    dialogue: BotDialogue,
+) -> HandlerResult {
     if let Some(data) = &q.data {
         match data.as_str() {
             "layout_three" => {
@@ -278,7 +324,7 @@ async fn handle_callback(bot: Bot, q: CallbackQuery, _pool: DbPool, dialogue: Bo
                         layout_type: Layout::ThreeCard.code().to_string(),
                     })
                     .await?;
-                
+
                 if let Some(MaybeInaccessibleMessage::Regular(msg)) = q.message {
                     bot.edit_message_text(msg.chat.id, msg.id, "Задайте ваш вопрос для расклада:")
                         .await?;
@@ -290,7 +336,7 @@ async fn handle_callback(bot: Bot, q: CallbackQuery, _pool: DbPool, dialogue: Bo
                         layout_type: Layout::CelticCross.code().to_string(),
                     })
                     .await?;
-                
+
                 if let Some(MaybeInaccessibleMessage::Regular(msg)) = q.message {
                     bot.edit_message_text(msg.chat.id, msg.id, "Задайте ваш вопрос для расклада:")
                         .await?;
@@ -299,7 +345,8 @@ async fn handle_callback(bot: Bot, q: CallbackQuery, _pool: DbPool, dialogue: Bo
             "cancel" => {
                 dialogue.reset().await?;
                 if let Some(MaybeInaccessibleMessage::Regular(msg)) = q.message {
-                    bot.edit_message_text(msg.chat.id, msg.id, "Отменено.").await?;
+                    bot.edit_message_text(msg.chat.id, msg.id, "Отменено.")
+                        .await?;
                 }
             }
             _ => {}
@@ -364,12 +411,20 @@ async fn process_question(
             .await?;
 
             let meaning = if is_reversed {
-                card.reversed_meaning.as_deref().unwrap_or("Перевернутое значение не указано")
+                card.reversed_meaning
+                    .as_deref()
+                    .unwrap_or("Перевернутое значение не указано")
             } else {
-                card.upright_meaning.as_deref().unwrap_or("Прямое значение не указано")
+                card.upright_meaning
+                    .as_deref()
+                    .unwrap_or("Прямое значение не указано")
             };
 
-            let orientation = if is_reversed { "перевернутая" } else { "прямая" };
+            let orientation = if is_reversed {
+                "перевернутая"
+            } else {
+                "прямая"
+            };
             response.push_str(&format!(
                 "{}: {} ({})\n{}\n\n",
                 position.unwrap_or_else(|| "Позиция".to_string()),
@@ -382,7 +437,11 @@ async fn process_question(
         bot.send_message(msg.chat.id, response).await?;
         dialogue.reset().await?;
     } else {
-        bot.send_message(msg.chat.id, "Ошибка: расклад можно получить только от пользователя.").await?;
+        bot.send_message(
+            msg.chat.id,
+            "Ошибка: расклад можно получить только от пользователя.",
+        )
+        .await?;
     }
     Ok(())
 }

@@ -10,12 +10,8 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use tower_http::{
-    cors::CorsLayer,
-    services::ServeDir,
-    trace::TraceLayer,
-};
 use tera::Tera;
+use tower_http::{cors::CorsLayer, services::ServeDir, trace::TraceLayer};
 
 pub struct AppState {
     pub pool: DbPool,
@@ -28,7 +24,7 @@ pub fn create_app(pool: DbPool, config: Config) -> Router {
     templates
         .load_from_glob("templates/**/*.html")
         .expect("Failed to load templates");
-    
+
     let state = Arc::new(AppState {
         pool,
         config,
@@ -71,15 +67,18 @@ async fn health_check() -> impl IntoResponse {
 
 // Admin panel
 async fn admin_index(State(_state): State<Arc<AppState>>) -> impl IntoResponse {
-    Html(std::fs::read_to_string("templates/index.html").unwrap_or_else(|_| {
-        "<html><body><h1>ValTarobot Admin Panel</h1></body></html>".to_string()
-    }))
+    Html(
+        std::fs::read_to_string("templates/index.html").unwrap_or_else(|_| {
+            "<html><body><h1>ValTarobot Admin Panel</h1></body></html>".to_string()
+        }),
+    )
 }
 
 async fn admin_panel(State(_state): State<Arc<AppState>>) -> impl IntoResponse {
-    Html(std::fs::read_to_string("admin-panel/index.html").unwrap_or_else(|_| {
-        "<html><body><h1>Admin Panel</h1></body></html>".to_string()
-    }))
+    Html(
+        std::fs::read_to_string("admin-panel/index.html")
+            .unwrap_or_else(|_| "<html><body><h1>Admin Panel</h1></body></html>".to_string()),
+    )
 }
 
 // Cards API
@@ -116,7 +115,7 @@ async fn get_users(
     Query(params): Query<PaginationParams>,
 ) -> Result<Json<Vec<User>>, ApiError> {
     let users = sqlx::query_as::<_, User>(
-        "SELECT * FROM users ORDER BY created_at DESC LIMIT $1 OFFSET $2"
+        "SELECT * FROM users ORDER BY created_at DESC LIMIT $1 OFFSET $2",
     )
     .bind(params.limit)
     .bind(params.offset)
@@ -143,7 +142,7 @@ async fn get_readings(
     Query(params): Query<PaginationParams>,
 ) -> Result<Json<Vec<Reading>>, ApiError> {
     let readings = sqlx::query_as::<_, Reading>(
-        "SELECT * FROM readings ORDER BY timestamp DESC LIMIT $1 OFFSET $2"
+        "SELECT * FROM readings ORDER BY timestamp DESC LIMIT $1 OFFSET $2",
     )
     .bind(params.limit)
     .bind(params.offset)
@@ -157,7 +156,7 @@ async fn get_reading(
     Path(id): Path<String>,
 ) -> Result<Json<ReadingWithCards>, ApiError> {
     let reading_id = uuid::Uuid::parse_str(&id).map_err(|_| ApiError::BadRequest)?;
-    
+
     let reading = sqlx::query_as::<_, Reading>("SELECT * FROM readings WHERE id = $1")
         .bind(reading_id)
         .fetch_optional(&state.pool)
@@ -165,7 +164,7 @@ async fn get_reading(
         .ok_or(ApiError::NotFound)?;
 
     let cards = sqlx::query_as::<_, ReadingCard>(
-        "SELECT * FROM reading_cards WHERE reading_id = $1 ORDER BY id"
+        "SELECT * FROM reading_cards WHERE reading_id = $1 ORDER BY id",
     )
     .bind(reading_id)
     .fetch_all(&state.pool)
@@ -181,9 +180,7 @@ struct ReadingWithCards {
 }
 
 // Bot texts API
-async fn get_bot_texts(
-    State(state): State<Arc<AppState>>,
-) -> Result<Json<Vec<BotText>>, ApiError> {
+async fn get_bot_texts(State(state): State<Arc<AppState>>) -> Result<Json<Vec<BotText>>, ApiError> {
     let texts = database::get_all_bot_texts(&state.pool).await?;
     Ok(Json(texts))
 }
@@ -203,9 +200,7 @@ async fn update_bot_text(
 }
 
 // Buttons API
-async fn get_buttons(
-    State(state): State<Arc<AppState>>,
-) -> Result<Json<Vec<Button>>, ApiError> {
+async fn get_buttons(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Button>>, ApiError> {
     let buttons = database::get_all_buttons(&state.pool).await?;
     Ok(Json(buttons))
 }
@@ -220,9 +215,7 @@ struct Statistics {
     readings_this_month: i64,
 }
 
-async fn get_statistics(
-    State(state): State<Arc<AppState>>,
-) -> Result<Json<Statistics>, ApiError> {
+async fn get_statistics(State(state): State<Arc<AppState>>) -> Result<Json<Statistics>, ApiError> {
     let total_users: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM users")
         .fetch_one(&state.pool)
         .await?;
@@ -231,20 +224,19 @@ async fn get_statistics(
         .fetch_one(&state.pool)
         .await?;
 
-    let readings_today: (i64,) = sqlx::query_as(
-        "SELECT COUNT(*) FROM readings WHERE timestamp >= CURRENT_DATE"
-    )
-    .fetch_one(&state.pool)
-    .await?;
+    let readings_today: (i64,) =
+        sqlx::query_as("SELECT COUNT(*) FROM readings WHERE timestamp >= CURRENT_DATE")
+            .fetch_one(&state.pool)
+            .await?;
 
     let readings_this_week: (i64,) = sqlx::query_as(
-        "SELECT COUNT(*) FROM readings WHERE timestamp >= CURRENT_DATE - INTERVAL '7 days'"
+        "SELECT COUNT(*) FROM readings WHERE timestamp >= CURRENT_DATE - INTERVAL '7 days'",
     )
     .fetch_one(&state.pool)
     .await?;
 
     let readings_this_month: (i64,) = sqlx::query_as(
-        "SELECT COUNT(*) FROM readings WHERE timestamp >= CURRENT_DATE - INTERVAL '30 days'"
+        "SELECT COUNT(*) FROM readings WHERE timestamp >= CURRENT_DATE - INTERVAL '30 days'",
     )
     .fetch_one(&state.pool)
     .await?;

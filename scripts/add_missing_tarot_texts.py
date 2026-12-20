@@ -7,6 +7,7 @@ Script to add missing text entries for the Celtic Cross layout and card formats.
 """
 
 import logging
+
 from lambda_package.dynamo_models import BotTextModel
 
 # Configure logging
@@ -19,10 +20,10 @@ MISSING_TEXTS = {
     "celtic_cross_header": "✝️ *Кельтский крест*\nГлубокий расклад, раскрывающий разные аспекты вашей ситуации:",
     "celtic_cross_note": "Внимательно изучите значения карт в каждой позиции:",
     "celtic_cross_footer": "🔮 Этот расклад даёт полную картину вашей ситуации. Обратите внимание на взаимосвязи между картами.",
-    
+
     # Card format texts
     "card_position_format": "📍 *{position}*: {name} ({orientation})\n",
-    
+
     # Card orientation texts
     "upright": "⬆️ Прямое положение",
     "reversed": "🔄 Перевёрнутое положение",
@@ -33,7 +34,7 @@ def add_texts():
     added = 0
     updated = 0
     errors = 0
-    
+
     # Get existing keys
     existing_keys = set()
     try:
@@ -43,7 +44,7 @@ def add_texts():
     except Exception as e:
         logger.error(f"Error getting existing texts: {e}")
         return
-    
+
     # Add missing texts
     for key, value in MISSING_TEXTS.items():
         try:
@@ -67,7 +68,7 @@ def add_texts():
         except Exception as e:
             errors += 1
             logger.error(f"Error processing text {key}: {e}")
-    
+
     logger.info(f"Results: added {added}, updated {updated}, errors {errors}")
 
 if __name__ == "__main__":

@@ -1,15 +1,13 @@
 """
 Модуль для работы с текстами бота, хранящимися в DynamoDB.
-Все тексты бота хранятся в DynamoDB и могут быть изменены через 
+Все тексты бота хранятся в DynamoDB и могут быть изменены через
 административный интерфейс.
 """
 import json
 import os
-from typing import Dict
-
-from logging_config import logger
 
 from dynamo_models import BotTextModel, init_dynamodb
+from logging_config import logger
 
 
 def load_default_texts():
@@ -44,7 +42,7 @@ def load_default_texts():
 
     # Загружаем тексты из файла
     try:
-        with open(default_texts_path, "r", encoding="utf-8") as f:
+        with open(default_texts_path, encoding="utf-8") as f:
             texts = json.load(f)
         logger.info(f"Загружены тексты по умолчанию из файла: {default_texts_path}")
         return texts
@@ -111,7 +109,7 @@ def get_text(key: str, **kwargs) -> str:
         return f"Text error: {key}"
 
 
-def get_all_texts() -> Dict[str, str]:
+def get_all_texts() -> dict[str, str]:
     """
     Получает все тексты из DynamoDB.
 

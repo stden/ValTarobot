@@ -3,19 +3,17 @@ Router for Tarot cards API endpoints.
 This module provides API endpoints for managing Tarot cards.
 """
 import logging
-from typing import Optional, Dict, Any
-
-from fastapi import APIRouter, HTTPException, Depends, File, UploadFile, Form
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 from io import BytesIO
 
-from dynamo_models import CardModel
-from dynamo_tarot_data import get_card_by_id, get_random_card
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
+
 from api_routers.auth import verify_api_key
-from s3_utils import upload_fileobj, ensure_bucket_exists, check_s3_connection
-from config import USE_S3_FOR_IMAGES, S3_BUCKET_NAME
+from config import S3_BUCKET_NAME, USE_S3_FOR_IMAGES
+from dynamo_models import CardModel
+from dynamo_tarot_data import get_random_card
 from logging_utils import log_tg
+from s3_utils import check_s3_connection, ensure_bucket_exists, upload_fileobj
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -30,7 +28,7 @@ class CardCreate(BaseModel):
     description: str
     upright_meaning: str
     reversed_meaning: str
-    image_url: Optional[str] = None
+    image_url: str | None = None
 
 # Endpoints
 @router.get("/cards")
@@ -51,8 +49,7 @@ async def get_all_cards():
         return cards
     except Exception as e:
         logger.error(f"Ошибка при получении карт: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении карт: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении карт: {str(e)}") from e
 @router.get("/card/random")
 async def get_random_tarot_card():
     """Получение случайной карты Таро."""
@@ -73,11 +70,10 @@ async def get_card(card_key: str):
             "image_url": card.image_url
         }
     except CardModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена")
+        raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена") from None
     except Exception as e:
         logger.error(f"Ошибка при получении карты {card_key}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении карты: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении карты: {str(e)}") from e
 @router.post("/card", dependencies=[Depends(verify_api_key)])
 async def create_card(card_data: CardCreate):
     """Создание новой карты Таро."""
@@ -113,8 +109,7 @@ async def create_card(card_data: CardCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании карты: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании карты: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании карты: {str(e)}") from e
 @router.put("/card/{card_key}", dependencies=[Depends(verify_api_key)])
 async def update_card(card_key: str, card_data: CardCreate):
     """Обновление карты Таро."""
@@ -123,8 +118,7 @@ async def update_card(card_key: str, card_data: CardCreate):
         try:
             card = CardModel.get(card_key)
         except CardModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена")
-
+            raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена") from None
         # Обновляем поля карты
         card.name = card_data.name
         card.description = card_data.description
@@ -138,8 +132,7 @@ async def update_card(card_key: str, card_data: CardCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при обновлении карты {card_key}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении карты: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении карты: {str(e)}") from e
 @router.delete("/card/{card_key}", dependencies=[Depends(verify_api_key)])
 async def delete_card(card_key: str):
     """Удаление карты Таро."""
@@ -148,8 +141,7 @@ async def delete_card(card_key: str):
         try:
             card = CardModel.get(card_key)
         except CardModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена")
-
+            raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена") from None
         # Удаляем карту
         card.delete()
 
@@ -158,10 +150,9 @@ async def delete_card(card_key: str):
         raise
     except Exception as e:
         logger.error(f"Ошибка при удалении карты {card_key}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при удалении карты: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при удалении карты: {str(e)}") from e
 @router.post("/upload-card-image", dependencies=[Depends(verify_api_key)])
-async def upload_card_image(file: UploadFile = File(...), card_key: Optional[str] = Form(None)):
+async def upload_card_image(file: UploadFile = File(...), card_key: str | None = Form(None)):
     """
     Загрузка изображения карты в S3.
 
@@ -243,4 +234,4 @@ async def upload_card_image(file: UploadFile = File(...), card_key: Optional[str
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при загрузке изображения: {str(e)}"
-        )
+        ) from e

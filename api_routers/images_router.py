@@ -3,15 +3,13 @@ Router for images API endpoints.
 This module provides API endpoints for managing images.
 """
 import logging
-from typing import Optional, Dict, Any
 from io import BytesIO
 
-from fastapi import APIRouter, HTTPException, Depends, File, UploadFile, Form, Query
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 
-from s3_utils import upload_fileobj, ensure_bucket_exists, check_s3_connection, list_images
-from config import USE_S3_FOR_IMAGES, S3_BUCKET_NAME
 from api_routers.auth import verify_api_key
+from config import S3_BUCKET_NAME, USE_S3_FOR_IMAGES
+from s3_utils import check_s3_connection, ensure_bucket_exists, list_images, upload_fileobj
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -21,7 +19,7 @@ router = APIRouter(prefix="/api", tags=["Images"])
 
 # Endpoints
 @router.post("/upload-image", dependencies=[Depends(verify_api_key)])
-async def upload_image(file: UploadFile = File(...), folder: Optional[str] = Form("images")):
+async def upload_image(file: UploadFile = File(...), folder: str | None = Form("images")):
     """
     Загрузка изображения в S3.
 
@@ -64,7 +62,6 @@ async def upload_image(file: UploadFile = File(...), folder: Optional[str] = For
 
         # Получаем расширение файла
         filename = file.filename
-        extension = filename.split('.')[-1] if '.' in filename else 'jpg'
 
         # Создаем уникальное имя файла
         import uuid
@@ -92,7 +89,7 @@ async def upload_image(file: UploadFile = File(...), folder: Optional[str] = For
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при загрузке изображения: {str(e)}"
-        )
+        ) from e
 
 @router.get("/images", dependencies=[Depends(verify_api_key)])
 async def get_images(prefix: str = Query("images/", description="Префикс для фильтрации изображений")):
@@ -128,4 +125,4 @@ async def get_images(prefix: str = Query("images/", description="Префикс 
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при получении списка изображений: {str(e)}"
-        )
+        ) from e

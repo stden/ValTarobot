@@ -4,16 +4,14 @@
 """
 
 import logging
-import random
-from datetime import datetime, timedelta
-from typing import Optional, Dict, List, Tuple, Any, Union, Callable
+from datetime import UTC, datetime, timedelta
 
-from aiogram import Bot, Dispatcher, F, Router
-from aiogram.types import Message, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+from aiogram import Dispatcher, F, Router
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.exceptions import TelegramBadRequest
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 
 from services.storage_service import get_text
 
@@ -25,16 +23,22 @@ def get_button_text(button_id: str, check_visibility: bool = True) -> str:
 
 
 from dynamo_tarot_data import get_daily_card, get_random_card, get_user_reading_history
+from services.card_service import get_card_by_id
+from services.reading_service import create_reading
+from services.storage_service import (
+    get_user,
+)
 
 # Используем сервисы вместо прямых вызовов к базе данных
 from services.storage_service import (
     register_user as register_user_storage,
-    get_user,
-    save_user_message as save_user_msg,
+)
+from services.storage_service import (
     save_bot_message as save_bot_msg,
 )
-from services.reading_service import create_reading
-from services.card_service import get_card_by_id
+from services.storage_service import (
+    save_user_message as save_user_msg,
+)
 
 
 # Обёртки для сохранения сообщений с правильными параметрами
@@ -81,9 +85,10 @@ def complete_onboarding(telegram_id: int, display_name: str, gender: str) -> boo
         bool: True if successful, False otherwise
     """
     try:
+        from datetime import datetime
+
         from db_postgresql import db_manager
         from models.postgresql_models import User
-        from datetime import datetime
 
         with db_manager.get_session() as session:
             user = session.query(User).filter_by(telegram_id=telegram_id).first()
@@ -241,7 +246,7 @@ async def start_command(message: Message, state: FSMContext):
 
     t7 = time.time()
     bot_response_text = f"{greeting_text}\n\n{choose_option}"
-    sent_message = await message.reply(bot_response_text, reply_markup=reply_markup)
+    await message.reply(bot_response_text, reply_markup=reply_markup)
     logger.info(f"[TIMING] message.reply: {(time.time() - t7)*1000:.2f}ms")
 
     # Сохраняем ответ бота в БД
@@ -286,7 +291,7 @@ async def daily_command(message: Message):
     save_user_message(telegram_id=user.id, chat_id=message.chat.id, message_text=message.text, message_type="command")
 
     # Используем сервис карт для получения ежедневной карты
-    from services.card_service import get_daily_card, check_daily_card_availability
+    from services.card_service import check_daily_card_availability, get_daily_card
 
     # Проверяем доступность карты дня
     can_get_card, time_until = check_daily_card_availability(user.id)
@@ -425,14 +430,13 @@ async def daily_button_handler(query: CallbackQuery):
             last_reading_date = user_data["last_reading_date"]
 
             # Используем timezone для корректной работы с датами
-            from datetime import timezone
 
             # Вычисляем время до следующего гадания, приводя обе даты к UTC
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             if last_reading_date.tzinfo is None:
                 # Если у последней даты чтения нет информации о часовом поясе,
                 # предполагаем что она в UTC и добавляем эту информацию
-                last_reading_date = last_reading_date.replace(tzinfo=timezone.utc)
+                last_reading_date = last_reading_date.replace(tzinfo=UTC)
 
             next_available = last_reading_date + timedelta(days=1)
             time_remaining = next_available - now
@@ -775,7 +779,6 @@ async def history_command(message: Message):
 @router.message(ConversationStates.asking_name)
 async def process_name(message: Message, state: FSMContext):
     """Обработка ввода имени пользователя."""
-    user = message.from_user
     name = message.text.strip()
 
     # Проверяем, что это не команда

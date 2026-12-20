@@ -5,11 +5,12 @@
 
 import logging
 import os
+
 import boto3
 from botocore.exceptions import ClientError
 
 # Настройка логирования
-logging.basicConfig(level=logging.INFO, 
+logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -19,28 +20,28 @@ TABLE_PREFIX = "TarotBot_"
 def get_dynamodb_client():
     """Получение клиента DynamoDB."""
     region = os.environ.get('AWS_REGION', 'us-east-1')
-    
+
     # Для локальной разработки используем эндпоинт localhost:8000
     endpoint_url = os.environ.get('DYNAMODB_ENDPOINT', None)
-    
-    return boto3.client('dynamodb', 
+
+    return boto3.client('dynamodb',
                        region_name=region,
                        endpoint_url=endpoint_url)
 
 def get_dynamodb_resource():
     """Получение ресурса DynamoDB."""
     region = os.environ.get('AWS_REGION', 'us-east-1')
-    
+
     # Для локальной разработки используем эндпоинт localhost:8000
     endpoint_url = os.environ.get('DYNAMODB_ENDPOINT', None)
-    
-    return boto3.resource('dynamodb', 
+
+    return boto3.resource('dynamodb',
                          region_name=region,
                          endpoint_url=endpoint_url)
 
 def add_complex_command_texts():
     """Добавление текстов для комплексного расклада напрямую через boto3."""
-    
+
     # Тексты для комплексного расклада
     complex_texts = {
         "cmd_complex": {
@@ -75,17 +76,17 @@ def add_complex_command_texts():
             "description": "Текст при отмене комплексного расклада"
         }
     }
-    
+
     # Получаем доступ к таблице
     dynamodb = get_dynamodb_resource()
     table = dynamodb.Table(f"{TABLE_PREFIX}BotTexts")
-    
+
     # Добавляем или обновляем записи
     for key, data in complex_texts.items():
         try:
             # Проверяем, существует ли запись
             response = table.get_item(Key={'key': key})
-            
+
             if 'Item' in response:
                 # Обновляем существующую запись
                 table.update_item(
@@ -109,7 +110,7 @@ def add_complex_command_texts():
                     'description': data['description']
                 })
                 logger.info(f"Создана новая запись с ключом '{key}'")
-                
+
         except ClientError as e:
             logger.error(f"Ошибка при работе с записью '{key}': {e}")
 

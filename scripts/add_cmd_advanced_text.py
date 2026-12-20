@@ -2,6 +2,7 @@
 Скрипт для добавления текста для команды /advanced.
 """
 import logging
+
 from dynamo_models import BotTextModel, init_dynamodb
 
 # Настройка логирования
@@ -13,11 +14,11 @@ def add_advanced_command_text():
     try:
         # Инициализируем DynamoDB
         init_dynamodb()
-        
+
         # Текст для команды /advanced
         cmd_advanced_text = """🌟 *Продвинутые расклады Таро* 🌟
 
-Привет! Я могу сделать для тебя особенные, глубокие расклады карт Таро. 
+Привет! Я могу сделать для тебя особенные, глубокие расклады карт Таро.
 Выбери один из доступных вариантов:
 
 1️⃣ *Расклад на три карты* - классический расклад "Прошлое-Настоящее-Будущее"
@@ -26,7 +27,7 @@ def add_advanced_command_text():
 
 ✨ Эти расклады требуют особой концентрации, поэтому сформулируй свой вопрос максимально четко!
 """
-        
+
         # Проверяем, существует ли уже такой текст
         try:
             existing_text = BotTextModel.get('cmd_advanced')
@@ -42,7 +43,7 @@ def add_advanced_command_text():
                 description='Текст для команды /advanced (продвинутые расклады)'
             ).save()
             logger.info("Текст для команды /advanced успешно добавлен")
-            
+
         return True
     except Exception as e:
         logger.error(f"Ошибка при добавлении текста для команды /advanced: {e}")

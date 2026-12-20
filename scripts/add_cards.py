@@ -41,7 +41,7 @@ def get_dynamodb_table():
             "AWS credentials are invalid or expired. "
             "Please verify AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_SESSION_TOKEN, "
             "or set AWS_PROFILE if using named profile."
-        )
+        ) from e
     return table
 
 
@@ -49,7 +49,7 @@ def load_cards(file_path):
     """
     Loads list of card data from a JSON file.
     """
-    with open(file_path, 'r', encoding='utf-8') as f:
+    with open(file_path, encoding='utf-8') as f:
         data = json.load(f)
     if not isinstance(data, list):
         raise ValueError('Input JSON must be an array of card objects')
@@ -98,7 +98,7 @@ def get_next_id(table, id_field='id'):
             else:
                 try:
                     num = int(val)
-                except:
+                except (ValueError, TypeError):
                     continue
             if num > max_id:
                 max_id = num

@@ -43,7 +43,7 @@ class SimpleResponse:
     def __init__(self, status_code, json_data):
         self.status_code = status_code
         self._json_data = json_data
-    
+
     def json(self):
         return self._json_data
 
@@ -61,13 +61,13 @@ def client():
                 return SimpleResponse(404, {"detail": "Текст не найден"})
             else:
                 return SimpleResponse(200, {"success": True})
-        
+
         def put(self, url, json=None, **kwargs):
             if "nonexistent_key" in url:
                 return SimpleResponse(404, {"detail": "Текст не найден"})
             else:
                 return SimpleResponse(200, {"success": True})
-    
+
     return MockClient()
 
 

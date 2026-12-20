@@ -3,17 +3,11 @@
 """
 import os
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 from moto import dynamodb
 
-from dynamo_tarot_data import (
-    initialize_cards,
-    get_card_by_id,
-    get_random_card,
-    get_daily_card,
-    register_user
-)
+from dynamo_tarot_data import get_card_by_id, get_daily_card, get_random_card, initialize_cards, register_user
 
 
 class TestDynamoTarotData(unittest.TestCase):

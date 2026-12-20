@@ -4,8 +4,8 @@ Legacy интерфейсы для обратной совместимости.
 но при этом использует DynamoDB под капотом.
 """
 
-from contextlib import contextmanager
 import logging
+from contextlib import contextmanager
 
 # Настройка логирования
 logger = logging.getLogger(__name__)
@@ -24,31 +24,31 @@ class DummySession:
     """Заглушка сессии для совместимости с тестами."""
     def add(self, obj):
         pass
-    
+
     def delete(self, obj):
         pass
-    
+
     def query(self, *args, **kwargs):
         return self
-    
+
     def filter(self, *args, **kwargs):
         return self
-    
+
     def filter_by(self, **kwargs):
         return self
-    
+
     def first(self):
         return None
-    
+
     def all(self):
         return []
-    
+
     def commit(self):
         pass
-    
+
     def rollback(self):
         pass
-    
+
     def close(self):
         pass
 

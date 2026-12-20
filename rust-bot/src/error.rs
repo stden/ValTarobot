@@ -29,6 +29,7 @@ pub enum BotError {
     TextNotFound(String),
 
     #[error("Daily card not available: {0}")]
+    #[allow(dead_code)]
     DailyCardUnavailable(String),
 
     #[error("Internal error: {0}")]

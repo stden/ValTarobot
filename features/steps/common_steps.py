@@ -1,7 +1,7 @@
 """Common step definitions for ValTarobot BDD tests (lightweight stubs)."""
 from datetime import datetime, timedelta
 
-from behave import given, when, then, step
+from behave import given, step, then, when
 
 
 def _ensure_state(context):

@@ -4,9 +4,10 @@
 Использует локальную версию DynamoDB, которая должна быть запущена отдельно.
 """
 
+import logging
 import os
 import sys
-import logging
+
 import boto3
 from botocore.exceptions import ClientError
 
@@ -59,7 +60,7 @@ def create_table(dynamodb, table_name, key_schema, attribute_definitions):
         bool: True если таблица создана успешно, False в противном случае
     """
     try:
-        table = dynamodb.create_table(
+        dynamodb.create_table(
             TableName=table_name,
             KeySchema=key_schema,
             AttributeDefinitions=attribute_definitions,

@@ -3,6 +3,7 @@ import os
 import boto3
 import openai
 from botocore.exceptions import ClientError
+
 from logging_config import logger
 
 SOURCE_BUCKET = os.getenv('SOURCE_BUCKET', 'valtarobot')

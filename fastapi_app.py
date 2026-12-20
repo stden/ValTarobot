@@ -5,32 +5,32 @@ import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from io import BytesIO
-from typing import Optional, List, Dict
 
-from fastapi import FastAPI, Request, HTTPException, Depends, Query, status, File, UploadFile, Form
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from fastapi.security import HTTPBasic, HTTPBasicCredentials, APIKeyHeader
+from fastapi.security import APIKeyHeader, HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from config import USE_S3_FOR_IMAGES, S3_BUCKET_NAME
+from config import S3_BUCKET_NAME, USE_S3_FOR_IMAGES
+
 # Используем DynamoDB модули
 from db import DynamoDBManager
-from dynamo_bot_texts import get_all_texts, update_text, create_text
-from dynamo_buttons import get_all_buttons, update_button, create_button
-from dynamo_models import (BotTextModel, OpenAIPromptModel,
-                           CardModel, UserModel, ReadingModel, ButtonModel)
-from dynamo_tarot_data import get_random_card, get_daily_card
+from dynamo_bot_texts import create_text, get_all_texts, update_text
+from dynamo_buttons import create_button, get_all_buttons, update_button
+from dynamo_models import BotTextModel, ButtonModel, CardModel, OpenAIPromptModel, ReadingModel, UserModel
+from dynamo_tarot_data import get_daily_card, get_random_card
 from logging_config import logger
 from logging_utils import log_tg
-from s3_utils import upload_fileobj, ensure_bucket_exists, check_s3_connection, list_images
+from s3_utils import check_s3_connection, ensure_bucket_exists, list_images, upload_fileobj
 from scripts.analytics_api import router as analytics_router
+
 # Импортируем роутеры для расширенных API
 # from scripts.stripe_payment_api import router as stripe_router
 # Импортируем API для мини-приложения
-from tarot_mini_app_api import mini_app_api, handle_mini_app_error
+from tarot_mini_app_api import handle_mini_app_error, mini_app_api
 
 
 # Создаем функцию контекстного менеджера для lifespan
@@ -65,7 +65,7 @@ mini_app_assets_dir = os.path.join("static", "mini-app", "assets")
 if os.path.exists(mini_app_assets_dir) and os.path.isdir(mini_app_assets_dir):
     logger.info(f"Mini-app assets найдены в {mini_app_assets_dir}")
 else:
-    logger.warning(f"Mini-app assets не найдены. Запустите: cd mini-app && npm run build")
+    logger.warning("Mini-app assets не найдены. Запустите: cd mini-app && npm run build")
 
 # Настраиваем CORS
 app.add_middleware(
@@ -118,24 +118,24 @@ class BotTextUpdate(BaseModel):
 class BotTextCreate(BaseModel):
     key: str
     text: str
-    description: Optional[str] = None
+    description: str | None = None
 
 
 class OpenAIPromptCreate(BaseModel):
     prompt_id: str
-    system_prompt: Optional[str] = None
+    system_prompt: str | None = None
     user_prompt_template: str
-    description: Optional[str] = None
+    description: str | None = None
     max_tokens: int = 500
     temperature: float = 0.7
 
 
 class OpenAIPromptUpdate(BaseModel):
-    system_prompt: Optional[str] = None
-    user_prompt_template: Optional[str] = None
-    description: Optional[str] = None
-    max_tokens: Optional[int] = None
-    temperature: Optional[float] = None
+    system_prompt: str | None = None
+    user_prompt_template: str | None = None
+    description: str | None = None
+    max_tokens: int | None = None
+    temperature: float | None = None
 
 
 class CardCreate(BaseModel):
@@ -144,35 +144,35 @@ class CardCreate(BaseModel):
     description: str
     upright_meaning: str
     reversed_meaning: str
-    image_url: Optional[str] = None
+    image_url: str | None = None
 
 
 class ReadingRequest(BaseModel):
     telegram_id: int
-    question: Optional[str] = None
+    question: str | None = None
     layout_type: str = "single"
 
 
 class StatisticsFilter(BaseModel):
-    start_date: Optional[datetime] = None
-    end_date: Optional[datetime] = None
-    telegram_id: Optional[int] = None
+    start_date: datetime | None = None
+    end_date: datetime | None = None
+    telegram_id: int | None = None
 
 
 class ButtonUpdate(BaseModel):
     text: str
-    url: Optional[str] = None
-    category: Optional[str] = None
-    description: Optional[str] = None
-    is_visible: Optional[bool] = None
+    url: str | None = None
+    category: str | None = None
+    description: str | None = None
+    is_visible: bool | None = None
 
 
 class ButtonCreate(BaseModel):
     button_id: str
     text: str
-    url: Optional[str] = None
+    url: str | None = None
     category: str = "default"
-    description: Optional[str] = None
+    description: str | None = None
     is_visible: bool = True
 
 
@@ -192,7 +192,7 @@ async def mini_app(request: Request):
 
     if os.path.exists(svelte_index_path):
         # Если файл существует, читаем его содержимое и возвращаем
-        with open(svelte_index_path, "r", encoding="utf-8") as f:
+        with open(svelte_index_path, encoding="utf-8") as f:
             content = f.read()
         return HTMLResponse(content=content)
     else:
@@ -296,8 +296,7 @@ async def get_bot_text_by_key(key: str):
             "description": bot_text.description if hasattr(bot_text, 'description') else None
         }
     except BotTextModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Текст с ключом '{key}' не найден")
-
+        raise HTTPException(status_code=404, detail=f"Текст с ключом '{key}' не найден") from None
 
 @app.post("/api/bot-text", tags=["Bot Texts"], dependencies=[Depends(verify_api_key)])
 async def create_bot_text(text_data: BotTextCreate):
@@ -329,8 +328,7 @@ async def create_bot_text(text_data: BotTextCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании текста: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании текста: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании текста: {str(e)}") from e
 
 @app.put("/api/bot-text/key/{key}", tags=["Bot Texts"], dependencies=[Depends(verify_api_key)])
 async def update_bot_text_by_key(key: str, text_update: BotTextUpdate):
@@ -354,8 +352,7 @@ async def delete_bot_text(key: str):
         try:
             text = BotTextModel.get(key)
         except BotTextModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Текст с ключом '{key}' не найден")
-
+            raise HTTPException(status_code=404, detail=f"Текст с ключом '{key}' не найден") from None
         # Удаляем текст
         text.delete()
         return {"success": True, "message": f"Текст '{key}' успешно удален"}
@@ -363,8 +360,7 @@ async def delete_bot_text(key: str):
         raise
     except Exception as e:
         logger.error(f"Ошибка при удалении текста '{key}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при удалении текста: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при удалении текста: {str(e)}") from e
 
 # API эндпоинты для управления промптами OpenAI
 @app.get("/api/openai-prompts", tags=["OpenAI Prompts"])
@@ -376,8 +372,7 @@ async def get_openai_prompts():
         return prompts
     except Exception as e:
         logger.error(f"Ошибка при получении промптов OpenAI: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении промптов: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении промптов: {str(e)}") from e
 
 @app.get("/api/openai-prompt/{prompt_id}", tags=["OpenAI Prompts"])
 async def get_openai_prompt(prompt_id: str):
@@ -388,11 +383,10 @@ async def get_openai_prompt(prompt_id: str):
             raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
         return prompt
     except OpenAIPromptModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
+        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при получении промпта '{prompt_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении промпта: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении промпта: {str(e)}") from e
 
 @app.post("/api/openai-prompt", tags=["OpenAI Prompts"], dependencies=[Depends(verify_api_key)])
 async def create_openai_prompt(prompt_data: OpenAIPromptCreate):
@@ -424,8 +418,7 @@ async def create_openai_prompt(prompt_data: OpenAIPromptCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании промпта: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании промпта: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании промпта: {str(e)}") from e
 
 @app.put("/api/openai-prompt/{prompt_id}", tags=["OpenAI Prompts"], dependencies=[Depends(verify_api_key)])
 async def update_openai_prompt(prompt_id: str, prompt_data: OpenAIPromptUpdate):
@@ -457,11 +450,10 @@ async def update_openai_prompt(prompt_id: str, prompt_data: OpenAIPromptUpdate):
         else:
             raise HTTPException(status_code=500, detail="Ошибка при обновлении промпта")
     except OpenAIPromptModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
+        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при обновлении промпта '{prompt_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении промпта: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении промпта: {str(e)}") from e
 
 @app.delete("/api/openai-prompt/{prompt_id}", tags=["OpenAI Prompts"], dependencies=[Depends(verify_api_key)])
 async def delete_openai_prompt(prompt_id: str):
@@ -478,15 +470,14 @@ async def delete_openai_prompt(prompt_id: str):
 
         return {"success": True, "message": f"Промпт '{prompt_id}' успешно удален"}
     except OpenAIPromptModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден")
+        raise HTTPException(status_code=404, detail=f"Промпт с ID '{prompt_id}' не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при удалении промпта '{prompt_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при удалении промпта: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при удалении промпта: {str(e)}") from e
 
 # API эндпоинты для загрузки и управления изображениями
 @app.post("/api/upload-image", tags=["Images"], dependencies=[Depends(verify_api_key)])
-async def upload_image(file: UploadFile = File(...), folder: Optional[str] = Form("images")):
+async def upload_image(file: UploadFile = File(...), folder: str | None = Form("images")):
     """
     Загрузка изображения в S3.
 
@@ -529,7 +520,6 @@ async def upload_image(file: UploadFile = File(...), folder: Optional[str] = For
 
         # Получаем расширение файла
         filename = file.filename
-        extension = filename.split('.')[-1] if '.' in filename else 'jpg'
 
         # Создаем уникальное имя файла
         import uuid
@@ -557,7 +547,7 @@ async def upload_image(file: UploadFile = File(...), folder: Optional[str] = For
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при загрузке изображения: {str(e)}"
-        )
+        ) from e
 
 
 @app.get("/api/images", tags=["Images"], dependencies=[Depends(verify_api_key)])
@@ -594,12 +584,12 @@ async def get_images(prefix: str = Query("images/", description="Префикс 
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при получении списка изображений: {str(e)}"
-        )
+        ) from e
 
 
 # API эндпоинты для работы с картами Таро
 @app.post("/api/upload-card-image", tags=["Tarot Cards"], dependencies=[Depends(verify_api_key)])
-async def upload_card_image(file: UploadFile = File(...), card_key: Optional[str] = Form(None)):
+async def upload_card_image(file: UploadFile = File(...), card_key: str | None = Form(None)):
     """
     Загрузка изображения карты в S3.
 
@@ -681,7 +671,7 @@ async def upload_card_image(file: UploadFile = File(...), card_key: Optional[str
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при загрузке изображения: {str(e)}"
-        )
+        ) from e
 
 
 @app.get("/api/cards", tags=["Tarot Cards"])
@@ -701,8 +691,7 @@ async def get_all_cards():  # Получение всех карт Таро
         return cards
     except Exception as e:
         logger.error(f"Ошибка при получении карт: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении карт: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении карт: {str(e)}") from e
 
 @app.get("/api/card/{card_key}", tags=["Tarot Cards"])
 async def get_card(card_key: str):
@@ -718,11 +707,10 @@ async def get_card(card_key: str):
             "image_url": card.image_url
         }
     except CardModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена")
+        raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена") from None
     except Exception as e:
         logger.error(f"Ошибка при получении карты {card_key}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении карты: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении карты: {str(e)}") from e
 
 @app.get("/api/card/random", tags=["Tarot Cards"])
 async def get_random_tarot_card():
@@ -766,8 +754,7 @@ async def create_card(card_data: CardCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании карты: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании карты: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании карты: {str(e)}") from e
 
 @app.put("/api/card/{card_key}", tags=["Tarot Cards"], dependencies=[Depends(verify_api_key)])
 async def update_card(card_key: str, card_data: CardCreate):
@@ -777,8 +764,7 @@ async def update_card(card_key: str, card_data: CardCreate):
         try:
             card = CardModel.get(card_key)
         except CardModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена")
-
+            raise HTTPException(status_code=404, detail=f"Карта с ключом {card_key} не найдена") from None
         # Обновляем поля карты
         card.name = card_data.name
         card.description = card_data.description
@@ -792,8 +778,7 @@ async def update_card(card_key: str, card_data: CardCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при обновлении карты {card_key}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении карты: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении карты: {str(e)}") from e
 # API эндпоинты для работы с пользователями
 @app.get("/api/users", tags=["Users"], dependencies=[Depends(verify_admin)])
 async def get_users(limit: int = Query(100, description="Максимальное количество пользователей")):
@@ -812,8 +797,7 @@ async def get_users(limit: int = Query(100, description="Максимально�
         return users
     except Exception as e:
         logger.error(f"Ошибка при получении пользователей: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователей: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователей: {str(e)}") from e
 
 @app.get("/api/user/{telegram_id}", tags=["Users"], dependencies=[Depends(verify_api_key)])
 async def get_user(telegram_id: int):
@@ -830,11 +814,10 @@ async def get_user(telegram_id: int):
             "can_read_daily": user.can_read_daily
         }
     except UserModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Пользователь с Telegram ID {telegram_id} не найден")
+        raise HTTPException(status_code=404, detail=f"Пользователь с Telegram ID {telegram_id} не найден") from None
     except Exception as e:
         logger.error(f"Ошибка при получении пользователя {telegram_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователя: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении пользователя: {str(e)}") from e
 
 # API эндпоинты для работы с чтениями
 @app.get("/api/readings", tags=["Readings"], dependencies=[Depends(verify_admin)])
@@ -862,8 +845,7 @@ async def get_readings(limit: int = Query(100, description="Максимальн
         return readings
     except Exception as e:
         logger.error(f"Ошибка при получении чтений: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтений: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтений: {str(e)}") from e
 
 @app.get("/api/reading/{reading_id}", tags=["Readings"], dependencies=[Depends(verify_api_key)])
 async def get_reading(reading_id: str):
@@ -887,11 +869,10 @@ async def get_reading(reading_id: str):
             "interpretation": reading.interpretation
         }
     except ReadingModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Чтение с ID {reading_id} не найдено")
+        raise HTTPException(status_code=404, detail=f"Чтение с ID {reading_id} не найдено") from None
     except Exception as e:
         logger.error(f"Ошибка при получении чтения {reading_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтения: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении чтения: {str(e)}") from e
 
 @app.get("/api/user/{telegram_id}/readings", tags=["Readings"], dependencies=[Depends(verify_api_key)])
 async def get_user_readings(
@@ -931,7 +912,7 @@ async def get_user_readings(
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при получении чтений пользователя: {str(e)}"
-        )
+        ) from e
 
 
 @app.post("/api/reading", tags=["Readings"], dependencies=[Depends(verify_api_key)])
@@ -980,8 +961,7 @@ async def create_reading(request: ReadingRequest):
         }
     except Exception as e:
         logger.error(f"Ошибка при создании чтения: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании чтения: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании чтения: {str(e)}") from e
 
 @app.post("/api/user/{telegram_id}/daily-card", tags=["Readings"], dependencies=[Depends(verify_api_key)])
 async def request_daily_card(telegram_id: int):
@@ -1060,8 +1040,7 @@ async def get_statistics():
         }
     except Exception as e:
         logger.error(f"Ошибка при получении статистики: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении статистики: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении статистики: {str(e)}") from e
 
 # Эндпоинт здоровья для проверки работоспособности API
 @app.get("/health", tags=["System"])
@@ -1102,8 +1081,7 @@ async def get_buttons():
         return buttons
     except Exception as e:
         logger.error(f"Ошибка при получении кнопок: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}") from e
 
 @app.get("/api/buttons/category/{category}", tags=["Buttons"])
 async def get_buttons_by_category(category: str):
@@ -1123,8 +1101,7 @@ async def get_buttons_by_category(category: str):
         ]
     except Exception as e:
         logger.error(f"Ошибка при получении кнопок категории '{category}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопок: {str(e)}") from e
 
 @app.get("/api/button/{button_id}", tags=["Buttons"])
 async def get_button(button_id: str):
@@ -1140,11 +1117,10 @@ async def get_button(button_id: str):
             "is_visible": button.is_visible
         }
     except ButtonModel.DoesNotExist:
-        raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
+        raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена") from None
     except Exception as e:
         logger.error(f"Ошибка при получении кнопки '{button_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопки: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при получении кнопки: {str(e)}") from e
 
 @app.post("/api/button", tags=["Buttons"], dependencies=[Depends(verify_api_key)])
 async def create_button_api(button_data: ButtonCreate):
@@ -1179,8 +1155,7 @@ async def create_button_api(button_data: ButtonCreate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при создании кнопки: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при создании кнопки: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании кнопки: {str(e)}") from e
 
 @app.put("/api/button/{button_id}", tags=["Buttons"], dependencies=[Depends(verify_api_key)])
 async def update_button_api(button_id: str, button_data: ButtonUpdate):
@@ -1188,10 +1163,9 @@ async def update_button_api(button_id: str, button_data: ButtonUpdate):
     try:
         # Проверяем существование кнопки
         try:
-            existing_button = ButtonModel.get(button_id)
+            ButtonModel.get(button_id)
         except ButtonModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
-
+            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена") from None
         # Собираем словарь обновлений (только непустые поля)
         updates = {"text": button_data.text}
         if button_data.url is not None:
@@ -1214,8 +1188,7 @@ async def update_button_api(button_id: str, button_data: ButtonUpdate):
         raise
     except Exception as e:
         logger.error(f"Ошибка при обновлении кнопки '{button_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении кнопки: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при обновлении кнопки: {str(e)}") from e
 
 @app.delete("/api/button/{button_id}", tags=["Buttons"], dependencies=[Depends(verify_api_key)])
 async def delete_button(button_id: str):
@@ -1225,8 +1198,7 @@ async def delete_button(button_id: str):
         try:
             button = ButtonModel.get(button_id)
         except ButtonModel.DoesNotExist:
-            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена")
-
+            raise HTTPException(status_code=404, detail=f"Кнопка с ID '{button_id}' не найдена") from None
         # Удаляем кнопку
         button.delete()
 
@@ -1235,8 +1207,7 @@ async def delete_button(button_id: str):
         raise
     except Exception as e:
         logger.error(f"Ошибка при удалении кнопки '{button_id}': {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка при удалении кнопки: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"Ошибка при удалении кнопки: {str(e)}") from e
 
 # Подключаем дополнительные API роутеры
 # API для платежей Stripe
