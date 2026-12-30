@@ -1,0 +1,156 @@
+"""
+Unit tests for the message_service module.
+"""
+from unittest.mock import MagicMock, patch
+
+from services.message_service import get_chat_history, get_user_messages, save_bot_message, save_user_message
+
+
+def test_save_user_message():
+    """Test saving a user message."""
+    # Mock the UserMessageModel.save_user_message method
+    with patch('services.message_service.UserMessageModel.save_user_message') as mock_save:
+        # Set up the mock to return a message object
+        message = MagicMock()
+        mock_save.return_value = message
+
+        # Call the function
+        result = save_user_message(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello, world!",
+            message_type="text",
+            additional_data={"key": "value"}
+        )
+
+        # Check that the mock was called with the correct arguments
+        mock_save.assert_called_once_with(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello, world!",
+            message_type="text",
+            additional_data={"key": "value"}
+        )
+
+        # Check the returned value
+        assert result is True
+
+
+def test_save_user_message_error():
+    """Test saving a user message when an error occurs."""
+    # Mock the UserMessageModel.save_user_message method to raise an exception
+    with patch('services.message_service.UserMessageModel.save_user_message') as mock_save:
+        mock_save.side_effect = Exception("Message save error")
+
+        # Call the function
+        result = save_user_message(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello, world!"
+        )
+
+        # Check that the mock was called with the correct arguments
+        mock_save.assert_called_once_with(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello, world!",
+            message_type="text",
+            additional_data=None
+        )
+
+        # Check the returned value
+        assert result is False
+
+
+def test_save_bot_message():
+    """Test saving a bot message."""
+    # Mock the UserMessageModel.save_bot_message method
+    with patch('services.message_service.UserMessageModel.save_bot_message') as mock_save:
+        # Set up the mock to return a message object
+        message = MagicMock()
+        mock_save.return_value = message
+
+        # Call the function
+        result = save_bot_message(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello from bot!",
+            message_type="text",
+            additional_data={"key": "value"}
+        )
+
+        # Check that the mock was called with the correct arguments
+        mock_save.assert_called_once_with(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello from bot!",
+            message_type="text",
+            additional_data={"key": "value"}
+        )
+
+        # Check the returned value
+        assert result is True
+
+
+def test_save_bot_message_error():
+    """Test saving a bot message when an error occurs."""
+    # Mock the UserMessageModel.save_bot_message method to raise an exception
+    with patch('services.message_service.UserMessageModel.save_bot_message') as mock_save:
+        mock_save.side_effect = Exception("Message save error")
+
+        # Call the function
+        result = save_bot_message(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello from bot!"
+        )
+
+        # Check that the mock was called with the correct arguments
+        mock_save.assert_called_once_with(
+            telegram_id=123456789,
+            chat_id=987654321,
+            message_text="Hello from bot!",
+            message_type="text",
+            additional_data=None
+        )
+
+        # Check the returned value
+        assert result is False
+
+
+def test_get_user_messages():
+    """Test getting user messages."""
+    # Since this is a placeholder function that returns an empty list,
+    # we'll just test that it returns an empty list
+    result = get_user_messages(123456789)
+    assert result == []
+
+
+def test_get_user_messages_error():
+    """Test getting user messages when an error occurs."""
+    with patch('services.message_service.logger.error') as mock_logger:
+        # Simulate an exception in the internal helper function
+        with patch('services.message_service._get_user_messages_internal', side_effect=Exception("Test error")):
+            # Call the function which will catch the exception
+            result = get_user_messages(123456789)
+    assert result == []
+    mock_logger.assert_called()
+
+
+def test_get_chat_history():
+    """Test getting chat history."""
+    # Since this is a placeholder function that returns an empty list,
+    # we'll just test that it returns an empty list
+    result = get_chat_history(123456789)
+    assert result == []
+
+
+def test_get_chat_history_error():
+    """Test getting chat history when an error occurs."""
+    with patch('services.message_service.logger.error') as mock_logger:
+        # Simulate an exception in the internal helper function
+        with patch('services.message_service._get_chat_history_internal', side_effect=Exception("Test error")):
+            # Call the function which will catch the exception
+            result = get_chat_history(123456789)
+    assert result == []
+    mock_logger.assert_called()

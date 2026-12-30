@@ -1,0 +1,8 @@
+target/
+.env
+*.log
+.venv/
+**/*.rs.bk
+*.pdb
+.idea/
+.vscode/

@@ -1,0 +1,10 @@
+[build]
+# Override global rustflags
+rustflags = []
+
+[target.x86_64-unknown-linux-gnu]
+rustflags = []
+
+[profile.dev]
+opt-level = 0
+lto = false

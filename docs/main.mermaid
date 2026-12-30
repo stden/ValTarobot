@@ -1,0 +1,29 @@
+graph TD
+    User[Пользователь] --> TelegramBot[Telegram Бот]
+    User --> WebInterface[Веб-интерфейс]
+    User --> MiniApp[Мини-приложение Telegram]
+    TelegramBot --> BotHandlers[Обработчики команд бота]
+    BotHandlers --> DynamoHandlers[Dynamo обработчики]
+    WebInterface --> FastAPI[FastAPI приложение]
+    MiniApp --> FastAPI
+    FastAPI --> APIRouters[API роутеры]
+    APIRouters --> StripeAPI[Stripe API]
+    APIRouters --> AnalyticsAPI[Analytics API]
+    APIRouters --> MiniAppAPI[Mini App API]
+    FastAPI --> DynamoModels[Dynamo модели]
+    DynamoHandlers --> DynamoModels
+    DynamoModels --> DynamoDBManager[DynamoDB Manager]
+    DynamoDBManager --> DynamoDB[(DynamoDB)]
+    FastAPI --> S3Utils[S3 утилиты]
+    S3Utils --> S3[(Amazon S3)]
+    FastAPI --> OpenAI[OpenAI API]
+    DynamoHandlers --> OpenAI
+
+    subgraph "Внешние сервисы"
+        DynamoDB
+        S3
+        OpenAI
+        StripePayment[Stripe Payment]
+    end
+
+    StripeAPI --> StripePayment

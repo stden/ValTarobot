@@ -1,0 +1,58 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: ruff check
+        language: system
+        types: [python]
+      - id: cargo-fmt
+        name: cargo fmt check (valtarobot)
+        entry: cargo fmt --check
+        language: system
+        pass_filenames: false
+        files: ^valtarobot/.*\.rs$
+      - id: cargo-clippy
+        name: cargo clippy (valtarobot)
+        entry: cargo clippy --all-targets -- -D warnings
+        language: system
+        pass_filenames: false
+        files: ^valtarobot/.*\.rs$
+      - id: rust-bot-fmt
+        name: cargo fmt check (rust-bot)
+        entry: bash -c 'cd rust-bot && cargo fmt --check'
+        language: system
+        pass_filenames: false
+        files: ^rust-bot/.*\.rs$
+      - id: rust-bot-clippy
+        name: cargo clippy (rust-bot)
+        entry: bash -c 'cd rust-bot && cargo clippy --bin valtarobot -- -D warnings'
+        language: system
+        pass_filenames: false
+        files: ^rust-bot/.*\.rs$
+      - id: eslint
+        name: eslint
+        entry: eslint
+        language: system
+        types: [javascript]
+        exclude: ^(static/mini-app/|static/admin/|node_modules/)
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck -S warning
+        language: system
+        types: [shell]
+      - id: hadolint
+        name: hadolint
+        entry: hadolint
+        language: system
+        files: (^|/)Dockerfile(\..*)?$
+      - id: yamllint
+        name: yamllint
+        entry: yamllint
+        language: system
+        types: [yaml]
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$

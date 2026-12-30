@@ -1,0 +1,116 @@
+[
+  {
+    "button_id": "refine_questions_button",
+    "callback_data": "refine_questions",
+    "category": "complex_reading",
+    "description": "Кнопка для уточнения вопросов в комплексном раскладе",
+    "is_visible": true,
+    "text": "\uD83D\uDD04 Уточнить вопросы"
+  },
+  {
+    "button_id": "no_button",
+    "callback_data": "no",
+    "category": "confirmation",
+    "description": "Кнопка отказа",
+    "is_visible": true,
+    "text": "❌ Нет, я хочу изменить вопрос"
+  },
+  {
+    "button_id": "custom_button",
+    "callback_data": "custom",
+    "category": "main_menu",
+    "description": "Кнопка для выбора индивидуального расклада",
+    "is_visible": true,
+    "text": "\uD83D\uDD2E Индивидуальный расклад"
+  },
+  {
+    "button_id": "yes_button",
+    "callback_data": "yes",
+    "category": "confirmation",
+    "description": "Кнопка подтверждения",
+    "is_visible": true,
+    "text": "✅ Да, я готов!"
+  },
+  {
+    "button_id": "three_card_button",
+    "callback_data": "three_card_layout",
+    "category": "advanced_layouts",
+    "description": "Кнопка для выбора расклада \"Три карты\"",
+    "is_visible": true,
+    "text": "\uD83D\uDD2E Расклад \"Три карты\""
+  },
+  {
+    "button_id": "celtic_cross_button",
+    "callback_data": "celtic_cross",
+    "category": "reading_type",
+    "description": "Кнопка для выбора расклада Кельтский крест",
+    "is_visible": true,
+    "text": "\uD83D\uDD2E Расклад \"Кельтский крест\""
+  },
+  {
+    "button_id": "button_history",
+    "callback_data": "history",
+    "category": "default",
+    "description": "Просмотр истории раскладов",
+    "is_visible": true,
+    "text": "История \uD83D\uDCDC"
+  },
+  {
+    "button_id": "button_ask_question",
+    "callback_data": "ask",
+    "category": "start",
+    "description": "Кнопка для запроса расклада Таро",
+    "is_visible": true,
+    "text": "\uD83D\uDD2E✨ Задать вопрос ✨\uD83D\uDD2E"
+  },
+  {
+    "button_id": "daily_button",
+    "callback_data": "daily",
+    "category": "main_menu",
+    "description": "Кнопка для получения карты дня",
+    "is_visible": false,
+    "text": "\uD83C\uDF1E Карта дня",
+    "created_at": "2025-04-20T18:09:40.577806+0000",
+    "updated_at": "2025-04-20T19:29:58.913922+0000"
+  },
+  {
+    "button_id": "confirm_questions_button",
+    "callback_data": "confirm_questions",
+    "category": "complex_reading",
+    "description": "Кнопка подтверждения вопросов в комплексном раскладе",
+    "is_visible": true,
+    "text": "✅ Подтвердить вопросы"
+  },
+  {
+    "button_id": "back_button",
+    "callback_data": "back",
+    "category": "navigation",
+    "description": "Кнопка возврата",
+    "is_visible": true,
+    "text": "⬅\uFE0F Назад"
+  },
+  {
+    "button_id": "one_card_button",
+    "callback_data": "one_card",
+    "category": "reading_type",
+    "description": "Кнопка для выбора расклада с одной картой",
+    "is_visible": true,
+    "text": "\uD83C\uDCCF Одна карта"
+  },
+  {
+    "button_id": "three_cards_button",
+    "callback_data": "three_cards",
+    "category": "reading_type",
+    "description": "Кнопка для выбора расклада с тремя картами",
+    "is_visible": true,
+    "text": "\uD83C\uDCCF\uD83C\uDCCF\uD83C\uDCCF Три карты"
+  },
+  {
+    "button_id": "cancel_button",
+    "callback_data": "cancel",
+    "category": "navigation",
+    "description": "Кнопка отмены",
+    "is_visible": true,
+    "text": "❌ Отмена"
+  }
+]

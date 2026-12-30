@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarot Bot - Административный интерфейс</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-bottom: 2rem;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-brand img {
+            margin-right: 10px;
+        }
+
+        .card {
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .tarot-card {
+            max-width: 150px;
+            display: inline-block;
+            margin: 10px;
+            text-align: center;
+        }
+
+        .tarot-card img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .reversed {
+            transform: rotate(180deg);
+        }
+
+        .tab-content {
+            padding-top: 1.5rem;
+        }
+
+        pre.json {
+            background-color: var(--bs-dark);
+            color: var(--bs-light);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .stats-card {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .stats-card .number {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .text-editor {
+            min-height: 150px;
+        }
+    </style>
+</head>
